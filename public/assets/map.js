@@ -142,20 +142,23 @@ function init({icon,esc,option,external,google,onPref,onPlace,onFailure,onAreaMo
   for(const p of located){
    if(p.id===selected?.id||p.id===nearbyFocus?.id){draw(p);continue;}
    const point=map.project(p.coords,zoom);
-   const key=zoom<6.5?(window.ATLAS.prefs.find(x=>x.name===p.pref)?.region||p.pref):zoom<9?p.pref:zoom<13?Math.floor(point.x/70)+"|"+Math.floor(point.y/70):p.coords.map(x=>x.toFixed(5)).join("|");
+   const cellSize=zoom<11?70:30;
+   const key=zoom<6.5?(window.ATLAS.prefs.find(x=>x.name===p.pref)?.region||p.pref||"其他"):zoom<9?(p.pref||"其他"):Math.floor(point.x/cellSize)+"|"+Math.floor(point.y/cellSize);
    if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p);
   }
-  function draw(p){
+  function draw(p,offset=[0,0]){
    const active=p.id===selected?.id||p.id===nearbyFocus?.id;
+   const K=window.ATLAS_KINDS;
    const marker=L.marker(p.coords,{title:p.title+(p.approx?"（附近位置）":""),alt:p.title,zIndexOffset:active?1000:400,icon:L.divIcon({
-    className:"pin-symbol"+(active?" active":"")+(p.approx?" approximate":""),iconSize:[44,44],iconAnchor:[22,22],
-    html:'<span style="--pin:'+colors[p.kind]+'">'+icon(marks[p.kind]||"pin")+'</span>'
+    className:"pin-symbol"+(active?" active":"")+(p.approx?" approximate":""),iconSize:[44,44],iconAnchor:[22-offset[0],22-offset[1]],
+    html:'<span style="--pin:'+(K?K.color(p.kind):colors[p.kind])+'">'+icon(K?K.icon(p.kind):marks[p.kind]||"pin")+'</span>'
    })}).bindTooltip(esc(p.title+(p.approx?" · 附近位置":"")),{className:"marker-label",direction:"top",offset:[0,-20]});
    marker.on("click",()=>onPlace(p.id,"map"));marker.addTo(pins);markerBy.set(p.id,marker);
   }
   const occupied=[];
   for(const group of groups.values()){
    if(group.length===1&&zoom>=9){draw(group[0]);continue;}
+   if(zoom>=14.5&&group.length<=12){group.forEach((p,i)=>{const a=i/group.length*Math.PI*2,r=group.length>1?18+group.length*2:0;draw(p,[Math.round(Math.cos(a)*r),Math.round(Math.sin(a)*r)]);});continue;}
    const center=group.reduce((a,p)=>[a[0]+p.coords[0]/group.length,a[1]+p.coords[1]/group.length],[0,0]);
    const name=zoom<6.5?(window.ATLAS.regions.find(r=>r.key===(window.ATLAS.prefs.find(x=>x.name===group[0].pref)?.region))?.name||group[0].pref):zoom<9?group[0].pref:group.length+" 個地點";
    let dx=0,dy=0;
@@ -171,7 +174,7 @@ function init({icon,esc,option,external,google,onPref,onPlace,onFailure,onAreaMo
    }
 
    const marker=L.marker(center,{title:name+"・放大檢視",icon:L.divIcon({className:"cluster-marker",iconSize:[100,46],iconAnchor:[50-dx,23-dy],html:'<span>'+esc(name)+(zoom<9?'<b>'+group.length+'</b>':'')+'</span>'})});
-   if(zoom>=13){marker.bindPopup('<strong>同一位置 '+group.length+' 筆</strong>'+group.map(p=>'<p><button class="btn" type="button" data-place="'+esc(p.id)+'">'+esc(p.title)+'</button></p>').join(""));}
+   if(zoom>=14.5){marker.bindPopup('<strong>同一位置 '+group.length+' 筆</strong>'+group.map(p=>'<p><button class="btn" type="button" data-place="'+esc(p.id)+'">'+esc(p.title)+'</button></p>').join(""));}
    else marker.on("click",()=>{map.fitBounds(L.latLngBounds(group.map(p=>p.coords)),{maxZoom:zoom<9?11:15,padding:[70,110],animate:false});if(map.getZoom()<=zoom)map.setZoom(zoom+2);});
    marker.addTo(pins);
   }
@@ -212,7 +215,7 @@ function init({icon,esc,option,external,google,onPref,onPlace,onFailure,onAreaMo
  .then(d=>{prefectures.addData(d);syncLayers();})
  .catch(()=>onFailure("縣界暫時讀不到，仍可搜尋地點與切換地圖。"));
  base("pale");
- return {map,visible,focus,visit,showStation,localStations,km,showTrip,clearFocus:()=>{selected=null;nearbyFocus=null;tripLayer.clearLayers();pinRender();},
+ return {map,pins,visible,focus,visit,showStation,localStations,km,showTrip,clearFocus:()=>{selected=null;nearbyFocus=null;tripLayer.clearLayers();pinRender();},
   resize:()=>{map.invalidateSize({pan:false,debounceMoveend:true});},
   center:p=>map.setView(p,9,{animate:false}),bounds:()=>map.getBounds(),
   get zoom(){return map.getZoom();}

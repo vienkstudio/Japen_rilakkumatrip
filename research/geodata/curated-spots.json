@@ -1,0 +1,1226 @@
+[
+ {
+  "id": "osm-n4029007869",
+  "title": "道頓堀",
+  "japanese": "道頓堀",
+  "pref": "大阪",
+  "kind": "shopping",
+  "coords": [
+   34.669031,
+   135.501572
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Dotonbori 美食街 固力果",
+  "query": "道頓堀 大阪",
+  "href": "https://www.openstreetmap.org/node/4029007869",
+  "matched": "道頓堀, 道頓堀一丁目, 中央区, 大阪市, 大阪府, 542-0071, 日本"
+ },
+ {
+  "id": "osm-w416111936",
+  "title": "黑門市場",
+  "japanese": "黒門市場",
+  "pref": "大阪",
+  "kind": "market",
+  "coords": [
+   34.66371,
+   135.506932
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Kuromon 市場 海鮮",
+  "query": "黒門市場 大阪",
+  "href": "https://www.openstreetmap.org/way/416111936",
+  "matched": "黒門市場, 日本橋二丁目, 中央区, 大阪市, 大阪府, 542-0073, 日本"
+ },
+ {
+  "id": "osm-w410957183",
+  "title": "心齋橋筋商店街",
+  "japanese": "心斎橋筋商店街",
+  "pref": "大阪",
+  "kind": "shopping",
+  "coords": [
+   34.673347,
+   135.501367
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Shinsaibashi 購物 藥妝",
+  "query": "心斎橋筋商店街 大阪",
+  "href": "https://www.openstreetmap.org/way/410957183",
+  "matched": "心斎橋筋商店街, 心斎橋筋一丁目, 中央区, 大阪市, 大阪府, 542-0855, 日本"
+ },
+ {
+  "id": "osm-n4190308689",
+  "title": "新世界",
+  "japanese": "新世界",
+  "pref": "大阪",
+  "kind": "sight",
+  "coords": [
+   34.65209,
+   135.506191
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "通天閣 串炸 Shinsekai",
+  "query": "新世界 (大阪市) 大阪",
+  "href": "https://www.openstreetmap.org/node/4190308689",
+  "matched": "新世界, 新世界本通線, 恵美須東二丁目, 浪速区, 大阪市, 大阪府, 556-0002, 日本"
+ },
+ {
+  "id": "osm-r3389505",
+  "title": "梅田藍天大廈",
+  "japanese": "梅田スカイビル",
+  "pref": "大阪",
+  "kind": "sight",
+  "coords": [
+   34.705293,
+   135.490535
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "空中庭園 Umeda Sky",
+  "query": "梅田スカイビル 大阪",
+  "href": "https://www.openstreetmap.org/relation/3389505",
+  "matched": "梅田スカイビル, ひらめきの道, グラングリーン大阪, 北区, 大阪市, 大阪府, 530-0076, 日本"
+ },
+ {
+  "id": "osm-n4260333992",
+  "title": "大阪海遊館",
+  "japanese": "海遊館",
+  "pref": "大阪",
+  "kind": "zoo",
+  "coords": [
+   34.65516,
+   135.429391
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "水族館 Kaiyukan",
+  "query": "海遊館 大阪",
+  "href": "https://www.openstreetmap.org/node/4260333992",
+  "matched": "海遊館, 海岸通, 海岸通一丁目, 港区, 大阪市, 大阪府, 552-0021, 日本"
+ },
+ {
+  "id": "osm-w772134672",
+  "title": "錦市場",
+  "japanese": "錦市場",
+  "pref": "京都",
+  "kind": "market",
+  "coords": [
+   35.005024,
+   135.76557
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Nishiki Market 市場 美食",
+  "query": "錦市場 京都",
+  "href": "https://www.openstreetmap.org/way/772134672",
+  "matched": "錦市場, 錦小路通, 東魚屋町, 中京区, 京都市, 京都府, 604-8125, 日本"
+ },
+ {
+  "id": "osm-w28640677",
+  "title": "渡月橋",
+  "japanese": "渡月橋",
+  "pref": "京都",
+  "kind": "sight",
+  "coords": [
+   35.012871,
+   135.677762
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "嵐山 Togetsukyo",
+  "query": "渡月橋 京都",
+  "href": "https://www.openstreetmap.org/way/28640677",
+  "matched": "渡月橋, 宇多野嵐山山田線, 嵯峨中ノ島町, 右京区, 京都市, 京都府, 616-0000, 日本"
+ },
+ {
+  "id": "osm-w28020529",
+  "title": "祇園花見小路",
+  "japanese": "花見小路通",
+  "pref": "京都",
+  "kind": "sight",
+  "coords": [
+   35.008015,
+   135.775464
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "祇園 藝妓 Gion Hanamikoji",
+  "query": "花見小路通 京都",
+  "href": "https://www.openstreetmap.org/way/28020529",
+  "matched": "花見小路通, 三吉町, 辰巳町, 東山区, 京都市, 京都府, 605-0018, 日本"
+ },
+ {
+  "id": "osm-w30913263",
+  "title": "二年坂・三年坂",
+  "japanese": "二寧坂",
+  "pref": "京都",
+  "kind": "shopping",
+  "coords": [
+   34.998448,
+   135.78084
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "清水寺 老街 Ninenzaka Sannenzaka",
+  "query": "二寧坂 京都",
+  "href": "https://www.openstreetmap.org/way/30913263",
+  "matched": "二寧坂, 桝屋町, 辰巳町, 東山区, 京都市, 京都府, 605-0826, 日本"
+ },
+ {
+  "id": "osm-n3628707764",
+  "title": "京都車站",
+  "japanese": "京都駅",
+  "pref": "京都",
+  "kind": "transport",
+  "coords": [
+   34.984608,
+   135.75843
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Kyoto Station 京都站",
+  "query": "京都駅 京都",
+  "href": "https://www.openstreetmap.org/node/3628707764",
+  "matched": "京都, 南北自由通路, 東九条上殿田町, 南区, 京都市, 京都府, 601-8001, 日本"
+ },
+ {
+  "id": "osm-w606978548",
+  "title": "築地場外市場",
+  "japanese": "築地場外市場",
+  "pref": "東京",
+  "kind": "market",
+  "coords": [
+   35.665388,
+   139.770473
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Tsukiji 海鮮 早餐",
+  "query": "築地場外市場 東京",
+  "href": "https://www.openstreetmap.org/way/606978548",
+  "matched": "築地場外市場, 補助第316号線, 築地四丁目, 築地, 中央区, 東京, 104-0045, 日本"
+ },
+ {
+  "id": "osm-w1335178864",
+  "title": "澀谷十字路口",
+  "japanese": "渋谷スクランブル交差点",
+  "pref": "東京",
+  "kind": "sight",
+  "coords": [
+   35.659495,
+   139.700498
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Shibuya Crossing 澀谷",
+  "query": "渋谷スクランブル交差点 東京",
+  "href": "https://www.openstreetmap.org/way/1335178864",
+  "matched": "渋谷駅前交差点, 道玄坂, 道玄坂二丁目, 道玄坂, 渋谷区, 東京, 150-0043, 日本"
+ },
+ {
+  "id": "osm-w26604007",
+  "title": "竹下通",
+  "japanese": "竹下通り",
+  "pref": "東京",
+  "kind": "shopping",
+  "coords": [
+   35.671161,
+   139.704955
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "原宿 Takeshita",
+  "query": "竹下通り 東京",
+  "href": "https://www.openstreetmap.org/way/26604007",
+  "matched": "竹下通り, 神宮前一丁目, 神宮前, 渋谷区, 東京, 150-0001, 日本"
+ },
+ {
+  "id": "osm-w1368012336",
+  "title": "表參道",
+  "japanese": "表参道",
+  "pref": "東京",
+  "kind": "shopping",
+  "coords": [
+   35.667268,
+   139.707926
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Omotesando 精品",
+  "query": "表参道 東京",
+  "href": "https://www.openstreetmap.org/way/1368012336",
+  "matched": "表参道, 神宮前五丁目, 神宮前, 渋谷区, 東京, 150-0001, 日本"
+ },
+ {
+  "id": "osm-n9956308555",
+  "title": "秋葉原電器街",
+  "japanese": "秋葉原電気街",
+  "pref": "東京",
+  "kind": "shopping",
+  "coords": [
+   35.6984,
+   139.772618
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Akihabara 動漫 電器",
+  "query": "秋葉原電気街 東京",
+  "href": "https://www.openstreetmap.org/node/9956308555",
+  "matched": "JR秋葉原駅;電気街改札, JR秋葉原駅;1階;電気街改札, 外神田一丁目, 外神田, 千代田区, 東京, 101-00"
+ },
+ {
+  "id": "osm-n5923998120",
+  "title": "中野百老匯",
+  "japanese": "中野ブロードウェイ",
+  "pref": "東京",
+  "kind": "shopping",
+  "coords": [
+   35.709263,
+   139.665786
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Nakano Broadway 動漫 二手",
+  "query": "中野ブロードウェイ 東京",
+  "href": "https://www.openstreetmap.org/node/5923998120",
+  "matched": "One-Up, 15, 中野五丁目, 中野, 中野区, 東京, 101-0021, 日本"
+ },
+ {
+  "id": "osm-r4859036",
+  "title": "銀座",
+  "japanese": "銀座",
+  "pref": "東京",
+  "kind": "shopping",
+  "coords": [
+   35.672013,
+   139.76472
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Ginza 百貨",
+  "query": "銀座 東京",
+  "href": "https://www.openstreetmap.org/relation/4859036",
+  "matched": "銀座, 中央区, 東京, 104-0061, 日本"
+ },
+ {
+  "id": "osm-n3209412918",
+  "title": "新宿歌舞伎町",
+  "japanese": "歌舞伎町",
+  "pref": "東京",
+  "kind": "sight",
+  "coords": [
+   35.697291,
+   139.704363
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Kabukicho 新宿 夜生活",
+  "query": "歌舞伎町 東京",
+  "href": "https://www.openstreetmap.org/node/3209412918",
+  "matched": "東横INN新宿歌舞伎町, 区役所通り, 歌舞伎町二丁目, 歌舞伎町, 新宿区, 東京, 160-0021, 日本"
+ },
+ {
+  "id": "osm-w15772074",
+  "title": "新宿御苑",
+  "japanese": "新宿御苑",
+  "pref": "東京",
+  "kind": "park",
+  "coords": [
+   35.685072,
+   139.709547
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Shinjuku Gyoen 賞櫻",
+  "query": "新宿御苑 東京",
+  "href": "https://www.openstreetmap.org/way/15772074",
+  "matched": "新宿御苑, 新宿区, 東京, 160-0014, 日本"
+ },
+ {
+  "id": "osm-r5413419",
+  "title": "上野公園",
+  "japanese": "上野恩賜公園",
+  "pref": "東京",
+  "kind": "park",
+  "coords": [
+   35.714019,
+   139.773929
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Ueno Park 賞櫻 動物園",
+  "query": "上野恩賜公園 東京",
+  "href": "https://www.openstreetmap.org/relation/5413419",
+  "matched": "上野公園, 83, 台東区, 東京, 110-0007, 日本"
+ },
+ {
+  "id": "osm-r3782450",
+  "title": "台場",
+  "japanese": "お台場",
+  "pref": "東京",
+  "kind": "sight",
+  "coords": [
+   35.619003,
+   139.779358
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Odaiba 鋼彈",
+  "query": "お台場 東京",
+  "href": "https://www.openstreetmap.org/relation/3782450",
+  "matched": "お台場, 江東区, 東京, 日本"
+ },
+ {
+  "id": "osm-n6952876785",
+  "title": "澀谷SKY",
+  "japanese": "SHIBUYA SKY",
+  "pref": "東京",
+  "kind": "sight",
+  "coords": [
+   35.658286,
+   139.702262
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Shibuya Sky 展望台",
+  "query": "SHIBUYA SKY 東京",
+  "href": "https://www.openstreetmap.org/node/6952876785",
+  "matched": "渋谷スカイ, 12, 渋谷二丁目, 渋谷, 渋谷区, 東京, 150-0002, 日本"
+ },
+ {
+  "id": "osm-w1558848181",
+  "title": "吉卜力美術館",
+  "japanese": "三鷹の森ジブリ美術館",
+  "pref": "東京",
+  "kind": "museum",
+  "coords": [
+   35.696252,
+   139.570451
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Ghibli 宮崎駿 吉卜力",
+  "query": "三鷹の森ジブリ美術館 東京",
+  "href": "https://www.openstreetmap.org/way/1558848181",
+  "matched": "三鷹の森ジブリ美術館, 83, 下連雀一丁目, 下連雀, 三鷹市, 東京, 181-0013, 日本"
+ },
+ {
+  "id": "osm-n2805509218",
+  "title": "池袋太陽城",
+  "japanese": "サンシャインシティ",
+  "pref": "東京",
+  "kind": "shopping",
+  "coords": [
+   35.728971,
+   139.716738
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Sunshine City 池袋 寶可夢中心",
+  "query": "サンシャインシティ 東京",
+  "href": "https://www.openstreetmap.org/node/2805509218",
+  "matched": "サンシャインシティ, 音羽池袋線, 東池袋一丁目, 東池袋, 豊島区, 東京, 170-0013, 日本"
+ },
+ {
+  "id": "osm-w624764359",
+  "title": "東京車站一番街",
+  "japanese": "東京駅一番街",
+  "pref": "東京",
+  "kind": "shopping",
+  "coords": [
+   35.681903,
+   139.768432
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "拉麵街 動漫商店 Tokyo Character Street",
+  "query": "東京駅一番街 東京",
+  "href": "https://www.openstreetmap.org/way/624764359",
+  "matched": "東京駅一番街, 1, 丸の内一丁目, 丸の内, 千代田区, 東京, 100-0005, 日本"
+ },
+ {
+  "id": "osm-w445258887",
+  "title": "橫濱中華街",
+  "japanese": "横浜中華街",
+  "pref": "神奈川",
+  "kind": "market",
+  "coords": [
+   35.442664,
+   139.645191
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Chinatown 中華街 美食",
+  "query": "横浜中華街 神奈川",
+  "href": "https://www.openstreetmap.org/way/445258887",
+  "matched": "横浜中華街, 山下町, 中区, 横浜市, 神奈川県, 231-0023, 日本"
+ },
+ {
+  "id": "osm-n13722831022",
+  "title": "橫濱港未來21",
+  "japanese": "みなとみらい21",
+  "pref": "神奈川",
+  "kind": "sight",
+  "coords": [
+   35.453156,
+   139.630073
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Minato Mirai 摩天輪",
+  "query": "みなとみらい21 神奈川",
+  "href": "https://www.openstreetmap.org/node/13722831022",
+  "matched": "105.みなとみらい21 クリーンセンター, 首都高速神奈川1号横羽線, 内田町, 中区, 横浜市, 神奈川県, 231"
+ },
+ {
+  "id": "osm-w606025831",
+  "title": "鎌倉大佛",
+  "japanese": "高徳院",
+  "pref": "神奈川",
+  "kind": "temple",
+  "coords": [
+   35.316499,
+   139.535729
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Kamakura 大佛",
+  "query": "高徳院 神奈川",
+  "href": "https://www.openstreetmap.org/way/606025831",
+  "matched": "高徳院, 28, 長谷四丁目, 長谷, 御所ノ内, 鎌倉市, 神奈川県, 248-0016, 日本"
+ },
+ {
+  "id": "osm-w191655339",
+  "title": "江之島",
+  "japanese": "江の島",
+  "pref": "神奈川",
+  "kind": "nature",
+  "coords": [
+   35.300105,
+   139.480637
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Enoshima 湘南",
+  "query": "江の島 神奈川",
+  "href": "https://www.openstreetmap.org/way/191655339",
+  "matched": "江の島, 藤沢市, 神奈川県, 251-0036, 日本"
+ },
+ {
+  "id": "osm-w727045804",
+  "title": "箱根大涌谷",
+  "japanese": "大涌谷",
+  "pref": "神奈川",
+  "kind": "nature",
+  "coords": [
+   35.247406,
+   139.024205
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Owakudani 黑蛋 溫泉",
+  "query": "大涌谷 神奈川",
+  "href": "https://www.openstreetmap.org/way/727045804",
+  "matched": "大涌谷, 箱根町, 足柄下郡, 神奈川県, 250-0398, 日本"
+ },
+ {
+  "id": "osm-w456314269",
+  "title": "奈良公園",
+  "japanese": "奈良公園",
+  "pref": "奈良",
+  "kind": "park",
+  "coords": [
+   34.682901,
+   135.854598
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "鹿 Nara Park",
+  "query": "奈良公園 奈良",
+  "href": "https://www.openstreetmap.org/way/456314269",
+  "matched": "奈良公園, 奈良市, 奈良県, 日本"
+ },
+ {
+  "id": "osm-r19100633",
+  "title": "名古屋城",
+  "japanese": "名古屋城",
+  "pref": "愛知",
+  "kind": "castle",
+  "coords": [
+   35.184396,
+   136.900099
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Nagoya Castle",
+  "query": "名古屋城 愛知",
+  "href": "https://www.openstreetmap.org/relation/19100633",
+  "matched": "名古屋城, 筋違橋, 城西三丁目, 樋の口町, 西区, 名古屋市, 愛知県, 451-0031, 日本"
+ },
+ {
+  "id": "osm-n12193590953",
+  "title": "吉卜力公園",
+  "japanese": "ジブリパーク",
+  "pref": "愛知",
+  "kind": "themepark",
+  "coords": [
+   35.175121,
+   137.088774
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Ghibli Park",
+  "query": "ジブリパーク 愛知",
+  "href": "https://www.openstreetmap.org/node/12193590953",
+  "matched": "ジブリパーク, ロータリー広場, 茨ケ廻間, 長久手市, 愛知県, 480-1343, 日本"
+ },
+ {
+  "id": "osm-w205065355",
+  "title": "小樽運河",
+  "japanese": "小樽運河",
+  "pref": "北海道",
+  "kind": "sight",
+  "coords": [
+   43.202023,
+   141.0006
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Otaru Canal",
+  "query": "小樽運河 北海道",
+  "href": "https://www.openstreetmap.org/way/205065355",
+  "matched": "小樽運河, 小樽市, 後志総合振興局, 北海道, 北海道地方, 047-0031, 日本"
+ },
+ {
+  "id": "osm-w64742255",
+  "title": "二條市場",
+  "japanese": "二条市場",
+  "pref": "北海道",
+  "kind": "market",
+  "coords": [
+   43.058247,
+   141.35846
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "札幌 海鮮 Nijo",
+  "query": "二条市場 北海道",
+  "href": "https://www.openstreetmap.org/way/64742255",
+  "matched": "二条市場, 南2条通, 南2条東1, 狸小路, 中央区, 札幌市, 石狩振興局, 北海道, 北海道地方, 060-005"
+ },
+ {
+  "id": "osm-r15508277",
+  "title": "狸小路商店街",
+  "japanese": "狸小路商店街",
+  "pref": "北海道",
+  "kind": "shopping",
+  "coords": [
+   43.056976,
+   141.350583
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "札幌 Tanukikoji 藥妝",
+  "query": "狸小路商店街 北海道",
+  "href": "https://www.openstreetmap.org/relation/15508277",
+  "matched": "狸小路商店街, ポールタウン, 南2条西4, 狸小路, 中央区, 札幌市, 石狩振興局, 北海道, 北海道地方, 060"
+ },
+ {
+  "id": "osm-w64733385",
+  "title": "札幌大通公園",
+  "japanese": "大通公園",
+  "pref": "北海道",
+  "kind": "park",
+  "coords": [
+   43.059902,
+   141.34751
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Odori 雪祭",
+  "query": "大通公園 北海道",
+  "href": "https://www.openstreetmap.org/way/64733385",
+  "matched": "大通公園, 中央区, 札幌市, 石狩振興局, 北海道, 北海道地方, 060-0042, 日本"
+ },
+ {
+  "id": "osm-w267361081",
+  "title": "旭山動物園",
+  "japanese": "旭川市旭山動物園",
+  "pref": "北海道",
+  "kind": "zoo",
+  "coords": [
+   43.768642,
+   142.479273
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Asahiyama 企鵝",
+  "query": "旭川市旭山動物園 北海道",
+  "href": "https://www.openstreetmap.org/way/267361081",
+  "matched": "旭山動物園, 旭山スキー場道路2号線, 倉沼, 東旭川町倉沼, 旭川市, 上川総合振興局, 北海道, 北海道地方, 07"
+ },
+ {
+  "id": "osm-r1971933",
+  "title": "廣島和平紀念公園",
+  "japanese": "平和記念公園",
+  "pref": "廣島",
+  "kind": "park",
+  "coords": [
+   34.393184,
+   132.452303
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "原爆圓頂 Peace Park",
+  "query": "平和記念公園 廣島",
+  "href": "https://www.openstreetmap.org/relation/1971933",
+  "matched": "広島平和記念公園, 中区, 広島市, 広島県, 730-0811, 日本"
+ },
+ {
+  "id": "osm-n10792965205",
+  "title": "金澤近江町市場",
+  "japanese": "近江町市場",
+  "pref": "石川",
+  "kind": "market",
+  "coords": [
+   36.571866,
+   136.655778
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Omicho 海鮮丼",
+  "query": "近江町市場 石川",
+  "href": "https://www.openstreetmap.org/node/10792965205",
+  "matched": "近江町市場, 国道157号, 彦三町二丁目, 下堤町, 金沢市, 石川県, 920-0907, 日本"
+ },
+ {
+  "id": "osm-w50288147",
+  "title": "兼六園",
+  "japanese": "兼六園",
+  "pref": "石川",
+  "kind": "park",
+  "coords": [
+   36.562427,
+   136.662355
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Kenrokuen 日本三名園",
+  "query": "兼六園 石川",
+  "href": "https://www.openstreetmap.org/way/50288147",
+  "matched": "兼六園, 金沢市, 石川県, 920-0936, 日本"
+ },
+ {
+  "id": "osm-n2146147848",
+  "title": "東茶屋街",
+  "japanese": "ひがし茶屋街",
+  "pref": "石川",
+  "kind": "sight",
+  "coords": [
+   36.572556,
+   136.666676
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "金澤 Higashi Chaya",
+  "query": "ひがし茶屋街 石川",
+  "href": "https://www.openstreetmap.org/node/2146147848",
+  "matched": "ひがし茶屋街, 愛宕二番丁, 観音町二丁目, 八幡町, 金沢市, 石川県, 920-0831, 日本"
+ },
+ {
+  "id": "osm-n683765481",
+  "title": "白川鄉合掌村",
+  "japanese": "白川郷",
+  "pref": "岐阜",
+  "kind": "sight",
+  "coords": [
+   36.257345,
+   136.906832
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Shirakawago 合掌造 世界遺產",
+  "query": "白川郷 岐阜",
+  "href": "https://www.openstreetmap.org/node/683765481",
+  "matched": "白川郷, であい橋, 荻町, 白川村, 大野郡, 岐阜県, 501-5627, 日本"
+ },
+ {
+  "id": "osm-w26830733",
+  "title": "高山老街",
+  "japanese": "さんまち通り",
+  "pref": "岐阜",
+  "kind": "sight",
+  "coords": [
+   36.142358,
+   137.259248
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Takayama 古い町並",
+  "query": "さんまち通り 岐阜",
+  "href": "https://www.openstreetmap.org/way/26830733",
+  "matched": "三まち通り, 三町伝統的建造物群保存地区, 上三之町, 高山市, 岐阜県, 506-0846, 日本"
+ },
+ {
+  "id": "osm-w751001483",
+  "title": "博多運河城",
+  "japanese": "キャナルシティ博多",
+  "pref": "福岡",
+  "kind": "shopping",
+  "coords": [
+   33.589672,
+   130.411141
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Canal City",
+  "query": "キャナルシティ博多 福岡",
+  "href": "https://www.openstreetmap.org/way/751001483",
+  "matched": "キャナルシティ博多, 祇園町, 博多区, 福岡市, 福岡県, 812-0018, 日本"
+ },
+ {
+  "id": "osm-r19383249",
+  "title": "中洲屋台",
+  "japanese": "中洲",
+  "pref": "福岡",
+  "kind": "market",
+  "coords": [
+   33.593476,
+   130.405622
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "屋台 拉麵 Nakasu Yatai",
+  "query": "中洲 福岡",
+  "href": "https://www.openstreetmap.org/relation/19383249",
+  "matched": "中洲, 博多区, 福岡市, 福岡県, 810-0801, 日本"
+ },
+ {
+  "id": "osm-w666220512",
+  "title": "太宰府天滿宮",
+  "japanese": "太宰府天満宮",
+  "pref": "福岡",
+  "kind": "temple",
+  "coords": [
+   33.61943,
+   130.421366
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Dazaifu 學問之神",
+  "query": "太宰府天満宮 福岡",
+  "href": "https://www.openstreetmap.org/way/666220512",
+  "matched": "天満宮, 福岡太宰府線, 箱崎二丁目, 郷口町, 東区, 福岡市, 福岡県, 812-8581, 日本"
+ },
+ {
+  "id": "osm-w378128429",
+  "title": "沖繩美麗海水族館",
+  "japanese": "沖縄美ら海水族館",
+  "pref": "沖繩",
+  "kind": "zoo",
+  "coords": [
+   26.694369,
+   127.878038
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Churaumi 鯨鯊",
+  "query": "沖縄美ら海水族館 沖繩",
+  "href": "https://www.openstreetmap.org/way/378128429",
+  "matched": "沖縄美ら海水族館, 石川, 本部町, 国頭郡, 沖縄県, 905-0206, 日本"
+ },
+ {
+  "id": "osm-n4828423125",
+  "title": "首里城",
+  "japanese": "首里城",
+  "pref": "沖繩",
+  "kind": "castle",
+  "coords": [
+   26.217001,
+   127.719373
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Shurijo 琉球",
+  "query": "首里城 沖繩",
+  "href": "https://www.openstreetmap.org/node/4828423125",
+  "matched": "首里城, 首里金城町一丁目, 首里池端町, 那覇市, 沖縄県, 903-0815, 日本"
+ },
+ {
+  "id": "osm-w388017091",
+  "title": "日光東照宮",
+  "japanese": "日光東照宮",
+  "pref": "栃木",
+  "kind": "temple",
+  "coords": [
+   36.757638,
+   139.59911
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Nikko Toshogu 世界遺產",
+  "query": "日光東照宮 栃木",
+  "href": "https://www.openstreetmap.org/way/388017091",
+  "matched": "日光東照宮, 山内, 日光市, 栃木県, 321-1431, 日本"
+ },
+ {
+  "id": "osm-r2313174",
+  "title": "河口湖",
+  "japanese": "河口湖",
+  "pref": "山梨",
+  "kind": "nature",
+  "coords": [
+   35.51306,
+   138.744824
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Kawaguchiko 富士山 景觀",
+  "query": "河口湖 山梨",
+  "href": "https://www.openstreetmap.org/relation/2313174",
+  "matched": "河口湖, 富士河口湖町, 南都留郡, 山梨県, 401-0392, 日本"
+ },
+ {
+  "id": "osm-w765997878",
+  "title": "新倉山淺間公園",
+  "japanese": "新倉山浅間公園",
+  "pref": "山梨",
+  "kind": "park",
+  "coords": [
+   35.500487,
+   138.80082
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "忠靈塔 富士山 櫻花",
+  "query": "新倉山浅間公園 山梨",
+  "href": "https://www.openstreetmap.org/way/765997878",
+  "matched": "新倉山浅間公園, 新倉, 富士吉田市, 山梨県, 403-8601, 日本"
+ },
+ {
+  "id": "osm-w536855652",
+  "title": "輕井澤王子購物廣場",
+  "japanese": "軽井沢・プリンスショッピングプラザ",
+  "pref": "長野",
+  "kind": "shopping",
+  "coords": [
+   36.339162,
+   138.63311
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Outlet Karuizawa",
+  "query": "軽井沢・プリンスショッピングプラザ 長野",
+  "href": "https://www.openstreetmap.org/way/536855652",
+  "matched": "軽井沢・プリンスショッピングプラザ, 軽井沢町, 北佐久郡, 長野県, 389-0102, 日本"
+ },
+ {
+  "id": "osm-w1234130305",
+  "title": "地獄谷野猿公苑",
+  "japanese": "地獄谷野猿公苑",
+  "pref": "長野",
+  "kind": "nature",
+  "coords": [
+   36.732812,
+   138.462319
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Snow Monkey 雪猴",
+  "query": "地獄谷野猿公苑 長野",
+  "href": "https://www.openstreetmap.org/way/1234130305",
+  "matched": "地獄谷野猿公苑, 平穏, 山ノ内町, 下高井郡, 長野県, 381-0401, 日本"
+ },
+ {
+  "id": "osm-n4409743589",
+  "title": "神戶北野異人館",
+  "japanese": "北野異人館街",
+  "pref": "兵庫",
+  "kind": "sight",
+  "coords": [
+   34.70126,
+   135.189732
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Kitano Ijinkan",
+  "query": "北野異人館街 兵庫",
+  "href": "https://www.openstreetmap.org/node/4409743589",
+  "matched": "北野 異人館街, 神戸方面第７号線, 北野町三丁目, 中央区, 神戸市, 兵庫県, 650-0002, 日本"
+ },
+ {
+  "id": "osm-w283443790",
+  "title": "神戶南京町",
+  "japanese": "南京町",
+  "pref": "兵庫",
+  "kind": "market",
+  "coords": [
+   34.688107,
+   135.188382
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Nankinmachi 中華街",
+  "query": "南京町 兵庫",
+  "href": "https://www.openstreetmap.org/way/283443790",
+  "matched": "南京町, 元町パークロード, 栄町通三丁目, 中央区, 神戸市, 兵庫県, 650-0023, 日本"
+ },
+ {
+  "id": "osm-n517820275",
+  "title": "有馬溫泉",
+  "japanese": "有馬温泉",
+  "pref": "兵庫",
+  "kind": "onsen",
+  "coords": [
+   34.799256,
+   135.246275
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Arima Onsen 溫泉",
+  "query": "有馬温泉 兵庫",
+  "href": "https://www.openstreetmap.org/node/517820275",
+  "matched": "有馬温泉, 有馬山口線, 有馬町, 北区, 神戸市, 兵庫県, 651-1401, 日本"
+ },
+ {
+  "id": "osm-w417893209",
+  "title": "別府地獄巡禮",
+  "japanese": "海地獄",
+  "pref": "大分",
+  "kind": "onsen",
+  "coords": [
+   33.315888,
+   131.469683
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Beppu 地獄 溫泉",
+  "query": "海地獄 大分",
+  "href": "https://www.openstreetmap.org/way/417893209",
+  "matched": "海地獄, 国道500号, 小倉町, 別府市, 大分県, 874-0045, 日本"
+ },
+ {
+  "id": "osm-w414621665",
+  "title": "由布院湯之坪街道",
+  "japanese": "湯の坪街道",
+  "pref": "大分",
+  "kind": "shopping",
+  "coords": [
+   33.266092,
+   131.363212
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Yufuin 由布院",
+  "query": "湯の坪街道 大分",
+  "href": "https://www.openstreetmap.org/way/414621665",
+  "matched": "湯の坪温泉, 湯之坪街道, 湯布院町川上, 由布市, 大分県, 879-5102, 日本"
+ },
+ {
+  "id": "osm-w235751036",
+  "title": "道後溫泉本館",
+  "japanese": "道後温泉本館",
+  "pref": "愛媛",
+  "kind": "onsen",
+  "coords": [
+   33.852062,
+   132.786404
+  ],
+  "precision": "poi",
+  "note": "",
+  "aliases": "Dogo Onsen 千與千尋",
+  "query": "道後温泉本館 愛媛",
+  "href": "https://www.openstreetmap.org/way/235751036",
+  "matched": "道後温泉本館, 6, 道後湯之町, 松山市, 愛媛県, 790-0842, 日本"
+ },
+ {
+  "id": "osm-r17656638",
+  "title": "嵐山竹林小徑",
+  "japanese": "竹林の小径",
+  "pref": "京都",
+  "kind": "nature",
+  "coords": [
+   35.016742,
+   135.671148
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Arashiyama Bamboo 竹林 嵐山",
+  "query": "竹林の小径 京都市右京区",
+  "href": "https://www.openstreetmap.org/relation/17656638",
+  "matched": "嵐山竹林, 竹林の道, 嵯峨小倉山田淵山町, 右京区, 京都市, 京都府, 616-0000, 日本"
+ },
+ {
+  "id": "osm-w593317542",
+  "title": "哲學之道",
+  "japanese": "哲学の道",
+  "pref": "京都",
+  "kind": "nature",
+  "coords": [
+   35.026151,
+   135.795524
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Philosopher Path 櫻花",
+  "query": "哲学の道 京都市左京区",
+  "href": "https://www.openstreetmap.org/way/593317542",
+  "matched": "哲学の道, 浄土寺上南田町, 左京区, 京都市, 京都府, 606-8402, 日本"
+ },
+ {
+  "id": "osm-w436183395",
+  "title": "豐洲市場",
+  "japanese": "豊洲市場",
+  "pref": "東京",
+  "kind": "market",
+  "coords": [
+   35.646499,
+   139.788565
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Toyosu 鮪魚拍賣",
+  "query": "豊洲市場 江東区",
+  "href": "https://www.openstreetmap.org/way/436183395",
+  "matched": "豊洲市場(5街区), 環二通り, 豊洲六丁目, 豊洲, 江東区, 東京, 135-0061, 日本"
+ },
+ {
+  "id": "osm-w573269291",
+  "title": "仲見世通",
+  "japanese": "仲見世通り",
+  "pref": "東京",
+  "kind": "shopping",
+  "coords": [
+   35.712521,
+   139.796517
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "淺草 雷門 Nakamise",
+  "query": "仲見世通り 台東区",
+  "href": "https://www.openstreetmap.org/way/573269291",
+  "matched": "仲見世通り, 浅草一丁目, 浅草, 台東区, 東京, 111-0032, 日本"
+ },
+ {
+  "id": "osm-n5212664518",
+  "title": "大須商店街",
+  "japanese": "大須",
+  "pref": "愛知",
+  "kind": "shopping",
+  "coords": [
+   35.159359,
+   136.901099
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Osu 名古屋 小吃",
+  "query": "大須 名古屋市中区",
+  "href": "https://www.openstreetmap.org/node/5212664518",
+  "matched": "大須, 大須観音通り, 大須二丁目, 門前町, 中区, 名古屋市, 愛知県, 460-8799, 日本"
+ },
+ {
+  "id": "osm-w1117395054",
+  "title": "函館朝市",
+  "japanese": "函館朝市",
+  "pref": "北海道",
+  "kind": "market",
+  "coords": [
+   41.772239,
+   140.724817
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Hakodate Morning Market 海鮮",
+  "query": "函館朝市 函館市",
+  "href": "https://www.openstreetmap.org/way/1117395054",
+  "matched": "函館朝市, 開港通り(中臨港通), 大手町, 函館市, 渡島総合振興局, 北海道, 北海道地方, 040-0064, 日"
+ },
+ {
+  "id": "osm-w997365640",
+  "title": "國際通",
+  "japanese": "国際通り",
+  "pref": "沖繩",
+  "kind": "shopping",
+  "coords": [
+   26.218526,
+   127.694779
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Kokusai Dori 那霸",
+  "query": "国際通り 那覇市",
+  "href": "https://www.openstreetmap.org/way/997365640",
+  "matched": "国際通り, 安里一丁目, 安里, 那覇市, 沖縄県, 900-8585, 日本"
+ },
+ {
+  "id": "osm-r12852884",
+  "title": "草津溫泉湯畑",
+  "japanese": "湯畑",
+  "pref": "群馬",
+  "kind": "onsen",
+  "coords": [
+   36.622939,
+   138.59673
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Kusatsu 溫泉",
+  "query": "湯畑 草津町",
+  "href": "https://www.openstreetmap.org/relation/12852884",
+  "matched": "湯畑, 大東舘, 草津, 草津町, 吾妻郡, 群馬県, 377-1711, 日本"
+ },
+ {
+  "id": "osm-n4496960001",
+  "title": "阿美橫丁",
+  "japanese": "アメ横",
+  "pref": "東京",
+  "kind": "market",
+  "coords": [
+   35.710024,
+   139.774541
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Ameyoko 上野 藥妝",
+  "query": "アメ横 台東区",
+  "href": "https://www.openstreetmap.org/node/4496960001",
+  "matched": "アメヤ横丁, アメ横通り, 上野六丁目, 上野, 台東区, 東京, 110-0005, 日本"
+ },
+ {
+  "id": "osm-n6219132767",
+  "title": "宮島表參道商店街",
+  "japanese": "宮島",
+  "pref": "廣島",
+  "kind": "shopping",
+  "coords": [
+   35.665282,
+   139.712439
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "宮島 楓葉饅頭",
+  "query": "宮島 表参道",
+  "href": "https://www.openstreetmap.org/node/6219132767",
+  "matched": "表参道, 北青山三丁目, 北青山, 港区, 東京, 107-0061, 日本"
+ },
+ {
+  "id": "osm-n1420193190",
+  "title": "川越小江戶",
+  "japanese": "川越",
+  "pref": "埼玉",
+  "kind": "sight",
+  "coords": [
+   35.923713,
+   139.482847
+  ],
+  "precision": "area",
+  "note": "",
+  "aliases": "Kawagoe 小江戶 菓子屋橫丁",
+  "query": "川越 一番街",
+  "href": "https://www.openstreetmap.org/node/1420193190",
+  "matched": "川越市蔵造り資料館, 一番街, 元町一丁目, 幸町, 川越市, 埼玉県, 350-0063, 日本"
+ }
+]

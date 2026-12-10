@@ -1,0 +1,1154 @@
+{
+ "official-0": {
+  "coords": [
+   42.938584,
+   141.339313
+  ],
+  "precision": "poi",
+  "matched": "札幌芸術の森, 南区, 札幌市, 石狩振興局, 北海道, 北海道地方, 005-0864, 日本"
+ },
+ "official-1": {
+  "coords": [
+   38.261761,
+   140.882142
+  ],
+  "precision": "poi",
+  "matched": "S-PAL仙台II, 仙台駅北部名掛丁自由通路, 中央一丁目, 中央, 青葉区, 仙台市, 宮城県, 980-8485, 日本"
+ },
+ "official-2": {
+  "coords": [
+   35.843516,
+   139.55347
+  ],
+  "precision": "poi",
+  "matched": "Lalaport Mizuho, みずほ銀杏通り, 東みずほ台一丁目, 大字水子, 志木市, 富士見市, 埼玉県, 354-0015, 日本"
+ },
+ "official-3": {
+  "coords": [
+   35.882083,
+   139.828379
+  ],
+  "precision": "poi",
+  "matched": "イオンレイクタウン mori, 東埼玉道路, レイクタウン四丁目, レイクタウン, 越谷市, 埼玉県, 343-0828, 日本"
+ },
+ "official-7": {
+  "coords": [
+   35.673556,
+   139.705642
+  ],
+  "precision": "address",
+  "matched": "区立原宿外苑中学校"
+ },
+ "official-12": {
+  "coords": [
+   35.071074,
+   136.880207
+  ],
+  "precision": "poi",
+  "matched": "名古屋港ワイルドフラワーガーデン ブルーボネット, 潮見町, 港区, 名古屋市, 愛知県, 日本"
+ },
+ "official-15": {
+  "coords": [
+   34.805168,
+   135.535483
+  ],
+  "precision": "poi",
+  "matched": "ららぽーとEXPOCITY, エキスポシティ, 吹田市, 大阪府, 565-0826, 日本"
+ },
+ "official-18": {
+  "coords": [
+   34.679614,
+   135.184569
+  ],
+  "precision": "poi",
+  "matched": "モザイク, ハーバーロード, 神戸ハーバーランド umie, 中央区, 神戸市, 兵庫県, 650-8571, 日本"
+ },
+ "official-19": {
+  "coords": [
+   33.590796,
+   130.398607
+  ],
+  "precision": "poi",
+  "matched": "パルコ(本館), 新天町北通り, 天神二丁目, 天神, 中央区, 福岡市, 福岡県, 810-0001, 日本"
+ },
+ "rilanowa-0": {
+  "coords": [
+   43.058811,
+   141.353348
+  ],
+  "precision": "address",
+  "matched": "北海道札幌市中央区南一条西三丁目２番地"
+ },
+ "rilanowa-1": {
+  "coords": [
+   43.058811,
+   141.353348
+  ],
+  "precision": "address",
+  "matched": "北海道札幌市中央区南一条西三丁目３番地"
+ },
+ "rilanowa-2": {
+  "coords": [
+   40.810543,
+   140.717545
+  ],
+  "precision": "address",
+  "matched": "青森県青森市浪館前田四丁目１０番３６号"
+ },
+ "rilanowa-3": {
+  "coords": [
+   39.285667,
+   141.104904
+  ],
+  "precision": "address",
+  "matched": "岩手県北上市北鬼柳三十二地割４４番地"
+ },
+ "rilanowa-4": {
+  "coords": [
+   38.260002,
+   140.880493
+  ],
+  "precision": "address",
+  "matched": "宮城県仙台市青葉区中央一丁目１０番１０号"
+ },
+ "rilanowa-5": {
+  "coords": [
+   38.260338,
+   140.881699
+  ],
+  "precision": "address",
+  "matched": "宮城県仙台市青葉区中央一丁目１番"
+ },
+ "rilanowa-6": {
+  "coords": [
+   38.225822,
+   140.876862
+  ],
+  "precision": "address",
+  "matched": "宮城県仙台市太白区長町七丁目２０番"
+ },
+ "rilanowa-7": {
+  "coords": [
+   36.945366,
+   140.90213
+  ],
+  "precision": "address",
+  "matched": "福島県いわき市小名浜辰巳町"
+ },
+ "rilanowa-8": {
+  "coords": [
+   36.573658,
+   139.90004
+  ],
+  "precision": "address",
+  "matched": "栃木県宇都宮市今泉町２３７番地"
+ },
+ "rilanowa-9": {
+  "coords": [
+   36.62397,
+   138.594101
+  ],
+  "precision": "address",
+  "matched": "群馬県草津町草津５０７番地"
+ },
+ "rilanowa-10": {
+  "coords": [
+   35.858746,
+   139.547913
+  ],
+  "precision": "address",
+  "matched": "埼玉県富士見市山室一丁目１３１３番地"
+ },
+ "rilanowa-11": {
+  "coords": [
+   35.858746,
+   139.547913
+  ],
+  "precision": "address",
+  "matched": "埼玉県富士見市山室一丁目１３１３番地"
+ },
+ "rilanowa-12": {
+  "coords": [
+   35.904758,
+   139.62207
+  ],
+  "precision": "address",
+  "matched": "埼玉県さいたま市大宮区桜木町一丁目６番地"
+ },
+ "rilanowa-13": {
+  "coords": [
+   35.890839,
+   139.731522
+  ],
+  "precision": "address",
+  "matched": "埼玉県さいたま市緑区美園五丁目５０番地"
+ },
+ "rilanowa-14": {
+  "coords": [
+   35.882484,
+   139.828323
+  ],
+  "precision": "address",
+  "matched": "埼玉県越谷市レイクタウン三丁目１番"
+ },
+ "rilanowa-15": {
+  "coords": [
+   35.877773,
+   139.825058
+  ],
+  "precision": "address",
+  "matched": "埼玉県越谷市レイクタウン四丁目２番"
+ },
+ "rilanowa-16": {
+  "coords": [
+   36.142914,
+   139.541718
+  ],
+  "precision": "address",
+  "matched": "埼玉県羽生市川崎二丁目２８１番地"
+ },
+ "rilanowa-17": {
+  "coords": [
+   35.656086,
+   140.02652
+  ],
+  "precision": "address",
+  "matched": "千葉県千葉市美浜区豊砂１番"
+ },
+ "rilanowa-18": {
+  "coords": [
+   35.870468,
+   139.92627
+  ],
+  "precision": "address",
+  "matched": "千葉県流山市おおたかの森南一丁目５番地"
+ },
+ "rilanowa-19": {
+  "coords": [
+   35.681252,
+   139.767242
+  ],
+  "precision": "address",
+  "matched": "東京都千代田区丸の内一丁目９番"
+ },
+ "rilanowa-20": {
+  "coords": [
+   35.711407,
+   139.77536
+  ],
+  "precision": "address",
+  "matched": "東京都台東区上野六丁目１４番６号"
+ },
+ "rilanowa-22": {
+  "coords": [
+   35.611366,
+   139.628525
+  ],
+  "precision": "address",
+  "matched": "東京都世田谷区玉川二丁目２１番１号"
+ },
+ "rilanowa-23": {
+  "coords": [
+   35.692833,
+   139.700928
+  ],
+  "precision": "address",
+  "matched": "東京都新宿区新宿三丁目２３番１７号"
+ },
+ "rilanowa-24": {
+  "coords": [
+   35.68858,
+   139.699432
+  ],
+  "precision": "address",
+  "matched": "東京都新宿区西新宿一丁目１番"
+ },
+ "rilanowa-25": {
+  "coords": [
+   35.667809,
+   139.706512
+  ],
+  "precision": "address",
+  "matched": "東京都渋谷区神宮前六丁目１番９号"
+ },
+ "rilanowa-26": {
+  "coords": [
+   35.727081,
+   139.710495
+  ],
+  "precision": "address",
+  "matched": "東京都豊島区南池袋一丁目２８番１号"
+ },
+ "rilanowa-27": {
+  "coords": [
+   35.730278,
+   139.712662
+  ],
+  "precision": "address",
+  "matched": "東京都豊島区南池袋一丁目２９番"
+ },
+ "rilanowa-28": {
+  "coords": [
+   35.727776,
+   139.720123
+  ],
+  "precision": "address",
+  "matched": "東京都豊島区東池袋三丁目１番２号"
+ },
+ "rilanowa-29": {
+  "coords": [
+   35.731079,
+   139.715378
+  ],
+  "precision": "address",
+  "matched": "東京都豊島区東池袋一丁目２０番７号"
+ },
+ "rilanowa-30": {
+  "coords": [
+   35.764343,
+   139.852539
+  ],
+  "precision": "address",
+  "matched": "東京都葛飾区亀有三丁目４９番"
+ },
+ "rilanowa-31": {
+  "coords": [
+   35.705013,
+   139.57933
+  ],
+  "precision": "address",
+  "matched": "東京都武蔵野市吉祥寺本町一丁目１１番５号"
+ },
+ "rilanowa-32": {
+  "coords": [
+   35.650349,
+   139.447342
+  ],
+  "precision": "address",
+  "matched": "東京都多摩市関戸一丁目１１番"
+ },
+ "rilanowa-33": {
+  "coords": [
+   35.714058,
+   139.411499
+  ],
+  "precision": "address",
+  "matched": "東京都立川市泉町９３５番地"
+ },
+ "rilanowa-34": {
+  "coords": [
+   35.710083,
+   139.808609
+  ],
+  "precision": "address",
+  "matched": "東京都墨田区押上一丁目１番２号"
+ },
+ "rilanowa-35": {
+  "coords": [
+   35.465515,
+   139.625092
+  ],
+  "precision": "address",
+  "matched": "神奈川県横浜市西区高島二丁目１８番"
+ },
+ "rilanowa-36": {
+  "coords": [
+   35.464603,
+   139.625
+  ],
+  "precision": "address",
+  "matched": "神奈川県横浜市西区高島二丁目１９番"
+ },
+ "rilanowa-37": {
+  "coords": [
+   35.524197,
+   139.645462
+  ],
+  "precision": "address",
+  "matched": "神奈川県横浜市港北区師岡町７００番地"
+ },
+ "rilanowa-38": {
+  "coords": [
+   35.544209,
+   139.572586
+  ],
+  "precision": "address",
+  "matched": "神奈川県横浜市都筑区茅ケ崎中央５番"
+ },
+ "rilanowa-39": {
+  "coords": [
+   35.531395,
+   139.695801
+  ],
+  "precision": "address",
+  "matched": "神奈川県川崎市幸区堀川町７２番地"
+ },
+ "rilanowa-40": {
+  "coords": [
+   35.573769,
+   139.660156
+  ],
+  "precision": "address",
+  "matched": "神奈川県川崎市中原区新丸子東三丁目１１３５番地"
+ },
+ "rilanowa-41": {
+  "coords": [
+   35.33651,
+   139.352646
+  ],
+  "precision": "address",
+  "matched": "神奈川県平塚市天沼１０番１号"
+ },
+ "rilanowa-42": {
+  "coords": [
+   35.17075,
+   136.883423
+  ],
+  "precision": "address",
+  "matched": "愛知県名古屋市中村区名駅一丁目１番４号"
+ },
+ "rilanowa-43": {
+  "coords": [
+   35.171558,
+   136.883072
+  ],
+  "precision": "address",
+  "matched": "愛知県名古屋市中村区名駅一丁目１番３号"
+ },
+ "rilanowa-44": {
+  "coords": [
+   35.1642,
+   136.907303
+  ],
+  "precision": "address",
+  "matched": "愛知県名古屋市中区栄三丁目２９番１号"
+ },
+ "rilanowa-45": {
+  "coords": [
+   35.009998,
+   135.751389
+  ],
+  "precision": "address",
+  "matched": "京都府京都市中京区"
+ },
+ "rilanowa-47": {
+  "coords": [
+   34.646053,
+   135.512772
+  ],
+  "precision": "address",
+  "matched": "大阪府大阪市阿倍野区阿倍野筋一丁目６番１号"
+ },
+ "rilanowa-48": {
+  "coords": [
+   34.70414,
+   135.499008
+  ],
+  "precision": "address",
+  "matched": "大阪府大阪市北区芝田一丁目１番３号"
+ },
+ "rilanowa-49": {
+  "coords": [
+   34.674038,
+   135.501312
+  ],
+  "precision": "address",
+  "matched": "大阪府大阪市中央区心斎橋筋一丁目８番３号"
+ },
+ "rilanowa-50": {
+  "coords": [
+   34.805485,
+   135.53392
+  ],
+  "precision": "address",
+  "matched": "大阪府吹田市千里万博公園２番"
+ },
+ "rilanowa-51": {
+  "coords": [
+   34.691307,
+   135.192245
+  ],
+  "precision": "address",
+  "matched": "兵庫県神戸市中央区三宮町一丁目６番１８号"
+ },
+ "rilanowa-53": {
+  "coords": [
+   34.392284,
+   132.461838
+  ],
+  "precision": "address",
+  "matched": "広島県広島市中区本通１０番１号"
+ },
+ "rilanowa-54": {
+  "coords": [
+   34.37151,
+   132.407181
+  ],
+  "precision": "address",
+  "matched": "広島県広島市西区扇二丁目１番"
+ },
+ "rilanowa-55": {
+  "coords": [
+   34.286751,
+   132.321121
+  ],
+  "precision": "address",
+  "matched": "広島県廿日市市宮島町中江町"
+ },
+ "rilanowa-56": {
+  "coords": [
+   33.852016,
+   132.786041
+  ],
+  "precision": "address",
+  "matched": "愛媛県松山市道後湯之町１３番２０号"
+ },
+ "rilanowa-57": {
+  "coords": [
+   33.59042,
+   130.398895
+  ],
+  "precision": "address",
+  "matched": "福岡県福岡市中央区天神二丁目１１番"
+ },
+ "rilanowa-58": {
+  "coords": [
+   33.59042,
+   130.398895
+  ],
+  "precision": "address",
+  "matched": "福岡県福岡市中央区天神二丁目１１番"
+ },
+ "rilanowa-59": {
+  "coords": [
+   33.07019,
+   131.141968
+  ],
+  "precision": "address",
+  "matched": "熊本県南小国町満願寺"
+ },
+ "rilanowa-60": {
+  "coords": [
+   33.233311,
+   131.606415
+  ],
+  "precision": "address",
+  "matched": "大分県大分市要町１番１４号"
+ },
+ "other-kanto-2": {
+  "coords": [
+   35.75819,
+   139.859421
+  ],
+  "precision": "address",
+  "matched": "東京都葛飾区新宿"
+ },
+ "other-kanto-3": {
+  "coords": [
+   35.735374,
+   139.712799
+  ],
+  "precision": "address",
+  "matched": "東京都豊島区池袋"
+ },
+ "other-kanto-4": {
+  "coords": [
+   35.711331,
+   139.775331
+  ],
+  "precision": "poi",
+  "matched": "ヤマシロヤ, 6, 上野六丁目, 上野, 台東区, 東京, 110-0005, 日本"
+ },
+ "other-kanto-6": {
+  "coords": [
+   35.530865,
+   139.703033
+  ],
+  "precision": "address",
+  "matched": "神奈川県川崎市"
+ },
+ "other-regions-0": {
+  "coords": [
+   36.56105,
+   136.656494
+  ],
+  "precision": "address",
+  "matched": "石川県金沢市"
+ },
+ "other-regions-6": {
+  "coords": [
+   26.212784,
+   127.683685
+  ],
+  "precision": "address",
+  "matched": "沖縄県那覇市松尾"
+ },
+ "atlas-north-1": {
+  "coords": [
+   42.787808,
+   141.680869
+  ],
+  "precision": "poi",
+  "matched": "新千歳空港, 美々, 千歳市, 石狩振興局, 北海道, 北海道地方, 066-0012, 日本"
+ },
+ "atlas-north-2": {
+  "coords": [
+   43.197246,
+   140.994194
+  ],
+  "precision": "poi",
+  "matched": "小樽駅, 国道5号, 稲穂二丁目, 稲穂, 小樽市, 後志総合振興局, 北海道, 北海道地方, 047-8520, 日本"
+ },
+ "atlas-north-3": {
+  "coords": [
+   43.76275,
+   142.357926
+  ],
+  "precision": "poi",
+  "matched": "旭川, 南連絡通路, 宮下通八丁目, 宮下通, 神楽, 旭川市, 上川総合振興局, 北海道, 北海道地方, 070-0030, 日本"
+ },
+ "atlas-north-5": {
+  "coords": [
+   41.773798,
+   140.726378
+  ],
+  "precision": "poi",
+  "matched": "函館駅, 若松町, 函館市, 渡島総合振興局, 北海道, 北海道地方, 040-0063, 日本"
+ },
+ "atlas-north-6": {
+  "coords": [
+   42.990456,
+   144.382031
+  ],
+  "precision": "poi",
+  "matched": "釧路駅, 駅前南浜町通, 北大通十四丁目, 若松町, 釧路市, 釧路総合振興局, 北海道, 北海道地方, 085-0018, 日本"
+ },
+ "atlas-tohoku-0": {
+  "coords": [
+   40.810158,
+   140.71783
+  ],
+  "precision": "poi",
+  "matched": "アメリカンパラダイス 浪館店, 青森環状野内線 (浪館通り), 浪館前田三丁目, 浪館, 青森市, 青森県, 038-0024, 日本"
+ },
+ "atlas-tokyo-8": {
+  "coords": [
+   35.711331,
+   139.775331
+  ],
+  "precision": "poi",
+  "matched": "ヤマシロヤ, 6, 上野六丁目, 上野, 台東区, 東京, 110-0005, 日本"
+ },
+ "atlas-tokyo-9": {
+  "coords": [
+   35.662512,
+   139.634781
+  ],
+  "precision": "poi",
+  "matched": "日本大学 文理学部, 40, 桜上水三丁目, 桜上水, 世田谷区, 東京, 156-8550, 日本"
+ },
+ "atlas-chubu-4": {
+  "coords": [
+   34.989884,
+   138.370844
+  ],
+  "precision": "poi",
+  "matched": "おふろcafe bijinyu 美肌湯, 安倍街道, 安西一丁目, 井宮町, 葵区, 静岡市, 静岡県, 420-8602, 日本"
+ },
+ "atlas-chubu-5": {
+  "coords": [
+   36.062141,
+   136.222191
+  ],
+  "precision": "poi",
+  "matched": "福井駅, 福井停車場米松線, 大手二丁目, 大手, 福井市, 福井県, 910-0003, 日本"
+ },
+ "atlas-chubu-6": {
+  "coords": [
+   36.549732,
+   137.179169
+  ],
+  "precision": "address",
+  "matched": "富山県富山市土"
+ },
+ "atlas-kansai-2": {
+  "coords": [
+   34.644361,
+   135.512212
+  ],
+  "precision": "poi",
+  "matched": "あべのキューズモール, あべの筋, 阿倍野筋一丁目, 阿倍野筋, 阿倍野区, 大阪市, 大阪府, 545-0052, 日本"
+ },
+ "atlas-kansai-3": {
+  "coords": [
+   34.700103,
+   135.483847
+  ],
+  "precision": "poi",
+  "matched": "大阪市道九条梅田線, 大淀南三丁目, 北区, 大阪市, 大阪府, 553-0002, 日本"
+ },
+ "atlas-chugoku-2": {
+  "coords": [
+   34.655186,
+   133.919754
+  ],
+  "precision": "address",
+  "matched": "岡山県岡山市"
+ },
+ "atlas-shikoku-0": {
+  "coords": [
+   33.851977,
+   132.786016
+  ],
+  "precision": "poi",
+  "matched": "おみやげどころ 道後 りらっくまの湯, 20, 道後湯之町, 松山市, 愛媛県, 790-0842, 日本"
+ },
+ "atlas-shikoku-1": {
+  "coords": [
+   34.070091,
+   134.554703
+  ],
+  "precision": "address",
+  "matched": "徳島県徳島市"
+ },
+ "bath-0": {
+  "coords": [
+   43.064323,
+   141.346878
+  ],
+  "precision": "address",
+  "matched": "北海道"
+ },
+ "bath-1": {
+  "coords": [
+   38.240433,
+   140.363693
+  ],
+  "precision": "address",
+  "matched": "山形県"
+ },
+ "bath-2": {
+  "coords": [
+   36.56591,
+   139.883591
+  ],
+  "precision": "address",
+  "matched": "栃木県"
+ },
+ "bath-3": {
+  "coords": [
+   36.341736,
+   140.446823
+  ],
+  "precision": "address",
+  "matched": "茨城県"
+ },
+ "bath-4": {
+  "coords": [
+   35.857033,
+   139.649017
+  ],
+  "precision": "address",
+  "matched": "埼玉県"
+ },
+ "bath-5": {
+  "coords": [
+   35.857033,
+   139.649017
+  ],
+  "precision": "address",
+  "matched": "埼玉県"
+ },
+ "bath-6": {
+  "coords": [
+   35.857033,
+   139.649017
+  ],
+  "precision": "address",
+  "matched": "埼玉県"
+ },
+ "bath-7": {
+  "coords": [
+   35.447735,
+   139.642532
+  ],
+  "precision": "address",
+  "matched": "神奈川県"
+ },
+ "bath-8": {
+  "coords": [
+   34.976944,
+   138.383057
+  ],
+  "precision": "address",
+  "matched": "静岡県"
+ },
+ "bath-9": {
+  "coords": [
+   34.730278,
+   136.508606
+  ],
+  "precision": "address",
+  "matched": "三重県"
+ },
+ "bath-10": {
+  "coords": [
+   34.730278,
+   136.508606
+  ],
+  "precision": "address",
+  "matched": "三重県"
+ },
+ "bath-11": {
+  "coords": [
+   35.004513,
+   135.868561
+  ],
+  "precision": "address",
+  "matched": "滋賀県"
+ },
+ "ojiya-soba": {
+  "coords": [
+   37.314442,
+   138.795013
+  ],
+  "precision": "address",
+  "matched": "新潟県小千谷市"
+ },
+ "wataya": {
+  "coords": [
+   37.314442,
+   138.795013
+  ],
+  "precision": "address",
+  "matched": "新潟県小千谷市"
+ },
+ "arashiyama-yu": {
+  "coords": [
+   35.016617,
+   135.677979
+  ],
+  "precision": "address",
+  "matched": "京都府京都市右京区嵯峨天龍寺北造路町１５番地"
+ },
+ "regional-akita": {
+  "coords": [
+   39.721897,
+   140.123762
+  ],
+  "precision": "poi",
+  "matched": "久保田城跡, 裏門坂, 中通一丁目, 千秋公園, 渋坂, 秋田市, 秋田県, 010-0875, 日本"
+ },
+ "regional-nagano": {
+  "coords": [
+   36.660535,
+   138.187524
+  ],
+  "precision": "poi",
+  "matched": "善光寺大勧進御守処, 信州善光寺仲見世通り, 三輪七丁目, 大字三輪, 伊勢町, 長野市, 長野県, 380-0851, 日本"
+ },
+ "regional-gifu": {
+  "coords": [
+   36.252388,
+   136.926086
+  ],
+  "precision": "address",
+  "matched": "岐阜県白川村荻町"
+ },
+ "regional-nara": {
+  "coords": [
+   34.683491,
+   135.840704
+  ],
+  "precision": "poi",
+  "matched": "東大寺大仏殿, 東大寺参道, 水門町, 春日野町, 奈良市, 奈良県, 630-8211, 日本"
+ },
+ "regional-wakayama": {
+  "coords": [
+   34.227534,
+   135.171904
+  ],
+  "precision": "poi",
+  "matched": "史跡 和歌山城, 御橋廊下, 上野町一丁目, 一番丁, 和歌山市, 和歌山県, 640-8511, 日本"
+ },
+ "regional-kochi": {
+  "coords": [
+   33.560691,
+   133.531459
+  ],
+  "precision": "poi",
+  "matched": "高知城, 1, 丸ノ内一丁目, 桜馬場, 高知市, 高知県, 780-0850, 日本"
+ },
+ "regional-saga": {
+  "coords": [
+   33.245647,
+   130.302168
+  ],
+  "precision": "poi",
+  "matched": "佐賀城本丸歴史館, 本丸通り, 城内二丁目, 城内, 佐賀市, 佐賀県, 840-0041, 日本"
+ },
+ "official-5": {
+  "coords": [
+   35.704884,
+   139.57924
+  ],
+  "precision": "poi",
+  "matched": "コピス吉祥寺, 5, 吉祥寺本町一丁目, 吉祥寺本町, 武蔵野市, 東京, 180-0000, 日本"
+ },
+ "official-8": {
+  "coords": [
+   35.729937,
+   139.718322
+  ],
+  "precision": "poi",
+  "matched": "スターバックス, 1, 東池袋三丁目, 東池袋, 豊島区, 東京, 170-6090, 日本"
+ },
+ "official-9": {
+  "coords": [
+   35.692989,
+   139.700874
+  ],
+  "precision": "poi",
+  "matched": "オカダヤ, MOA2番街, 新宿三丁目, 新宿, 新宿区, 東京, 160-0022, 日本"
+ },
+ "official-10": {
+  "coords": [
+   35.464473,
+   139.624692
+  ],
+  "precision": "poi",
+  "matched": "横浜スカイビル, 12, 西区, 横浜市, 神奈川県, 220-0011, 日本"
+ },
+ "official-11": {
+  "coords": [
+   35.172268,
+   136.882759
+  ],
+  "precision": "poi",
+  "matched": "JRゲートタワー, 15, 名駅一丁目, 牛島町, 中村区, 名古屋市, 愛知県, 450-6301, 日本"
+ },
+ "rilanowa-52": {
+  "coords": [
+   34.679614,
+   135.184569
+  ],
+  "precision": "poi",
+  "matched": "モザイク, ハーバーロード, 神戸ハーバーランド umie, 中央区, 神戸市, 兵庫県, 650-8571, 日本"
+ },
+ "other-kanto-0": {
+  "coords": [
+   35.687516,
+   139.702359
+  ],
+  "precision": "poi",
+  "matched": "タカシマヤタイムズスクエア, 東京メトロ新宿三丁目駅, 千駄ヶ谷五丁目, 千駄ヶ谷, 渋谷区, 東京, 151-0051, 日本"
+ },
+ "other-kanto-1": {
+  "coords": [
+   35.690174,
+   139.69915
+  ],
+  "precision": "poi",
+  "matched": "京王百貨店新宿店, 京王 新宿駅;地下2階;男性トイレ, 西新宿一丁目, 西新宿, 新宿区, 東京, 160-0023, 日本"
+ },
+ "other-kanto-5": {
+  "coords": [
+   35.711977,
+   139.79834
+  ],
+  "precision": "poi",
+  "matched": "浅草エキミセ, 1, 花川戸一丁目, 花川戸, 台東区, 東京, 111-0033, 日本"
+ },
+ "other-regions-1": {
+  "coords": [
+   37.917225,
+   139.056239
+  ],
+  "precision": "poi",
+  "matched": "ラブラ万代, ガルベストン通り, 万代シテイ, 弁天, 中央区, 新潟市, 新潟県, 950-0088, 日本"
+ },
+ "other-regions-2": {
+  "coords": [
+   35.010829,
+   138.492763
+  ],
+  "precision": "poi",
+  "matched": "エスパルスドリームプラザ, 清水区, 静岡市, 静岡県, 424-0942, 日本"
+ },
+ "other-regions-3": {
+  "coords": [
+   34.31698,
+   134.04152
+  ],
+  "precision": "poi",
+  "matched": "ゆめタウン高松, 608-1, 国道11号, 字中所, 三条町, 高松市, 香川県, 761-8072, 日本"
+ },
+ "other-regions-5": {
+  "coords": [
+   31.584131,
+   130.542544
+  ],
+  "precision": "poi",
+  "matched": "アミュプラザ鹿児島, 1, 中央町, 中央, 鹿児島市, 鹿児島県, 890-0053, 日本"
+ },
+ "atlas-tohoku-1": {
+  "coords": [
+   39.286198,
+   141.104782
+  ],
+  "precision": "poi",
+  "matched": "アメリカンパラダイス, 北上市, 024-0063, 日本"
+ },
+ "atlas-tohoku-3": {
+  "coords": [
+   38.194106,
+   140.302543
+  ],
+  "precision": "poi",
+  "matched": "黒沢, 山形市, 山形県, 990-2338, 日本"
+ },
+ "atlas-tohoku-4": {
+  "coords": [
+   36.946731,
+   140.903848
+  ],
+  "precision": "poi",
+  "matched": "イオンモールいわき小名浜, 小名浜西町, いわき市, 福島県, 971-8555, 日本"
+ },
+ "atlas-kanto-1": {
+  "coords": [
+   35.188174,
+   139.652955
+  ],
+  "precision": "poi",
+  "matched": "三浦海岸駅, 武上宮田線, 南下浦町上宮田, 三浦市, 神奈川県, 238-0298, 日本"
+ },
+ "atlas-kanto-5": {
+  "coords": [
+   35.654683,
+   140.030455
+  ],
+  "precision": "poi",
+  "matched": "イオンモール幕張新都心, シンボルロード・海の道, 豊砂, 美浜区, 千葉市, 千葉県, 261-0024, 日本"
+ },
+ "atlas-tokyo-2": {
+  "coords": [
+   35.627763,
+   139.773504
+  ],
+  "precision": "poi",
+  "matched": "アクアシティお台場, 1, 台場一丁目, 台場, 港区, 東京, 135-0091, 日本"
+ },
+ "atlas-chubu-0": {
+  "coords": [
+   35.487282,
+   138.781555
+  ],
+  "precision": "poi",
+  "matched": "富士急ハイランド, 中央自動車道, 新西原五丁目, 富士吉田市, 山梨県, 403-8601, 日本"
+ },
+ "atlas-chubu-1": {
+  "coords": [
+   35.612988,
+   138.943141
+  ],
+  "precision": "poi",
+  "matched": "大月駅, 大月停車場線, 大月一丁目, 大月町大月, 大月市, 山梨県, 401-0012, 日本"
+ },
+ "atlas-chugoku-1": {
+  "coords": [
+   34.39705,
+   132.475131
+  ],
+  "precision": "poi",
+  "matched": "ミナモア, 広島三次線, 松原町, 南区, 広島市, 広島県, 732-0822, 日本"
+ },
+ "atlas-chugoku-3": {
+  "coords": [
+   35.5413,
+   134.227726
+  ],
+  "precision": "area",
+  "matched": "鳥取砂丘, 鳥取市, 鳥取県, 日本"
+ },
+ "atlas-chugoku-4": {
+  "coords": [
+   35.399803,
+   132.685151
+  ],
+  "precision": "area",
+  "matched": "出雲大社, 松の参道, 宮内, 大社町杵築東, 大社町, 出雲市, 島根県, 699-0711, 日本"
+ },
+ "atlas-chugoku-5": {
+  "coords": [
+   33.950364,
+   130.923364
+  ],
+  "precision": "area",
+  "matched": "下関駅, 国道9号, 竹崎町四丁目, 今浦町, 下関市, 山口県, 750-8799, 日本"
+ },
+ "atlas-shikoku-2": {
+  "coords": [
+   34.350696,
+   134.046912
+  ],
+  "precision": "area",
+  "matched": "高松駅, 20, 高松停車場栗林公園線, 西の丸町, 高松市, 香川県, 760-0021, 日本"
+ },
+ "atlas-kyushu-1": {
+  "coords": [
+   33.588889,
+   130.419443
+  ],
+  "precision": "poi",
+  "matched": "Kitte Hakata, 博多区, 福岡市, 福岡県, 812-0012, 日本"
+ },
+ "hakata-kushi": {
+  "coords": [
+   33.588889,
+   130.419443
+  ],
+  "precision": "poi",
+  "matched": "Kitte Hakata, 博多区, 福岡市, 福岡県, 812-0012, 日本"
+ },
+ "atlas-kyushu-2": {
+  "coords": [
+   33.077713,
+   131.141938
+  ],
+  "precision": "area",
+  "matched": "黒川温泉, 南小国町, 阿蘇郡, 熊本県, 869-2402, 日本"
+ },
+ "atlas-kyushu-3": {
+  "coords": [
+   33.23314,
+   131.606293
+  ],
+  "precision": "poi",
+  "matched": "アミュプラザおおいた, 大分市, 大分県, 870-0831, 日本"
+ },
+ "atlas-kyushu-4": {
+  "coords": [
+   32.752386,
+   129.868916
+  ],
+  "precision": "area",
+  "matched": "長崎駅, 長崎式見港線, 尾上町, 長崎市, 長崎県, 850-8685, 日本"
+ },
+ "atlas-kyushu-5": {
+  "coords": [
+   31.583713,
+   130.541791
+  ],
+  "precision": "area",
+  "matched": "鹿児島中央, ベル通り, 中央町, 城西, 鹿児島市, 鹿児島県, 892-8677, 日本"
+ },
+ "atlas-kyushu-6": {
+  "coords": [
+   26.218515,
+   127.693712
+  ],
+  "precision": "area",
+  "matched": "オリオンホテル那覇, 国際通り, 安里一丁目, 安里, 那覇市, 沖縄県, 900-8585, 日本"
+ }
+}
