@@ -18,6 +18,10 @@ const KINDS = {
   market:    {label:"市場・小吃", icon:"food",   color:"#c2662d"},
   onsen:     {label:"溫泉",     icon:"onsen",    color:"#c24f4f"},
   transport: {label:"車站・機場", icon:"train",  color:"#55606b"},
+  food:      {label:"美食",     icon:"food",     color:"#a1712a"},
+  experience:{label:"體驗",     icon:"craft",    color:"#8f599e"},
+  viewpoint: {label:"展望・夜景", icon:"mountain", color:"#3d5f8f"},
+  event:     {label:"活動",     icon:"calendar", color:"#407457"},
   custom:    {label:"我的地點", icon:"pin",      color:"#1f4536"},
   osm:       {label:"OSM 搜尋結果", icon:"pin",  color:"#6b6258"}
 };
@@ -32,9 +36,9 @@ for (const [k, v] of Object.entries(KINDS)) C.labels[k] = v.label;
 
 const BEAR = ["official","rilanowa","theme","retail"];
 C.categoryKinds = {
-  sight:["sight","transport"], temple:["temple"], castle:["castle","heritage"], nature:["nature","park"],
+  sight:["sight","transport","viewpoint"], temple:["temple"], castle:["castle","heritage"], nature:["nature","park","viewpoint"],
   museum:["museum"], fun:["themepark","zoo"], shopping:["shopping","market","retail"], onsen:["onsen"],
-  food:["food","market"], culture:["heritage","craft","temple","castle"], event:["event","fireworks"],
+  food:["food","market"], culture:["heritage","craft","temple","castle","experience"], event:["event","fireworks"],
   bear:BEAR, mine:["custom"]
 };
 C.categories.splice(0, C.categories.length,
@@ -59,6 +63,33 @@ for (const g of window.ATLAS_GENERAL || []) {
   const p = {...g, approx: g.precision === "area", general: true};
   C.places.push(p); C.placesById.set(p.id, p);
 }
+
+/* ---------- 四市官方來源點位（京都・大阪・名古屋・神戶）：首頁畫好後才分市抓取，過期活動不載入 ---------- */
+const todayJST = new Intl.DateTimeFormat("en-CA", {timeZone: "Asia/Tokyo"}).format(new Date());
+const CITY_FILES = {"京都": "kyoto", "大阪": "osaka", "愛知": "aichi", "兵庫": "hyogo"}, CITY_VER = 3;
+function addCity(list) {
+  let n = 0;
+  for (const g of list || []) {
+    if (g.kind === "event" && g.eventEnd && g.eventEnd < todayJST) continue;
+    if (exists.has(g.japanese + "|" + g.pref) || C.placesById.has(g.id)) continue;
+    exists.add(g.japanese + "|" + g.pref);
+    const p = {...g, precision: "official", approx: false, general: true, official: true, checked: "2026-12-10", query: g.japanese + " " + (g.address || "")};
+    if (g.kind === "event") p.note = [g.dateText || [g.eventStart, g.eventEnd].filter(Boolean).join("–"), g.note].filter(Boolean).join("｜");
+    C.places.push(p); C.placesById.set(p.id, p); n++;
+  }
+  return n;
+}
+addCity(window.ATLAS_CITY);
+const cityLoads = new Map();
+/* 回傳 Promise<新增筆數>；prefs 省略＝四市全部。同一市只抓一次。 */
+function loadCity(prefs = Object.keys(CITY_FILES)) {
+  return Promise.all(prefs.filter(p => CITY_FILES[p]).map(pref => {
+    if (!cityLoads.has(pref)) cityLoads.set(pref, fetch(new URL("./assets/city/" + CITY_FILES[pref] + ".json?v=" + CITY_VER, document.baseURI))
+      .then(r => r.ok ? r.json() : Promise.reject(new Error(r.status))).then(addCity).catch(() => { cityLoads.delete(pref); return 0; }));
+    return cityLoads.get(pref);
+  })).then(ns => ns.reduce((a, b) => a + b, 0));
+}
+const cityPending = () => Object.keys(CITY_FILES).some(p => !cityLoads.has(p));
 
 /* ---------- 自訂地點（本機） ---------- */
 const customKey = "japan-atlas-custom-v1";
@@ -170,5 +201,5 @@ function openNow(p, at = new Date()) {
   return (now >= a && now < b) || (now + 1440 >= a && now + 1440 < b);
 }
 
-window.ATLAS_GENERAL_API = {KINDS, addCustom, removeCustom, saveCustom, geocode, reversePref, get theme() { return theme; }, setTheme, synIndex, osmCategory, osmSearch, OSM_CATS, registerTemp, openNow};
+window.ATLAS_GENERAL_API = {KINDS, addCustom, removeCustom, saveCustom, geocode, reversePref, get theme() { return theme; }, setTheme, synIndex, osmCategory, osmSearch, OSM_CATS, registerTemp, openNow, loadCity, cityPending, CITY_FILES};
 })();

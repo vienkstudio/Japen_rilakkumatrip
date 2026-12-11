@@ -61,7 +61,7 @@ const stories=new Map(A.stories.map(x=>[x.key,x])), events=new Map(A.events.map(
 const sectionNames={shopping:"買物・商品與比價",food:"美食與米其林",anime:"動漫作品與踩點",collections:"主題收集與進度",experiences:"在地體驗",explore:"探索地點",routes:"行程規劃",calendar:"活動與限定商品",photos:"照片與圖繪",saved:"我的收藏"};
 const savedKey="japan-atlas-favorites-v1";
 let saved=new Set();
-try { const x=JSON.parse(localStorage.getItem(savedKey)||"[]");if(Array.isArray(x))saved=new Set(x.map(id=>C.placesById.get(id)?.id).filter(Boolean));} catch {}
+try { const x=JSON.parse(localStorage.getItem(savedKey)||"[]");if(Array.isArray(x))saved=new Set(x.map(id=>C.placesById.get(id)?.id||(/^o[ce]-/.test(id)?id:null)).filter(Boolean));} catch {}
 const experienceDefaults={theme:"all",mode:"",booking:"",language:"",duration:"",budget:""};
 const experienceFilter={...experienceDefaults};
 let experienceDay="";
@@ -404,9 +404,9 @@ function stationPlan(p){
 }
 function placeBody(p){
  if(p.experience)return CULTURE.body(p,{esc,external,button,facts,stationPlan,saved,planner:window.ATLAS_PLANNER,placeTools:T.placeExtra},experienceDay);
- const heading="<h2>"+esc(p.title)+"</h2>"+(p.japanese?'<p lang="ja" class="japanese-name">'+esc(p.japanese)+'</p>':"");
+ const heading="<h2>"+esc(p.title)+"</h2>"+(p.japanese&&p.japanese!==p.title?'<p lang="ja" class="japanese-name">'+esc(p.japanese)+'</p>':"");
  const photo=cover(p.photo,p.nearbyPhoto);
- const mainFacts=facts([["館別／樓層",p.floor],["營業時間",p.hours],["地址",p.address],["電話",p.tel]]);
+ const mainFacts=facts([["館別／樓層",p.floor],["活動期間",p.kind==="event"?(p.dateText||[p.eventStart,p.eventEnd].filter(Boolean).join(" – ")):null],["營業時間",p.hours],["休息日",p.closed],["費用",p.price],["地址",p.address],["交通",p.access],["電話",p.tel],["區塊",p.area]])+(p.official?'<p class="muted">資料來源：'+(p.href?external(p.href,"官方頁面 ↗",""):"官方開放資料")+(p.site?"・"+external(p.site,"店家／設施網站 ↗",""):"")+"（擷取 "+esc(p.checked||"")+"；出發前請再確認營業）</p>":"");
  const actions='<div class="detail-actions">'+(p.coords?button("show-map",p.id,p.guide?"地圖上看會場":"地圖上看地點","btn primary","map"):"")+
   (!p.guide?external(direction(p.query),"Google Maps 路線 ↗",p.coords?"btn":"btn primary"):"")+
   external(google(p.query),p.guide?"在 Google Maps 看會場 ↗":"查地點 ↗","btn")+
@@ -658,7 +658,11 @@ goView(requested.get("view")||"");
 if(sectionNames[requested.get("tab")])switchNav(requested.get("tab"));
 if(requested.get("product"))T.product(requested.get("product"));
 renderTripScope();renderList();mapCard();
-if(requested.has("place")) openPlace(requested.get("place"));
+/* 四市官方點位延遲載入：首頁畫好、瀏覽器閒置時才分市抓取，載完重畫清單 */
+const wantPlace=requested.get("place")||"",needCity=/^o[ce]-/.test(wantPlace)&&!C.placesById.has(wantPlace);
+function cityReady(n){if(n){renderList();checkSaved();}}
+if(needCity)G?.loadCity().then(n=>{cityReady(n);openPlace(wantPlace);});
+else{if(requested.has("place"))openPlace(wantPlace);if(G?.loadCity)(window.requestIdleCallback||(f=>setTimeout(f,300)))(()=>G.loadCity().then(cityReady),{timeout:3000});}
 })();
 
 

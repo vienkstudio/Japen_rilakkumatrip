@@ -4,7 +4,7 @@ export function loadCatalog(extra=[]){
  const dir=new URL('../../public/assets/',import.meta.url);
  const store={};
  const ctx={console,URL,Intl,Date,Math,JSON,Set,Map,Array,Object,String,Number,RegExp,Promise,crypto:globalThis.crypto,
-  localStorage:{getItem:()=>null,setItem(){}},document:{getElementById:()=>null,querySelectorAll:()=>[],addEventListener(){}},addEventListener(){},matchMedia:()=>({matches:false})};
+  localStorage:{getItem:()=>null,setItem(){}},document:{documentElement:{dataset:{}},getElementById:()=>null,querySelectorAll:()=>[],addEventListener(){}},addEventListener(){},matchMedia:()=>({matches:false})};
  ctx.window=ctx;vm.createContext(ctx);
  for(const f of ['data.js','photos.js','rail-grid.js','travel-details.js','culture-data.js','catalog.js',...extra])
   vm.runInContext(fs.readFileSync(new URL(f,dir),'utf8'),ctx,{filename:f});
