@@ -1,4 +1,4 @@
-# 推送 main 後自動把 public/ 發布到 GitHub Pages（靜態版；雲端同步只在 ChatGPT Sites 主站可用）
+# 推送 main（public/ 有變動）後自動把 public/ 發布到 GitHub Pages（靜態版；雲端同步只在 ChatGPT Sites 主站可用）
 name: Deploy GitHub Pages
 on:
   push:
