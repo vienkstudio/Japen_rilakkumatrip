@@ -2,7 +2,7 @@
 (() => {
 "use strict";
 let api=null;
-const f={type:"",month:"",size:"",status:""};
+const f={type:"",month:"",size:"",status:"",sort:""};
 const TYPES=[["","全部類型"],["fireworks","煙火大會"],["popup","快閃・聯名店"],["cafe","聯名咖啡・餐飲"],["parade","祭典・遊行"],["fan","見面會・檢定"],["stamp","集章・巡禮"]];
 const SIZES=[["","不限尺寸"],["四尺玉","四尺玉"],["三尺玉","三尺玉以上"],["二尺玉","二尺玉以上"],["尺玉","尺玉以上"]];
 const SIZE_RANK={"尺玉":1,"二尺玉":2,"三尺玉":3,"四尺玉":4};
@@ -14,9 +14,17 @@ const opt=(list,v)=>list.map(([k,l])=>'<option value="'+k+'"'+(v===k?" selected"
 /* 日期欄可能是陣列、單一字串或 "起/訖" 區間 */
 const dateList=v=>(Array.isArray(v)?v:v?[v]:[]).flatMap(s=>String(s).split("/")).filter(s=>/^\d{4}-\d{2}-\d{2}$/.test(s));
 function monthsBetween(a,b){const out=[];if(!a)return out;b=b||a;let y=+a.slice(0,4),m=+a.slice(5,7);const Y=+b.slice(0,4),M=+b.slice(5,7);while(y<Y||y===Y&&m<=M){out.push(m);m++;if(m>12){m=1;y++;}if(out.length>24)break;}return out;}
+const chip=(k,v,l,n,off)=>'<button type="button" class="pick" data-ev-chip="'+k+'" data-v="'+v+'" aria-pressed="'+(f[k]===v)+'"'+(off?" disabled":"")+'>'+l+(n==null?"":'<small>'+n+'</small>')+'</button>';
+/* 每個選項旁的數字＝套用其他條件後會剩幾筆 */
+function countIf(rows,k,v){const keep=f[k],kt=f.type;f[k]=v;if(k==="size"&&v)f.type="fireworks";const n=rows.filter(pass).length;f[k]=keep;f.type=kt;return n;}
 function filters(){
- return '<div class="task-filter-grid ev-filters"><label>類型<select data-ev-filter="type">'+opt(TYPES,f.type)+'</select></label><label>月份<select data-ev-filter="month">'+opt([["","全部月份"],...Array.from({length:12},(_,i)=>[String(i+1),(i+1)+" 月"])],f.month)+'</select></label>'+
-  '<label>煙火尺寸<select data-ev-filter="size">'+opt(SIZES,f.size)+'</select></label><label>狀態<select data-ev-filter="status">'+opt(STATUS,f.status)+'</select></label></div>';
+ const rows=[...fireworksRows(),...eventRows()];
+ const line=(label,body)=>'<div class="pick-line"><b>'+label+'</b><div class="pick-chips">'+body+'</div></div>';
+ const months=Array.from({length:12},(_,i)=>String(i+1)).map(m=>[m,countIf(rows,"month",m)]);
+ return '<div class="ev-filters">'+line("類型",TYPES.map(([k,l])=>chip("type",k,l,countIf(rows,"type",k))).join(""))+
+  line("月份",chip("month","","全部")+months.map(([m,n])=>chip("month",m,m+" 月",n,!n&&f.month!==m)).join(""))+
+  (!f.type||f.type==="fireworks"?line("煙火尺寸",SIZES.map(([k,l])=>chip("size",k,l,k?countIf(rows,"size",k):null)).join("")):"")+
+  '<div class="shop-tools"><label>狀態<select data-ev-filter="status">'+opt(STATUS,f.status)+'</select></label><label>排序<select data-ev-filter="sort">'+opt([["","日期近"],["shots","煙火發數多"],["shell","煙火尺寸大"]],f.sort)+'</select></label></div></div>';
 }
 function fireworksRows(){
  return (window.ATLAS_FIREWORKS||[]).map(x=>{
@@ -62,16 +70,19 @@ function evCard(r){
 }
 function render(){
  const rows=[...fireworksRows(),...eventRows()].filter(pass).sort((a,b)=>(a.start||"9999").localeCompare(b.start||"9999")||(SIZE_RANK[b.maxShell]||0)-(SIZE_RANK[a.maxShell]||0)||Math.min(...(a.months.length?a.months:[13]))-Math.min(...(b.months.length?b.months:[13])));
+ if(f.sort)rows.sort((a,b)=>f.sort==="shots"?(b.src.shots||0)-(a.src.shots||0):(SIZE_RANK[b.maxShell]||0)-(SIZE_RANK[a.maxShell]||0)||(b.src.shots||0)-(a.src.shots||0));
  const fw=rows.filter(r=>r.type==="fireworks").length;
  const html=rows.map(r=>r.type==="fireworks"?fwCard(r):evCard(r)).join("");
- const guides=Object.values(f).some(Boolean)||api.state.day?[]:window.ATLAS.stories.filter(x=>api.storyVisible(x)&&(!api.state.q||api.matches(api.state.q,[x.title,x.region,x.subtitle,x.period].join(" "))));
+ const guides=["type","month","size","status"].some(k=>f[k])||api.state.day?[]:window.ATLAS.stories.filter(x=>api.storyVisible(x)&&(!api.state.q||api.matches(api.state.q,[x.title,x.region,x.subtitle,x.period].join(" "))));
  const guideHtml=guides.length?'<h3 class="list-subhead">專題・'+guides.length+' 篇</h3>'+guides.map(x=>'<article class="task-card ev-card"><div class="task-card-meta">'+esc(x.region)+'・'+esc(x.period||"")+'</div><h2>'+esc(x.title)+'</h2><div class="detail-actions">'+api.button("story",x.key,"看專題","btn")+'</div></article>').join(""):"";
  return {count:rows.length+guides.length,label:rows.length+" 個活動"+(fw?"（煙火 "+fw+"）":"")+(guides.length?" · "+guides.length+" 篇專題":""),html:(fw?'<p class="task-notice">2027 年多數煙火主辦尚未公布日期：卡片並列 2026 日期與往例規則；發數、尺寸為最近一屆公布值，出發前請看官方。</p>':"")+(html||'<div class="empty"><strong>沒有符合的活動</strong>換個月份或類型試試。</div>')+guideHtml};
 }
+function redraw(){const box=document.getElementById("task-filters"),x=[...box.querySelectorAll(".pick-chips")].map(c=>c.scrollLeft);box.innerHTML=filters();box.querySelectorAll(".pick-chips").forEach((c,i)=>c.scrollLeft=x[i]||0);api.renderList();document.getElementById("results").scrollTop=0;}
 function init(a){
  api=a;
- document.addEventListener("change",e=>{const k=e.target.dataset.evFilter;if(!k)return;f[k]=e.target.value;if(k==="size"&&f.size)f.type="fireworks";a.renderList();document.querySelectorAll("[data-ev-filter]").forEach(s=>s.value=f[s.dataset.evFilter]);});
+ document.addEventListener("change",e=>{const k=e.target.dataset.evFilter;if(!k)return;f[k]=e.target.value;redraw();});
+ document.addEventListener("click",e=>{const t=e.target.closest("[data-ev-chip]");if(!t)return;const k=t.dataset.evChip,v=t.dataset.v;f[k]=f[k]===v?"":v;if(k==="size"&&f.size)f.type="fireworks";if(k==="type"&&f.type&&f.type!=="fireworks")f.size="";redraw();});
  document.addEventListener("click",e=>{const t=e.target.closest("[data-ev-map]");if(!t)return;const r=fireworksRows().find(r=>r.id===t.dataset.evMap);if(!r||!a.geo)return;const w=document.getElementById("workspace");w.dataset.map="on";a.setMode("map");requestAnimationFrame(()=>{a.geo.resize();a.geo.map.setView([r.src.lat,r.src.lng],14,{animate:false});L.popup().setLatLng([r.src.lat,r.src.lng]).setContent("<strong>"+esc(r.title)+"</strong>").openOn(a.geo.map);});});
 }
-window.ATLAS_EVENTS={init,filters,render,active:()=>Object.values(f).some(Boolean),reset:()=>Object.assign(f,{type:"",month:"",size:"",status:""})};
+window.ATLAS_EVENTS={init,filters,render,active:()=>["type","month","size","status"].some(k=>f[k]),reset:()=>Object.assign(f,{type:"",month:"",size:"",status:"",sort:""})};
 })();

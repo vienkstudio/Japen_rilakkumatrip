@@ -47,7 +47,7 @@ const price=p=>{
 };
 /* 貝氏加權：評論數少的高分店不會輕易排到第一 */
 function weighted(list){
- const rated=list.filter(x=>x.rating);const C=rated.length?rated.reduce((a,x)=>a+x.rating,0)/rated.length:3.8,m=200;
+ const rated=list.filter(x=>x.rating);const C=rated.length?Math.min(3.8,rated.reduce((a,x)=>a+x.rating,0)/rated.length):3.8,m=200;
  for(const x of list)x.score=x.rating?(x.count/(x.count+m))*x.rating+(m/(x.count+m))*C:0;
 }
 function plain(p,origin){
@@ -205,6 +205,7 @@ function init(a){
   const t=e.target.closest("button");if(!t)return;const d=t.dataset;
   if(d.gpSearch!==undefined){search(d.gpSearch);return;}
   if(d.gpOpen){open(d.gpOpen);return;}
+  if(d.gpLookup){const p=window.ATLAS_CATALOG.placesById.get(d.gpLookup);if(p)lookup(p);return;}
   if(d.gpSaveKey!==undefined){const v=document.getElementById("gp-key-input")?.value.trim();if(!/^AIza[\w-]{20,}$/.test(v||"")){api.notify("金鑰格式不像 Google API key（AIza 開頭）");return;}try{localStorage.setItem(KEY_STORE,v);}catch{}lib=null;loading=null;authError="";state.status="idle";api.notify("已儲存金鑰（只在此瀏覽器）");api.renderList();return;}
   if(d.gpResetKey!==undefined){try{localStorage.removeItem(KEY_STORE);}catch{}state.status="idle";authError="";api.notify("已清除此瀏覽器的金鑰；重新整理頁面後生效");api.renderList();return;}
  });
@@ -213,5 +214,15 @@ function init(a){
   if(e.target.dataset.gpCompare){toggleCompare(e.target.dataset.gpCompare,e.target.checked);}
  });
 }
-window.ATLAS_GPLACES={init,block,isFood,search,open,hasKey:()=>!!getKey()};
+/* 由店家庫的店名＋座標找到 Google 上的同一家店，開啟評分詳情 */
+async function lookup(p){
+ api.notify("Google 查詢中…");
+ try{
+  const L=await load();
+  const {places}=await L.Place.searchByText({textQuery:p.title+" "+(p.address||p.pref),fields:LIST_FIELDS,maxResultCount:1,language:"zh-TW",region:"jp",locationBias:{center:{lat:p.coords[0],lng:p.coords[1]},radius:800}});
+  if(!places?.length){api.notify("Google 找不到這家店");return;}
+  const x=plain(places[0],p.coords);weighted([x]);state.byId.set(x.id,x);open(x.id);
+ }catch(e){api.notify(authError||"Google 查詢失敗："+(e.message||e));}
+}
+window.ATLAS_GPLACES={init,block,isFood,search,open,keyForm,lookup,hasKey:()=>!!getKey()};
 })();

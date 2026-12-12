@@ -8,13 +8,13 @@
 <link rel="icon" href="./assets/logo-rilakkuma-heritage.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./assets/logo-192.png">
 <link rel="stylesheet" href="./assets/leaflet.css"><link rel="stylesheet" href="./assets/style.css?v=10">
-<link rel="stylesheet" href="./assets/tasks.css?v=10"><link rel="stylesheet" href="./assets/layout.css?v=4"><link rel="stylesheet" href="./assets/trip.css?v=3"><link rel="stylesheet" href="./assets/ux.css?v=1">
+<link rel="stylesheet" href="./assets/tasks.css?v=10"><link rel="stylesheet" href="./assets/layout.css?v=4"><link rel="stylesheet" href="./assets/trip.css?v=3"><link rel="stylesheet" href="./assets/ux.css?v=2">
 <script defer src="./assets/leaflet.js"></script><script defer src="./assets/data.js"></script><script defer src="./assets/photos.js"></script>
 <script defer src="./assets/rail-grid.js"></script><script defer src="./assets/travel-details.js?v=3"></script><script defer src="./assets/culture-data.js?v=10"></script>
 <script defer src="./assets/catalog.js?v=4"></script><script defer src="./assets/place-geocode.js?v=1"></script><script defer src="./assets/general-places.js?v=1"></script><script defer src="./assets/general.js?v=6"></script><script defer src="./assets/culture.js?v=10"></script>
-<script defer src="./assets/task-data.js?v=10"></script><script defer src="./assets/planning-data.js?v=10"></script><script defer src="./assets/tasks.js?v=11"></script><script defer src="./assets/planner.js?v=10"></script><script defer src="./assets/trip.js?v=4"></script><script defer src="./assets/live.js?v=10"></script>
-<script defer src="./assets/config.js?v=1"></script><script defer src="./assets/fireworks-data.js?v=1"></script><script defer src="./assets/google-places.js?v=1"></script><script defer src="./assets/events.js?v=1"></script>
-<script defer src="./assets/map.js?v=17"></script><script defer src="./assets/app.js?v=17"></script>
+<script defer src="./assets/task-data.js?v=10"></script><script defer src="./assets/planning-data.js?v=10"></script><script defer src="./assets/tasks.js?v=12"></script><script defer src="./assets/planner.js?v=10"></script><script defer src="./assets/trip.js?v=4"></script><script defer src="./assets/live.js?v=10"></script>
+<script defer src="./assets/config.js?v=1"></script><script defer src="./assets/fireworks-data.js?v=1"></script><script defer src="./assets/google-places.js?v=2"></script><script defer src="./assets/events.js?v=2"></script><script defer src="./assets/shops.js?v=1"></script>
+<script defer src="./assets/map.js?v=18"></script><script defer src="./assets/app.js?v=18"></script>
 </head><body>
 <a class="skip" href="#search">跳到搜尋</a>
 <header class="app-header">
@@ -31,7 +31,6 @@
 <section class="trip-scope" id="trip-scope" aria-label="整趟旅行與目前檢視條件"><details id="trip-scope-details" open><summary><span id="trip-summary">設定整趟旅行起訖</span><span>調整</span></summary><div class="scope-controls">
 <label class="scope-start"><span>旅行開始（日本）</span><input id="trip-start" type="date" aria-label="旅行開始日期"></label>
 <label class="scope-end"><span>旅行結束（日本）</span><input id="trip-end" type="date" aria-label="旅行結束日期"></label>
-<label class="scope-pref"><span>目前搜尋地區</span><select id="pref" aria-label="目前搜尋城市或都道府縣"></select></label>
 <label class="party-field"><span>同行人數</span><input id="party" type="number" min="1" max="20" step="1" value="1" aria-label="同行人數"></label>
 <label class="scope-day"><span>目前檢視日（留空看全程）</span><input id="day" type="date" aria-label="目前檢視日"></label>
 <button id="clear-scope" type="button" aria-label="重設旅行起訖地區檢視日與人數">重設</button><p id="trip-length" class="trip-length">尚未設定完整旅行日期</p>
@@ -40,7 +39,7 @@
 <aside class="browse" aria-label="搜尋與旅行選擇">
 <section class="browse-head" id="browse-head">
 <div class="browse-title-row"><div><div class="app-kicker"><span data-icon="map"></span><span id="scope-label">日本全區</span></div><h1 id="workspace-title">今天想去哪裡？</h1></div><button id="toggle-map" type="button" class="view-toggle" aria-pressed="true"><span data-icon="map"></span><span>地圖</span></button></div>
-<div class="search-field"><span data-icon="search"></span><input type="search" id="search" placeholder="找商品、作品、地點或活動…" aria-label="搜尋商品作品地點與活動" autocomplete="off"><button id="clear-search" type="button" aria-label="清空搜尋" hidden>×</button><kbd>/</kbd></div>
+<div class="search-row"><select id="pref" aria-label="目前搜尋城市或都道府縣"></select><div class="search-field"><span data-icon="search"></span><input type="search" id="search" placeholder="例：大阪 壽司、清水寺、煙火" aria-label="搜尋商品作品地點與活動" autocomplete="off"><button id="clear-search" type="button" aria-label="清空搜尋" hidden>×</button><kbd>/</kbd></div></div>
 <div id="explore-filters">
 <div class="quick-paths"><button type="button" data-explore-theme="sight">景點地標</button><button type="button" data-explore-theme="temple">寺社</button><button type="button" data-explore-theme="food">美食</button><button type="button" data-explore-theme="shopping">購物・市場</button><button type="button" data-explore-theme="nature">自然・公園</button><button type="button" data-nav="experiences">在地體驗</button><button type="button" data-task="anime">動漫踩點</button><button type="button" data-explore-theme="bear">拉拉熊</button></div>
 <details class="more-filters"><summary>地點類型與區域</summary><label class="select-wrap">大區域<select id="region" aria-label="日本大區域"></select></label><div id="chips" class="chips" aria-label="地點分類"></div><label class="check-label"><input type="checkbox" id="only-photo">只看有照片的地點</label></details>
