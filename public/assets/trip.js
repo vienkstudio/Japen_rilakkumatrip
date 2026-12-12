@@ -561,7 +561,10 @@ function syncDialog(msg = "") {
     '<hr><label>在另一台裝置：輸入同步碼<input id="tp-sync-input" placeholder="例：k7q2-…" autocomplete="off"></label>' + btn("tp-sync-down", "", "用這個碼下載", "btn") +
     (msg ? '<p class="task-notice">' + esc(msg) + "</p>" : "") + '<div class="tp-dialog-actions"><button type="button" class="btn" data-tp-close="1">關閉</button></div></div>');
 }
+const NO_SYNC = /github\.io$/.test(location.hostname);
+const noSyncMsg = "這個網址（GitHub Pages）沒有雲端同步。請在「匯出與分享」按「備份 JSON」存檔，到另一台裝置按「匯入 JSON」。";
 async function syncUp(newKey) {
+  if (NO_SYNC) { syncDialog(noSyncMsg); return; }
   let key = ""; try { key = localStorage.getItem(SYNC_KEY) || ""; } catch {}
   if (newKey || !key) { const b = crypto.getRandomValues(new Uint8Array(15)); key = b64u(b).replace(/(.{5})(?=.)/g, "$1-"); try { localStorage.setItem(SYNC_KEY, key); } catch {} }
   try {
@@ -578,6 +581,7 @@ async function syncUp(newKey) {
   } catch (e) { syncDialog("上傳失敗：" + e.message + "。可先用「備份 JSON」手動搬移。"); }
 }
 async function syncDown(key) {
+  if (NO_SYNC) { syncDialog(noSyncMsg); return; }
   key = (key || $("tp-sync-input")?.value || "").trim(); if (!key) { notify("請輸入同步碼"); return; }
   try {
     const r = await fetch("./api/sync", {headers: {"x-sync-key": key}}); const j = await r.json().catch(() => ({}));
