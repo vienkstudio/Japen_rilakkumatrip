@@ -64,9 +64,13 @@ for (const g of window.ATLAS_GENERAL || []) {
   C.places.push(p); C.placesById.set(p.id, p);
 }
 
+/* 正式名與俗稱：清單顯示旅客熟悉的名字 */
+const POPULAR = {"鹿苑寺": "金閣寺（鹿苑寺）", "慈照寺": "銀閣寺（慈照寺）", "教王護国寺": "東寺（教王護國寺）", "教王護國寺": "東寺（教王護國寺）", "賀茂別雷神社": "上賀茂神社", "賀茂御祖神社": "下鴨神社"};
+for (const p of C.places) if (POPULAR[p.title]) { p.aliases = [p.aliases, p.title].filter(Boolean).join(" "); p.title = POPULAR[p.title]; }
+
 /* ---------- 四市官方來源點位（京都・大阪・名古屋・神戶）：首頁畫好後才分市抓取，過期活動不載入 ---------- */
 const todayJST = new Intl.DateTimeFormat("en-CA", {timeZone: "Asia/Tokyo"}).format(new Date());
-const CITY_FILES = {"京都": "kyoto", "大阪": "osaka", "愛知": "aichi", "兵庫": "hyogo"}, CITY_VER = 3;
+const CITY_FILES = {"京都": "kyoto", "大阪": "osaka", "愛知": "aichi", "兵庫": "hyogo"}, CITY_VER = 5;
 function addCity(list) {
   let n = 0;
   for (const g of list || []) {
@@ -193,12 +197,12 @@ function registerTemp(list) { for (const p of list) if (!C.placesById.has(p.id))
 
 /* ---------- 營業中判斷 ---------- */
 function openNow(p, at = new Date()) {
-  const h = String(p.hours || "");
-  const m = h.match(/(\d{1,2}):(\d{2})\s*[–~〜\-－]\s*(\d{1,2}):(\d{2})/);
-  if (!m) return null;
+  // 支援全形數字與冒號、「～」、多段時間（如 11:00～15:00 18:00～21:00）。無法判斷時回傳 null。
+  const h = String(p.hours || "").normalize("NFKC").replace(/[～〜~－—–]/g, "-");
+  const ranges = [...h.matchAll(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/g)];
+  if (!ranges.length) return null;
   const jst = new Date(at.getTime() + 9 * 3600000), now = jst.getUTCHours() * 60 + jst.getUTCMinutes();
-  const a = +m[1] * 60 + +m[2]; let b = +m[3] * 60 + +m[4]; if (b <= a) b += 1440;
-  return (now >= a && now < b) || (now + 1440 >= a && now + 1440 < b);
+  return ranges.some(m => { const a = +m[1] * 60 + +m[2]; let b = +m[3] * 60 + +m[4]; if (b <= a) b += 1440; return (now >= a && now < b) || (now + 1440 >= a && now + 1440 < b); });
 }
 
 window.ATLAS_GENERAL_API = {KINDS, addCustom, removeCustom, saveCustom, geocode, reversePref, get theme() { return theme; }, setTheme, synIndex, osmCategory, osmSearch, OSM_CATS, registerTemp, openNow, loadCity, cityPending, CITY_FILES};

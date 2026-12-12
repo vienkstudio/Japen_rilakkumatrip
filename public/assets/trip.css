@@ -167,3 +167,35 @@ body.tp-picking #map{cursor:crosshair}
  .tp-summary,.tp-daycard{box-shadow:none!important;border:1px solid #ccc}
 }
 .workspace[data-section=routes] .result-tools-row{display:none}
+
+/* ---------- 2026-12-12 UI/UX 審查修正 ---------- */
+/* U02 手機：篩選展開時標頭可捲動，結果區不被擠掉 */
+@media(max-width:820px){
+ .browse-head{max-height:46dvh;overflow-y:auto;overscroll-behavior:contain}
+ .workspace[data-section=routes] .browse-head{max-height:none;overflow:visible}
+ /* U13 手機行程：地圖縮小，清單多一點 */
+ .workspace[data-section=routes]{grid-template-rows:30% minmax(0,1fr)}
+ .tp-days{top:-4px}
+ /* U14 toast 不遮行程頁主按鈕 */
+ .status-toast{bottom:auto!important;top:64px}
+ /* U20 主題開關保留小字 */
+ .theme-toggle .tool-text{display:inline!important;font-size:11px}
+}
+/* U16 快捷分類選取狀態 */
+.quick-paths button.on,.quick-paths button[aria-pressed=true]{background:var(--deep)!important;color:#fff!important;border-color:var(--deep)!important}
+/* U15 已在行程 */
+.in-trip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;background:#e6f1ea;color:#1d5a3a;font-size:14px;font-weight:650;margin:0 0 10px}
+.in-trip .icon{width:16px;height:16px}
+.plan-add.in-trip-btn{color:#1d5a3a!important;background:#e6f1ea!important}
+/* U21 觸控目標 */
+.tp-grip{width:44px;border:0;background:transparent;padding:0}
+.tp-stop{grid-template-columns:44px minmax(0,1fr)}
+.tp-leg{padding-left:44px}
+.tp-leg::before{left:56px}
+.tp-nav{display:inline-flex;align-items:center;min-height:36px;padding:0 10px;border-radius:999px;background:#eef3ef}
+.tp-leg select{min-height:36px;height:36px}
+/* U09 地名提示 */
+.pref-hint{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-radius:var(--radius);background:var(--honey-soft);margin-bottom:10px}
+.pref-hint span{flex:1;min-width:160px;font-weight:650}
+.pref-hint .btn{border-radius:999px}
+.workspace[data-section=routes] .search-field{display:none}

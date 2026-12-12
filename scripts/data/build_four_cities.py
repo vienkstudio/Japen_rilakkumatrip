@@ -175,7 +175,7 @@ def page_coord(data):
     return None, None, f"ambiguous:{len(cs)}"
 
 SITE_SUFFIX = re.compile(r"\s*[|｜\-–—]\s*(京都観光Navi|京都観光オフィシャルサイト.*|大阪観光局.*|OSAKA-INFO.*|名古屋観光情報.*|名古屋コンシェルジュ.*|Feel KOBE.*|神戸公式観光サイト.*)$")
-GENERIC_TITLE = re.compile(r"^(観光スポット・サービス情報|イベント情報|イベント|観光スポット|京都観光Navi)$")
+GENERIC_TITLE = re.compile(r"^(観光スポット・サービス情報|観光スポット・体験|イベント情報|イベント|観光スポット|グルメ|体験|ショッピング|京都観光Navi)$")
 ENDED = re.compile(r"[＜<]\s*終了しました\s*[＞>]")
 def clean_title(d, title, city=None):
     pairs = d.get("pairs", [])
@@ -186,9 +186,13 @@ def clean_title(d, title, city=None):
             return pick(pairs, "正式名称") or t0
         h = re.sub(r"^[ぁ-ゖァ-ヺー・\s　!！?？a-zA-Z0-9]+?(?=[一-龥々〆ヵヶ「『【（(＜])", "", nz(d.get("h1") or "")) if "　" in (d.get("h1") or "") else d.get("h1")
         return ENDED.sub("", nz(pick(pairs, "正式名称", "通称名称") or h or "")).strip() or None
-    t = pick(pairs, "正式名称", "通称名称") or d.get("h1") or d.get("og_title") or title or ""
+    h1 = None if GENERIC_TITLE.match(nz(d.get("h1"))) else d.get("h1")
+    if not h1:  # h1 只是分類麵包屑（如 OSAKA-INFO 的「観光スポット・体験」「イベント」）→ 改用 JSON-LD 名稱或頁面標題
+        h1 = next((o.get("name") for o in d.get("jsonld", []) if isinstance(o, dict) and isinstance(o.get("name"), str) and o.get("name").strip()), None) \
+            or nz(d.get("og_title") or title or "").split("｜")[0]
+    t = pick(pairs, "正式名称", "通称名称") or h1 or d.get("og_title") or title or ""
     t = SITE_SUFFIX.sub("", nz(t))
-    return t.strip() or None
+    return None if GENERIC_TITLE.match(t.strip()) else (t.strip() or None)
 
 counts = defaultdict(Counter)
 candidates, points, events, products, facilities, courses = [], [], [], [], [], []

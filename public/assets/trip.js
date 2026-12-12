@@ -298,7 +298,7 @@ function drawMap(viewDay) {
     });
   });
   const sig = viewDay + "|" + pts.map(p => p.join(",")).join(";");
-  if (pts.length && sig !== TV.fitSig) { TV.fitSig = sig; requestAnimationFrame(() => { geo.resize(); geo.map.fitBounds(L.latLngBounds(pts), {maxZoom: 15, padding: [50, 50], animate: false}); }); }
+  if (pts.length && sig !== TV.fitSig) { TV.fitSig = sig; requestAnimationFrame(() => { geo.resize(); const h = geo.map.getSize().y, top = Math.min(130, Math.round(h * .22)); geo.map.fitBounds(L.latLngBounds(pts), {maxZoom: 15, paddingTopLeft: [30, top], paddingBottomRight: [30, 24], animate: false}); }); }
 }
 
 /* ---------- 畫面 ---------- */
@@ -344,7 +344,7 @@ function overview(ds, used) {
     const legs = computeDay(d), c = checkDay(d, legs), rows = c.rows;
     return '<button type="button" class="tp-daycard" data-tp-day="' + d + '"><span class="tp-dot" style="background:' + DAY_COLORS[i % DAY_COLORS.length] + '"></span><strong>' + (ds.length ? "第 " + (i + 1) + " 天・" : "") + d.slice(5).replace("-", "/") + "</strong>" +
       "<small>" + (rows.length ? rows.length + " 站" + (c.start ? "・" + c.start + "–" + c.end : "") + "・交通 " + fmtDur(c.travelTotal) : "尚未安排") + "</small>" +
-      (rows.length ? '<span class="tp-verdict ' + (c.errors ? "bad" : c.warns ? "warn" : "ok") + '">' + (c.errors ? c.errors + " 個問題" : c.warns ? "可行・" + c.warns + " 項提醒" : "可行") + "</span>" : "") +
+      (rows.length ? '<span class="tp-verdict ' + (c.errors ? "bad" : c.warns ? "warn" : "ok") + '">' + (c.errors ? c.errors + " 個問題" : c.warns ? c.warns + " 項待補" : "可行") + "</span>" : "") +
       '<ol class="tp-mini">' + rows.slice(0, 6).map(r => "<li>" + esc((r.time || "--:--") + " " + place(r).title) + "</li>").join("") + (rows.length > 6 ? "<li>…</li>" : "") + "</ol></button>";
   }).join("") + "</div>";
 }
@@ -353,12 +353,12 @@ function dayView(day, ds) {
   const activeRows = rows.filter(active);
   let html = "";
   if (day) {
-    html += '<section class="tp-summary"><div class="tp-sum-main"><span class="tp-verdict ' + (!activeRows.length ? "" : c.errors ? "bad" : c.warns ? "warn" : "ok") + '">' + (!activeRows.length ? "尚未安排" : c.errors ? "有 " + c.errors + " 個問題" : c.warns ? "可行（" + c.warns + " 項提醒）" : "可行") + "</span>" +
+    html += '<section class="tp-summary"><div class="tp-sum-main"><span class="tp-verdict ' + (!activeRows.length ? "" : c.errors ? "bad" : c.warns ? "warn" : "ok") + '">' + (!activeRows.length ? "尚未安排" : c.errors ? "有 " + c.errors + " 個問題" : c.warns ? c.warns + " 項待補（時間或位置）" : "可行") + "</span>" +
       (activeRows.length ? "<span>" + (c.start ? c.start + "–" + c.end + "・" : "") + activeRows.length + " 站・停留 " + fmtDur(c.stayTotal) + "・交通 " + fmtDur(c.travelTotal) + "</span>" : "") + "</div>" +
       (activeRows.length ? '<div class="tp-sum-actions">' + btn("tp-schedule", day, "依交通排時間", "btn primary", "clock") + btn("tp-optimize", day, "最短路線排序", "btn", "route") + "</div>" : "") +
-      (c.issues.length ? '<ul class="tp-issues">' + c.issues.slice(0, 6).map(i => '<li class="' + i.level + '">' + esc(i.text) + (i.row && /沒有位置|附近位置/.test(i.text) ? " " + btn("tp-locate", i.row, "設定位置", "btn tiny") : "") + "</li>").join("") + (c.issues.length > 6 ? "<li>另有 " + (c.issues.length - 6) + " 項，見各站</li>" : "") + "</ul>" : "") + "</section>";
+      (c.issues.length ? '<ul class="tp-issues">' + groupIssues(c.issues).slice(0, 6).map(i => '<li class="' + i.level + '">' + esc(i.text) + (i.row && /沒有位置|附近位置/.test(i.text) ? " " + btn("tp-locate", i.row, "設定位置", "btn tiny") : "") + "</li>").join("") + (groupIssues(c.issues).length > 6 ? "<li>另有 " + (groupIssues(c.issues).length - 6) + " 項，見各站</li>" : "") + "</ul>" : "") + "</section>";
   } else if (rows.length) {
-    html += '<section class="tp-summary"><p>這些項目還沒有日期，不會出現在地圖與每日檢查。' + (ds.length ? "</p><div class=\"tp-sum-actions\"><label>全部放到<select id=\"tp-assign-day\">" + dayOptions(ds[0]) + "</select></label>" + btn("tp-assign", "1", "放入", "btn primary") + "</div>" : "請先在上方設定旅行日期。</p>") + "</section>";
+    html += '<section class="tp-summary"><p>這些項目還沒有日期：地圖只標出位置，不計算順序、交通與每日檢查。' + (ds.length ? "</p><div class=\"tp-sum-actions\"><label>全部放到<select id=\"tp-assign-day\">" + dayOptions(ds[0]) + "</select></label>" + btn("tp-assign", "1", "放入", "btn primary") + "</div>" : "請先在上方設定旅行日期。</p>") + "</section>";
   }
   if (!rows.length) html += '<p class="tp-empty">這一天還沒有安排。用下方搜尋加入，或到「探索」按卡片上的 ＋。</p>';
   html += '<ol class="tp-timeline">';
@@ -367,7 +367,7 @@ function dayView(day, ds) {
     const on = active(r);
     if (on && prev && day) {
       const L2 = legs.get(r.id), mode = r.legMode || "auto";
-      html += '<li class="tp-leg">' + (L2 ? '<span class="tp-leg-icon">' + icon(L2.mode === "walk" ? "walk" : L2.mode === "drive" ? "car" : "train") + "</span><span><b>" + fmtDur(num(r.transferMinutes) ?? L2.min) + "</b>・" + fmtKm(L2.km) + (r.transferManual ? "・手動" : L2.source === "osrm" ? "・路網" : "・估算") + "</span>"
+      html += '<li class="tp-leg">' + (L2 ? '<span class="tp-leg-icon">' + icon(L2.mode === "walk" ? "walk" : L2.mode === "drive" ? "car" : "train") + "</span><span><b>" + fmtDur(num(r.transferMinutes) ?? L2.min) + "</b>・" + fmtKm(L2.km) + (r.transferManual ? "・自填" : L2.source === "osrm" ? "・依道路計算" : "・粗估") + "</span>"
         : '<span class="tp-leg-icon">' + icon("route") + "</span><span>缺位置，無法計算交通</span>") +
         '<select data-tp-leg="' + esc(r.id) + '" aria-label="交通方式">' + Object.entries(MODES).map(([k, v]) => '<option value="' + k + '"' + (k === mode ? " selected" : "") + ">" + v + "</option>").join("") + "</select>" +
         '<a class="tp-nav" href="' + esc(gmapsLeg(prev, r, L2?.mode || "transit")) + '" target="_blank" rel="noopener">導航</a></li>';
@@ -379,12 +379,18 @@ function dayView(day, ds) {
   html += '<div class="tp-add"><label class="tp-add-label">' + icon("plus") + '<input id="tp-add-q" type="search" placeholder="加入地點、店名或地址到' + (day ? "這一天" : "未定日期") + '…" autocomplete="off"></label><div id="tp-add-results" class="tp-add-results"></div></div>';
   return html;
 }
+function groupIssues(list) {
+  const noTime = list.filter(i => /尚未定時間$/.test(i.text)), rest = list.filter(i => !/尚未定時間$/.test(i.text));
+  if (noTime.length > 1) rest.push({level: "warn", text: noTime.length + " 站還沒定時間：按「依交通排時間」可一次排好"});
+  else rest.push(...noTime);
+  return rest;
+}
 function stopItem(r, n, flags, day) {
   const p = place(r), open = TV.open === r.id, on = active(r), c = coordsOf(r);
   const end = toMin(r.time) != null ? hhmm(toMin(r.time) + stayOf(r)) : "";
   const badges = [!c ? '<span class="tp-badge bad">缺位置</span>' : approxOf(r) ? '<span class="tp-badge warn">附近位置</span>' : "", r.confirmedTime ? '<span class="tp-badge">官方場次</span>' : "", r.status && !["計畫中", "時間待確認"].includes(r.status) ? '<span class="tp-badge">' + esc(r.status) + "</span>" : "", flags.some(f => f.level === "error") ? '<span class="tp-badge bad">需調整</span>' : ""].join("");
   let html = '<li class="tp-stop' + (on ? "" : " cancelled") + (open ? " open" : "") + '" data-tp-row="' + esc(r.id) + '" data-drop-row="' + esc(r.id) + '">' +
-    '<span class="tp-grip" data-grip="' + esc(r.id) + '" aria-label="拖曳排序" title="拖曳排序或拖到上方日期">' + icon("grip") + "</span>" +
+    '<button type="button" class="tp-grip" data-grip="' + esc(r.id) + '" aria-label="拖曳排序（也可展開後用上移／下移）" title="按住拖曳排序，或拖到上方日期">' + icon("grip") + "</button>" +
     '<button type="button" class="tp-stop-main" data-tp-toggle="' + esc(r.id) + '" aria-expanded="' + open + '"><span class="tp-time">' + (r.time ? esc(r.time) + (end ? "<small>–" + end + "</small>" : "") : "<small>未定</small>") + "</span>" +
     '<span class="tp-body"><span class="tp-num">' + (on ? n : "×") + "</span><strong>" + esc(p.title) + "</strong>" + badges + '<small class="tp-meta">' + esc([p.pref, K?.label(p.kind), "停留 " + fmtDur(num(r.minutes) ?? 60)].filter(Boolean).join("・")) + "</small>" +
     (r.note ? '<small class="tp-note-preview">' + icon("note") + esc(r.note) + "</small>" : "") + "</span></button></li>";
@@ -470,6 +476,13 @@ function homeStrip() {
   return '<div class="today-strip"><div><span class="today-kicker">' + (d === today ? "今天" : d.slice(5).replace("-", "/")) + (idx >= 0 ? "・第 " + (idx + 1) + " 天" : "") + "・" + rows.length + " 站</span><strong>" + (next ? esc((next.time ? next.time + " " : "") + place(next).title) : "") + "</strong></div>" + btn("tp-goto", d, "看行程", "btn primary", "route") + "</div>";
 }
 
+function inTrip(id) {
+  const rows = (local?.trip || []).filter(r => r.place === id && active(r)); if (!rows.length) return "";
+  const ds = range();
+  return '<p class="in-trip">' + icon("route") + "已在行程：" + rows.map(r => r.date ? (ds.indexOf(r.date) >= 0 ? "第 " + (ds.indexOf(r.date) + 1) + " 天" : r.date.slice(5).replace("-", "/")) + (r.time ? " " + r.time : "") : "未定日期").join("、") + " " + btn("tp-goto", rows[0].date || "__undated", "看行程", "btn tiny") + "</p>";
+}
+const inTripIds = () => new Set((local?.trip || []).filter(active).map(r => r.place));
+
 /* ---------- 參訪紀錄（日期、評分、花費、心得、照片） ---------- */
 const DB_NAME = "japan-atlas-photos";
 function idb() { return new Promise((res, rej) => { const q = indexedDB.open(DB_NAME, 1); q.onupgradeneeded = () => q.result.createObjectStore("photos"); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
@@ -493,7 +506,7 @@ function visitLog(p) {
 
 /* ---------- 匯入匯出、分享、同步 ---------- */
 const STORE_PREFIX = "japan-atlas-";
-function snapshot() { const data = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(STORE_PREFIX) && k !== LEG_KEY && k !== "japan-atlas-sync-key") data[k] = localStorage.getItem(k); } return {app: "japan-travel-atlas", version: 1, exportedAt: new Date().toISOString(), data}; }
+function snapshot() { const data = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(STORE_PREFIX) && k !== LEG_KEY && k !== "japan-atlas-sync-key" && k !== "japan-atlas-sync-last") data[k] = localStorage.getItem(k); } return {app: "japan-travel-atlas", version: 1, exportedAt: new Date().toISOString(), data}; }
 function restore(obj) {
   if (obj?.app !== "japan-travel-atlas" || !obj.data || typeof obj.data !== "object") throw Error("不是本站的備份檔");
   for (const [k, v] of Object.entries(obj.data)) if (k.startsWith(STORE_PREFIX) && typeof v === "string") localStorage.setItem(k, v);
@@ -552,9 +565,15 @@ async function syncUp(newKey) {
   let key = ""; try { key = localStorage.getItem(SYNC_KEY) || ""; } catch {}
   if (newKey || !key) { const b = crypto.getRandomValues(new Uint8Array(15)); key = b64u(b).replace(/(.{5})(?=.)/g, "$1-"); try { localStorage.setItem(SYNC_KEY, key); } catch {} }
   try {
+    if (!newKey) {
+      const g = await fetch("./api/sync", {headers: {"x-sync-key": key}}).then(r => r.ok ? r.json() : null).catch(() => null);
+      const last = localStorage.getItem("japan-atlas-sync-last") || "";
+      if (g?.updatedAt && g.updatedAt > last && !confirm("雲端資料在 " + new Date(g.updatedAt).toLocaleString("zh-TW") + " 被其他裝置更新過。\n上傳會用這台的資料覆蓋它，確定嗎？（想保留雲端版本請按取消，再按「下載雲端資料」）")) { syncDialog("已取消上傳。"); return; }
+    }
     const r = await fetch("./api/sync", {method: "PUT", headers: {"content-type": "application/json", "x-sync-key": key}, body: JSON.stringify(snapshot())});
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw Error(j.error || r.status);
+    try { localStorage.setItem("japan-atlas-sync-last", j.updatedAt || new Date().toISOString()); } catch {}
     syncDialog("已上傳（" + new Date(j.updatedAt || Date.now()).toLocaleString("zh-TW") + "）。在另一台裝置輸入同步碼即可下載。");
   } catch (e) { syncDialog("上傳失敗：" + e.message + "。可先用「備份 JSON」手動搬移。"); }
 }
@@ -564,7 +583,7 @@ async function syncDown(key) {
     const r = await fetch("./api/sync", {headers: {"x-sync-key": key}}); const j = await r.json().catch(() => ({}));
     if (!r.ok) throw Error(j.error || r.status);
     if (!confirm("下載會覆蓋這台裝置上的行程、收藏與自訂地點，確定嗎？")) return;
-    restore(j.payload); localStorage.setItem(SYNC_KEY, key); location.reload();
+    restore(j.payload); localStorage.setItem(SYNC_KEY, key); localStorage.setItem("japan-atlas-sync-last", j.updatedAt || ""); location.reload();
   } catch (e) { syncDialog("下載失敗：" + e.message); }
 }
 
@@ -614,6 +633,10 @@ document.addEventListener("change", e => {
     (async () => { for (const f of t.files) { const key = id + ":" + crypto.randomUUID().slice(0, 8); await putPhoto(key, await shrink(f)); v.photos.push(key); } save(); api.openPlace(id, false); notify("照片已存在這台裝置"); })().catch(() => notify("照片儲存失敗"));
   }
 });
+document.addEventListener("change", e => {
+  const v = e.target.dataset?.visit; if (!v) return;
+  setTimeout(() => { if (app()?.state.detail?.id === v) app().openPlace(v, false); }, 0);
+});
 document.addEventListener("input", e => {
   const t = e.target;
   if (t.dataset.tpNote) { const r = local.trip.find(x => x.id === t.dataset.tpNote); if (r) { r.note = t.value; clearTimeout(t._s); t._s = setTimeout(save, 400); } return; }
@@ -637,7 +660,7 @@ P.mapItems = () => [];
 if (window.ATLAS_TASKS) {
   const T = window.ATLAS_TASKS, origExtra = T.placeExtra;
   T.tripItems = () => [];
-  T.placeExtra = p => origExtra(p) + visitLog(p) + (p.kind === "custom" ? '<div class="detail-actions">' + btn("remove-custom", p.id, "刪除這個自訂地點", "btn danger") + "</div>" : "");
+  T.placeExtra = p => inTrip(p.id) + origExtra(p) + visitLog(p) + (p.kind === "custom" ? '<div class="detail-actions">' + btn("remove-custom", p.id, "刪除這個自訂地點", "btn danger") + "</div>" : "");
 }
-window.ATLAS_TRIP = {homeStrip, pickLocation, addDialog, wanted: id => local?.visits?.[id] === "want", render, drawMap};
+window.ATLAS_TRIP = {inTripIds,homeStrip, pickLocation, addDialog, wanted: id => local?.visits?.[id] === "want", render, drawMap};
 })();

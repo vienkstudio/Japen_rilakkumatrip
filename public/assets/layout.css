@@ -66,7 +66,7 @@ body{background:var(--paper);color:var(--ink)}
 /* ============ 5. 結果卡片 ============ */
 .results{padding:6px 16px 28px}
 .results-list{gap:12px}
-.result{border:0;border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow);min-height:118px;grid-template-columns:112px minmax(0,1fr) 44px;transition:transform .15s,box-shadow .15s}
+.result,.result.no-photo{border:0;border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow);min-height:118px;grid-template-columns:112px minmax(0,1fr) 44px;transition:transform .15s,box-shadow .15s}
 .result:hover{border:0;transform:translateY(-1px);box-shadow:0 2px 4px #3b2a1a18,0 10px 24px #3b2a1a1a}
 .result.active{box-shadow:0 0 0 2px var(--green),var(--shadow)}
 .result-visual{width:112px;min-height:118px;background:#efe8db}
@@ -160,7 +160,7 @@ body{background:var(--paper);color:var(--ink)}
 
  /* 全螢幕清單 */
  .results,.workspace[data-map=off] .results{padding:4px 12px 90px}
- .result{grid-template-columns:100px minmax(0,1fr) 44px;min-height:112px}
+ .result,.result.no-photo{grid-template-columns:100px minmax(0,1fr) 44px;min-height:112px}
  .result-visual,.result.no-photo .result-visual{width:100px;min-height:112px}
  .result-content h2{font-size:16px}
 

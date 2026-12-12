@@ -142,8 +142,8 @@ function init({icon,esc,option,external,google,onPref,onPlace,onFailure,onAreaMo
   for(const p of located){
    if(p.id===selected?.id||p.id===nearbyFocus?.id){draw(p);continue;}
    const point=map.project(p.coords,zoom);
-   const cellSize=zoom<11?70:30;
-   const key=zoom<6.5?(window.ATLAS.prefs.find(x=>x.name===p.pref)?.region||p.pref||"其他"):zoom<9?(p.pref||"其他"):Math.floor(point.x/cellSize)+"|"+Math.floor(point.y/cellSize);
+   /* 群集標籤約 100×46 px：格子與標籤同尺寸，避免相鄰群集互相蓋住 */
+   const key=zoom<6.5?(window.ATLAS.prefs.find(x=>x.name===p.pref)?.region||p.pref||"其他"):zoom<9?(p.pref||"其他"):Math.floor(point.x/104)+"|"+Math.floor(point.y/50);
    if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p);
   }
   function draw(p,offset=[0,0]){
@@ -158,7 +158,7 @@ function init({icon,esc,option,external,google,onPref,onPlace,onFailure,onAreaMo
   const occupied=[];
   for(const group of groups.values()){
    if(group.length===1&&zoom>=9){draw(group[0]);continue;}
-   if(zoom>=14.5&&group.length<=12){group.forEach((p,i)=>{const a=i/group.length*Math.PI*2,r=group.length>1?18+group.length*2:0;draw(p,[Math.round(Math.cos(a)*r),Math.round(Math.sin(a)*r)]);});continue;}
+   if((zoom>=16&&group.length<=12)||(zoom>=14&&group.length<=4)){group.forEach((p,i)=>{const a=i/group.length*Math.PI*2,r=group.length>1?18+group.length*2:0;draw(p,[Math.round(Math.cos(a)*r),Math.round(Math.sin(a)*r)]);});continue;}
    const center=group.reduce((a,p)=>[a[0]+p.coords[0]/group.length,a[1]+p.coords[1]/group.length],[0,0]);
    const name=zoom<6.5?(window.ATLAS.regions.find(r=>r.key===(window.ATLAS.prefs.find(x=>x.name===group[0].pref)?.region))?.name||group[0].pref):zoom<9?group[0].pref:group.length+" 個地點";
    let dx=0,dy=0;
@@ -174,7 +174,7 @@ function init({icon,esc,option,external,google,onPref,onPlace,onFailure,onAreaMo
    }
 
    const marker=L.marker(center,{title:name+"・放大檢視",icon:L.divIcon({className:"cluster-marker",iconSize:[100,46],iconAnchor:[50-dx,23-dy],html:'<span>'+esc(name)+(zoom<9?'<b>'+group.length+'</b>':'')+'</span>'})});
-   if(zoom>=14.5){marker.bindPopup('<strong>同一位置 '+group.length+' 筆</strong>'+group.map(p=>'<p><button class="btn" type="button" data-place="'+esc(p.id)+'">'+esc(p.title)+'</button></p>').join(""));}
+   if(zoom>=14){marker.bindPopup('<strong>同一位置 '+group.length+' 筆</strong>'+group.map(p=>'<p><button class="btn" type="button" data-place="'+esc(p.id)+'">'+esc(p.title)+'</button></p>').join(""));}
    else marker.on("click",()=>{map.fitBounds(L.latLngBounds(group.map(p=>p.coords)),{maxZoom:zoom<9?11:15,padding:[70,110],animate:false});if(map.getZoom()<=zoom)map.setZoom(zoom+2);});
    marker.addTo(pins);
   }
@@ -216,7 +216,8 @@ function init({icon,esc,option,external,google,onPref,onPlace,onFailure,onAreaMo
  .catch(()=>onFailure("縣界暫時讀不到，仍可搜尋地點與切換地圖。"));
  base("pale");
  return {map,pins,visible,focus,visit,showStation,localStations,km,showTrip,clearFocus:()=>{selected=null;nearbyFocus=null;tripLayer.clearLayers();pinRender();},
-  resize:()=>{map.invalidateSize({pan:false,debounceMoveend:true});},
+  /* 手機清單模式時地圖藏著（尺寸 0）：顯示後補設視角，否則畫面會偏到角落 */
+  resize:()=>{if(!map._loaded){map.invalidateSize();visit(null);return;}const prev=map.getSize(),c=map.getCenter(),z=map.getZoom();map.invalidateSize({pan:false,debounceMoveend:true});if(!prev.x||!prev.y)map.setView(c,z,{animate:false});},
   center:p=>map.setView(p,9,{animate:false}),bounds:()=>map.getBounds(),
   get zoom(){return map.getZoom();}
  };
