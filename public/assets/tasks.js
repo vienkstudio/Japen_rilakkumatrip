@@ -60,7 +60,25 @@ function productLocations(p){
  return notice('尚無指定款實體分店取扱證據；不會任取一般官方店當販售店。可核對上方線上通路，或追蹤官方後續公告。');
 }
 
-const productCard=p=>simpleCard(p.name_zh,p.series+' · '+(p.manufacturer_sku||'官方未提供品番'),release(p),btn('product',p.id,'查看商品與比價'),imagesEntry(p.images?.slice(0,1))+'<p class="price">'+(p.official_msrp.type==='official_announced_event_retail_price'?'官方活動價 ':'建議售價 ')+money(p.official_msrp.amount)+' 含稅</p><p class="muted">'+txt(p.variant)+' · 庫存未知 · 查核 '+txt(p.checked_at)+'</p>');
+/* 卡片直接回答：在哪買、何時買得到、限購 */
+const todayJST=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo'}).format(new Date());
+function buyInfo(p){
+ const venues=(S.currentVenues||[]).filter(v=>p.physical_handling?.venue_ids?.includes(v.id));
+ const ev=(S.handling_evidence||[]).find(x=>x.id===p.physical_handling?.evidence_ref);
+ const offers=S.offers.filter(o=>o.product_id===p.id&&o.price?.amount!=null&&!o.physical_venue_id&&o.comparison_eligible!==false).sort((a,b)=>a.price.amount-b.price.amount);
+ const vWin=venues.length?{start:venues.map(v=>v.sale_from).sort()[0],end:venues.map(v=>v.sale_to).sort().slice(-1)[0]}:null;
+ const win=p.tripWindow||(p.release.campaign_start?{start:p.release.campaign_start,end:p.release.campaign_end}:null)||vWin;
+ const today=todayJST(),left=win?.end?Math.round((Date.parse(win.end)-Date.parse(today))/864e5):null;
+ const scopedV=venues.filter(v=>scoped(v.region)),shown=(scopedV.length?scopedV:venues);
+ const store=venues.length?shown.slice(0,3).map(v=>v.name+'（'+v.sale_from.slice(5).replace('-','/')+'–'+v.sale_to.slice(5).replace('-','/')+'）').join('、')+(shown.length>3?' 等 '+shown.length+' 店':'')
+  :ev?'系列取扱 '+(ev.branches||[]).filter(v=>scoped(v.region)).length+' 店'+(api.state.pref?'（'+api.state.pref+'）':'')+'・指定款需詢店':'尚無實體店證據';
+ const online=offers.length?offers.slice(0,3).map(o=>o.retailer+' '+money(o.price.amount)).join('、'):'無已核線上報價';
+ const period=win?(win.end&&win.end<today?'已結束 ':win.start>today?'尚未開始 ':'期間限定 ')+win.start+'–'+(win.end||'售完為止')+(left!=null&&left>=0&&win.start<=today?'（剩 '+left+' 天）':''):'常態商品・發售 '+(p.release.authoritative_date||p.release.date||'待公布');
+ const limit=p.limit_per_person?'每人限 '+p.limit_per_person+' 件':/未/.test(p.limit_note||'')||!p.limit_note?'未公布':p.limit_note;
+ return {store,online,period,limit,limited:!!win,ended:!!(win?.end&&win.end<today),hasStore:venues.length>0||!!ev,hasOnline:offers.length>0};
+}
+const productCard=p=>{const b=buyInfo(p);return simpleCard(p.name_zh,p.series+' · '+(p.manufacturer_sku||'官方未提供品番'),'',btn('product',p.id,'查看比價與門市'),imagesEntry(p.images?.slice(0,1))+'<p class="price">'+(p.official_msrp.type==='official_announced_event_retail_price'?'官方活動價 ':'建議售價 ')+money(p.official_msrp.amount)+' 含稅'+(b.limited?' <span class="badge'+(b.ended?' off':'')+'">'+(b.ended?'已結束':'限時')+'</span>':'')+'</p><dl class="buy-facts"><dt>實體店</dt><dd>'+txt(b.store)+'</dd><dt>線上</dt><dd>'+txt(b.online)+'</dd><dt>期間</dt><dd>'+txt(b.period)+'</dd><dt>限購</dt><dd>'+txt(b.limit)+'</dd></dl><p class="muted">'+txt(p.variant)+' · 庫存未知 · 查核 '+txt(p.checked_at)+'</p>');};
+let shopFilter={channel:'',limited:''};
 const animeCard=p=>simpleCard(p.title,normalizePref(p.pref)+' · '+(p.readiness?'場景已核・合作買物待補':'官方關聯已核'),p.relation,btn('anime',p.id,'作品、場景與買物'));
 const priceLabels={gardenAdult:'庭園成人',gardenSchoolChild:'庭園小中學生',gardenPreschool:'庭園學齡前',buildingsAdditional:'諸堂加票',hattoSeparate:'法堂另票',perAreaAdult:'各區成人',perAreaElementary:'各區小學生',adultGeneral:'一般成人',adultHimejiResident:'姬路市民持證',under18:'未滿18歲依官方年齡規則',castleAndKokoen:'城郭與好古園',ordinaryPrecinct:'一般境內參拜'};
 const heritagePrices=v=>typeof v==='string'?para(v):api.facts(Object.entries(v).filter(([k])=>k!=='currency').map(([k,n])=>[priceLabels[k]||({note:'票價說明',payment:'付款方式',effective:'適用日期'}[k]||k),typeof n==='number'?money(n):n]));
@@ -88,8 +106,9 @@ function promotionCards(){
  return S.promotions.map(p=>{const begin=p.start_date||'',end=p.end_date||'',overlap=(!from||!end||from<=end)&&(!to||!begin||begin<=to),japanOnly=/日本國內居住者/.test(p.eligibility||''),status=p.cash_difference!=null?'價格觀察，非折扣活動':end&&end<today?'已截止':!overlap?'不在本趟日期':japanOnly?'日本居民限定，不適用一般台灣短期旅客':p.status?.includes('partial')?'資格與券面尚待核對':'條件式適用／剩餘名額或贈品另核';return simpleCard(p.type,status+'・'+(begin||'起日未公布')+'–'+(end||'期限／送完條件見原頁'),p.eligibility||p.period?.note||'',sources([p.source_id]),p.cash_difference?para('標價與希望售價差額 '+money(p.cash_difference)+'，不是有期限保證的促銷折扣。'):'');}).join('');
 }
 function filters(nav){
- if(nav==='shopping')return '<div class="task-tabs" role="group" aria-label="買物任務">'+[['products','商品與比價'],['latest','官方更新'],['purchase','採購清單'],['watch','追蹤來源']].map(([v,l])=>btn('shop-mode',v,l,mode===v?'btn primary':'btn')).join('')+'</div><label class="task-inline">購買用途<select id="purchase-purpose"><option value="personal"'+(purpose==='personal'?' selected':'')+'>個人收藏</option><option value="commercial"'+(purpose==='commercial'?' selected':'')+'>商業採購</option></select></label>';
+ if(nav==='shopping')return '<div class="task-tabs" role="group" aria-label="買物任務">'+[['products','商品與比價'],['latest','官方更新'],['purchase','採購清單'],['watch','追蹤來源']].map(([v,l])=>btn('shop-mode',v,l,mode===v?'btn primary':'btn')).join('')+'</div><div class="task-filter-grid"><label>購買用途<select id="purchase-purpose"><option value="personal"'+(purpose==='personal'?' selected':'')+'>個人收藏</option><option value="commercial"'+(purpose==='commercial'?' selected':'')+'>商業採購</option></select></label><label>購買管道<select data-shop-filter="channel">'+[['','全部'],['store','有實體店'],['online','有線上報價']].map(([v,l])=>'<option value="'+v+'"'+(shopFilter.channel===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label><label>販售期間<select data-shop-filter="limited">'+[['','全部'],['now','限時・販售中'],['limited','所有限時'],['regular','常態商品']].map(([v,l])=>'<option value="'+v+'"'+(shopFilter.limited===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label></div>';
  if(nav==='food')return notice('預算按同一份適用餐期菜單與已列必要費用計算；未明費用另標，不能視為最終結帳價。每盤價不當作整餐費。')+'<div class="task-filter-grid">'+[['cuisine','菜系',[['','全部'],['壽司','壽司'],['天','天婦羅／天丼'],['日本料理','日本料理']]],['meal','用餐時段',[['','全部'],['午餐','午餐'],['晚餐','晚餐']]],['budget','每人套餐／主餐上限',[['','不限'],['2000','¥2,000 以下'],['20000','¥20,000 以下'],['50000','¥50,000 以下']]],['stars','米其林',[['','全部'],['1','2026 一星'],['2','2026 二星'],['3','2026 三星']]]].map(([k,l,options])=>'<label>'+l+'<select data-food-filter="'+k+'">'+options.map(([v,n])=>'<option value="'+v+'"'+(food[k]===v?' selected':'')+'>'+n+'</option>').join('')+'</select></label>').join('')+'</div>';
+ if(nav==='calendar')return window.ATLAS_EVENTS?.filters()||'';
  if(nav==='routes')return '<div class="task-tabs">'+btn('plan-mode','mine','我的每日行程',planMode==='mine'?'btn primary':'btn')+btn('plan-mode','templates','主題路線範本',planMode==='templates'?'btn primary':'btn')+btn('plan-mode','styles','旅行玩法',planMode==='styles'?'btn primary':'btn')+'</div>';
  return '';
 }
@@ -188,7 +207,8 @@ function trip(){return window.ATLAS_PLANNER.render();}
 function render(nav){
  if(nav==='shopping'){
   if(mode==='latest')return window.ATLAS_LIVE.render();if(mode==='purchase')return purchase();if(mode==='watch')return tracking();
-  const products=S.products.filter(p=>(purpose!=='commercial'||p.commercial_purchase.allowed!==false)&&(shoppingDates==='all'||shoppingDates==='trip'&&productDateFit(p)||shoppingDates==='other'&&!productDateFit(p)));
+  const shopOk=p=>{const b=buyInfo(p),today=todayJST();if(shopFilter.channel==='store'&&!b.hasStore||shopFilter.channel==='online'&&!b.hasOnline)return false;if(shopFilter.limited==='limited'&&!b.limited||shopFilter.limited==='regular'&&b.limited)return false;if(shopFilter.limited==='now'&&(!b.limited||b.ended||!b.period.startsWith('期間限定')))return false;return true;};
+  const products=S.products.filter(p=>shopOk(p)&&(purpose!=='commercial'||p.commercial_purchase.allowed!==false)&&(shoppingDates==='all'||shoppingDates==='trip'&&productDateFit(p)||shoppingDates==='other'&&!productDateFit(p)));
   return {count:products.length,html:notice('收錄44個可辨識商品／款式（含21個具名聯名款）；只有已核同SKU報價才作對應比價，不代表全商品、現貨或可下單。')+(api.state.pref?notice('商品比價為線上通路，不受城市限縮；購買店入口會套用 '+api.state.pref+'。'):'')+(purpose==='commercial'?notice('串家物語官方禁止轉售及營利目的購買，已排除商業採購。其他通路仍須逐一核對代購與限購條件。'):'')+products.map(productCard).join('')+section('優惠、資格與活動時間',promotionCards())};
  }
  if(nav==='anime'){const items=H.anime.filter(p=>scoped(p.pref));return {count:items.length,html:items.map(animeCard).join('')};}
@@ -230,6 +250,7 @@ function init(v){
   if(t.id==='shopping-date-scope'){shoppingDates=t.value;api.refresh();return;}
   if(t.id==='purchase-purpose'){purpose=t.value;api.refresh();return;}
   if(d.foodFilter){food[d.foodFilter]=t.value;api.refresh();return;}
+  if(d.shopFilter){shopFilter[d.shopFilter]=t.value;api.refresh();return;}
   if(t.id==='purchase-rate'){local.rate=t.value;save();api.refresh();return;}
   if(d.purchaseField){const r=local.purchase.find(r=>r.id===d.row);if(!r)return;if(d.purchaseField==='purchaseDate'){r.purchaseDate=t.value;save();api.refresh();return;}if(d.purchaseField==='feesConfirmed'){r.feesConfirmed=t.checked;save();api.refresh();return;}if(d.purchaseField==='offer'){const o=S.offers.find(o=>o.id===t.value&&o.product_id===r.product);r.offer=o?.id||'';r.quoteSnapshot=snapshot(o);r.manualPrice=false;r.feesConfirmed=false;if(o){r.price=o.price.amount;r.shipping=o.shipping?.domestic_japan_advertised??0;r.status='待核價';}save();api.refresh();return;}if(d.purchaseField==='buyers'){r.buyers=Math.min(api.state.party,Math.max(1,Math.round(Number(t.value)||1)));save();api.refresh();return;}if(d.purchaseField==='price'){r.manualPrice=true;r.feesConfirmed=false;}const n=Number(t.value);r[d.purchaseField]=d.purchaseField==='status'?t.value:Math.max(d.purchaseField==='qty'?1:0,Number.isFinite(n)?Math.round(n):0);save();api.refresh();return;}
   if(d.tripField){const r=local.trip.find(r=>r.id===d.row);if(!r)return;r[d.tripField]=d.tripField==='minutes'?Math.max(1,Math.min(1440,Number(t.value)||60)):t.value;save();api.refresh();return;}

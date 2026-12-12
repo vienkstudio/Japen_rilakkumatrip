@@ -133,6 +133,7 @@ function init({icon,esc,option,external,google,onPref,onPlace,onFailure,onAreaMo
   }catch{if(index===loadIndex){cellKey="";onFailure("鐵路線暫時讀不到。可縮放地圖再試一次。");}}
  }
  const marks={official:"shop",rilanowa:"shop",theme:"shop",retail:"shop",food:"food",craft:"craft",heritage:"landmark",fireworks:"spark",event:"calendar"};
+ const CELL=64,BADGE=44;
  const colors={official:"#98583a",rilanowa:"#927036",theme:"#8c5537",retail:"#765f43",food:"#a1712a",craft:"#8f599e",heritage:"#4a6b79",fireworks:"#9d4548",event:"#407457"};
  function pinRender(){
   markerBy.clear();pins.clearLayers();
@@ -143,7 +144,7 @@ function init({icon,esc,option,external,google,onPref,onPlace,onFailure,onAreaMo
    if(p.id===selected?.id||p.id===nearbyFocus?.id){draw(p);continue;}
    const point=map.project(p.coords,zoom);
    /* 群集標籤約 100×46 px：格子與標籤同尺寸，避免相鄰群集互相蓋住 */
-   const key=zoom<6.5?(window.ATLAS.prefs.find(x=>x.name===p.pref)?.region||p.pref||"其他"):zoom<9?(p.pref||"其他"):Math.floor(point.x/104)+"|"+Math.floor(point.y/50);
+   const key=zoom<6.5?(window.ATLAS.prefs.find(x=>x.name===p.pref)?.region||p.pref||"其他"):zoom<9?(p.pref||"其他"):Math.floor(point.x/CELL)+"|"+Math.floor(point.y/CELL);
    if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p);
   }
   function draw(p,offset=[0,0]){
@@ -160,7 +161,17 @@ function init({icon,esc,option,external,google,onPref,onPlace,onFailure,onAreaMo
    if(group.length===1&&zoom>=9){draw(group[0]);continue;}
    if((zoom>=16&&group.length<=12)||(zoom>=14&&group.length<=4)){group.forEach((p,i)=>{const a=i/group.length*Math.PI*2,r=group.length>1?18+group.length*2:0;draw(p,[Math.round(Math.cos(a)*r),Math.round(Math.sin(a)*r)]);});continue;}
    const center=group.reduce((a,p)=>[a[0]+p.coords[0]/group.length,a[1]+p.coords[1]/group.length],[0,0]);
-   const name=zoom<6.5?(window.ATLAS.regions.find(r=>r.key===(window.ATLAS.prefs.find(x=>x.name===group[0].pref)?.region))?.name||group[0].pref):zoom<9?group[0].pref:group.length+" 個地點";
+   if(zoom>=9){
+    /* 街區層級：只畫數字圓點，並夾在自己的格子裡，保證相鄰群集不重疊 */
+    const pt=map.project(center,zoom),cx=Math.floor(pt.x/CELL)*CELL,cy=Math.floor(pt.y/CELL)*CELL,R=BADGE/2+2;
+    const snapped=map.unproject([Math.max(cx+R,Math.min(cx+CELL-R,pt.x)),Math.max(cy+R,Math.min(cy+CELL-R,pt.y))],zoom);
+    const n=group.length,size=n>=100?BADGE:n>=10?BADGE-6:BADGE-12;
+    const badge=L.marker(snapped,{title:n+" 個地點・點一下放大",keyboard:true,icon:L.divIcon({className:"cluster-marker cluster-count",iconSize:[size,size],iconAnchor:[size/2,size/2],html:'<span>'+n+'</span>'})});
+    if(zoom>=14.5)badge.bindPopup('<strong>同一位置 '+n+' 筆</strong>'+group.map(p=>'<p><button class="btn" type="button" data-place="'+esc(p.id)+'">'+esc(p.title)+'</button></p>').join(""));
+    else badge.on("click",()=>{map.fitBounds(L.latLngBounds(group.map(p=>p.coords)),{maxZoom:16,padding:[70,110],animate:false});if(map.getZoom()<=zoom)map.setZoom(zoom+2);});
+    badge.addTo(pins);continue;
+   }
+   const name=zoom<6.5?(window.ATLAS.regions.find(r=>r.key===(window.ATLAS.prefs.find(x=>x.name===group[0].pref)?.region))?.name||group[0].pref):group[0].pref;
    let dx=0,dy=0;
    if(zoom<6.5){
     const point=map.project(center,zoom),viewport=map.getPixelBounds();

@@ -103,7 +103,8 @@ function mapArea(q){
 const expandToken=t=>G?.synIndex.get(t)||[t];
 function textMatch(q,text){
  const s=standardize(text),c=compact(text);
- return tokens(q).every(t=>expandToken(t).some(a=>{const x=standardize(a);return s.includes(x)||(x.length>1&&c.includes(compact(a)));}));
+ /* 英文同義詞要整字比對：避免 sushi 命中 Tsushima／Matsushiro */
+ return tokens(q).every(t=>expandToken(t).some(a=>{const x=standardize(a);if(/^[a-z0-9 ]+$/.test(x)&&x!==standardize(t))return new RegExp("(^|[^a-z])"+x.replace(/\s+/g,"\\s*")+"($|[^a-z])").test(s);return s.includes(x)||(x.length>1&&c.includes(compact(a)));}));
 }
 function primaryText(p){return [p.title,p.japanese,p.aliases,p.query,p.pref,C.labels[p.kind],p.address,p.osmLabel,p.theme==="rilakkuma"?"拉拉熊 リラックマ rilakkuma":"",p.experience?.category].filter(Boolean).join(" ");}
 function categoryOk(p){
@@ -222,10 +223,12 @@ function renderList(){
     const others=C.places.filter(p=>p.pref!==state.pref&&baseMatches(p,{ignorePref:true})&&textMatch(state.q,primaryText(p))).sort(comparePlace);
     if(others.length)content+='<section class="cross-pref"><h3>其他地區也符合 · '+others.length+' 筆</h3>'+others.slice(0,6).map(placeCard).join("")+(others.length>6?button("clear-pref","1","移除地區限制看全部","btn"):"")+'</section>';
    }
+   const gp=window.ATLAS_GPLACES?.block(state.q)||"";
+   const curatedHead=gp&&items.length?'<h3 class="list-subhead">本站收錄・'+items.length+' 筆</h3>':"";
    if(!items.length){
     const near=similar(state.q);
-    content+='<div class="empty"><strong>找不到「'+esc(state.q)+'」</strong>'+(near.length?'<p>你是不是要找：</p><div class="suggest">'+near.map(p=>button("place",p.id,p.title+"（"+p.pref+"）","btn")).join("")+'</div>':'<p>可以換個寫法（中文、日文或英文），或移除地區與類別篩選。</p>')+tools+'</div>';
-   }else content=prefHint(state.q)+tools+content;
+    content=gp+content+(gp?tools:'<div class="empty"><strong>找不到「'+esc(state.q)+'」</strong>'+(near.length?'<p>你是不是要找：</p><div class="suggest">'+near.map(p=>button("place",p.id,p.title+"（"+p.pref+"）","btn")).join("")+'</div>':'<p>可以換個寫法（中文、日文或英文），或移除地區與類別篩選。</p>')+tools+'</div>');
+   }else content=gp+prefHint(state.q)+tools+curatedHead+content;
   }
   if (state.nav==="explore" && !state.q) {
     const strip=window.ATLAS_TRIP?.homeStrip?.()||"";
@@ -238,6 +241,8 @@ function renderList(){
   count=items.length; label=count+" 條行程";
   content=items.slice(0,state.limit).map(r=>resultCard({id:r.id,title:r.title,subtitle:r.region+" · "+r.steps.length+" 站",
   note:r.period,photo:C.routesPhotos[r.id],kind:"event",attr:"route",active:state.detail?.type==="route"&&state.detail.id===r.id})).join("");
+ }else if(state.nav==="calendar"&&window.ATLAS_EVENTS){
+  const r=window.ATLAS_EVENTS.render();count=r.count;label=r.label;content=r.html;
  }else if(state.nav==="calendar"){
   const day=state.day;
   const valid=e=>eventVisible(e);
@@ -270,8 +275,11 @@ function renderList(){
   (state.nav==="saved"?"到探索清單按愛心即可收藏，也可清除目前的搜尋。":state.inArea?"清單目前只列出地圖畫面內的地點，畫面內沒有符合的。":"試試地名、日文店名，或移除一個篩選條件。")+
   (state.inArea&&state.nav!=="saved"?'<div class="search-tools">'+button("zoom-out","1","把地圖拉遠一點","btn primary","map")+button("area-off","1","改成不跟地圖，看全部","btn")+'</div>':"")+'</div>';
  }
+ if(state.nav==="food"&&!state.q){
+   content='<section class="gp-quick"><strong>想吃什麼？</strong><p>選一類，用 Google 星等與評論數找出地圖範圍內最推薦的店。</p><div class="chips">'+["壽司","拉麵","燒肉","天婦羅","豬排","烏龍麵","章魚燒","大阪燒","居酒屋","咖啡"].map(w=>button("quick-q",w,w,"chip")).join("")+'</div></section><h3 class="list-subhead">本站精選餐廳（含菜單與預約條件）</h3>'+content;
+ }
  $("results").innerHTML='<div class="results-list">'+content+'</div>'+(count>state.limit&&state.nav!=="photos"?'<div class="more">'+button("more","yes","載入更多結果")+"</div>":"");
- $("reset").hidden=!state.q&&!state.region&&!state.pref&&state.category==="all"&&!state.inArea&&!state.day&&!experienceDay&&Object.keys(experienceDefaults).every(k=>experienceFilter[k]===experienceDefaults[k]);
+ $("reset").hidden=!(state.nav==="calendar"&&window.ATLAS_EVENTS?.active())&&!state.q&&!state.region&&!state.pref&&state.category==="all"&&!state.inArea&&!state.day&&!experienceDay&&Object.keys(experienceDefaults).every(k=>experienceFilter[k]===experienceDefaults[k]);
  $("clear-search").hidden=!state.q;
  $("scope-label").textContent=state.pref||mapArea(state.region)||(state.inArea?"地圖範圍":"日本全區");
  const activePlace=state.detail?.type==="place"?C.placesById.get(state.detail.id):null;
@@ -502,6 +510,7 @@ function filterNow({resetScroll=true}={}){
  state.limit=26;renderList();if(resetScroll)$("results").scrollTop=0;
 }
 function wipe(){
+ window.ATLAS_EVENTS?.reset();
  resetExperienceFilters();T.reset();$("task-filters").innerHTML=T.filters(state.nav);state.q="";state.category="all";state.inArea=false;state.areaBounds=null;state.areaDirty=false;
  $("only-photo").checked=false;$("search").value="";state.osm=null;state.openNow=false;$("open-now").checked=false;
  experienceDay=state.day;renderChips();filterNow();
@@ -620,6 +629,7 @@ document.addEventListener("click",e=>{
   $("detail-content").querySelectorAll("[data-review-filter]").forEach(b=>b.setAttribute("aria-pressed",b===t));return;
  }
  if(d.nav){switchNav(d.nav);return;}
+ if(d.quickQ){state.q=d.quickQ;$("search").value=d.quickQ;filterNow();return;}
  if(d.osmClear){state.osm=null;renderList();return;}
  if(d.setPref){state.pref=d.setPref;state.region="";refreshPref();filterNow();const pp=prefs.get(d.setPref);if(pp&&geo)geo.center(pp.center);return;}
  if(d.zoomOut){geo?.map.zoomOut(2);return;}
@@ -672,7 +682,9 @@ async function runOsm(key){
  catch{state.osm={label:cat.label,items:[],error:"OpenStreetMap 搜尋暫時無法使用，請稍後再試或改用 Google Maps。"};}
  renderList();
 }
-window.ATLAS_APP={state,renderList,filterNow,openPlace,closeDetail,notify,esc,button,icon,external,direction,google,switchNav,setMode,setTripRange,setActiveDay,refreshPref,get geo(){return geo;},prefs,saved,checkSaved};
+window.ATLAS_APP={state,renderList,filterNow,openPlace,openPanel,facts,matches,eventVisible,storyVisible,closeDetail,notify,esc,button,icon,external,direction,google,switchNav,setMode,setTripRange,setActiveDay,refreshPref,get geo(){return geo;},prefs,saved,checkSaved};
+window.ATLAS_GPLACES?.init(window.ATLAS_APP);
+window.ATLAS_EVENTS?.init(window.ATLAS_APP);
 const requested=new URLSearchParams(location.search);
 goView(requested.get("view")||"");
 if(sectionNames[requested.get("tab")])switchNav(requested.get("tab"));
