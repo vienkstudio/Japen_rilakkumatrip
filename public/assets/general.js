@@ -6,27 +6,31 @@ if (!A || !C) return;
 
 /* ---------- 類別 ---------- */
 const KINDS = {
-  sight:     {label:"景點地標", icon:"landmark", color:"#3d6f8f"},
-  temple:    {label:"寺社",     icon:"torii",    color:"#b0483a"},
-  castle:    {label:"城郭",     icon:"castle",   color:"#4a5a79"},
-  nature:    {label:"自然景觀", icon:"mountain", color:"#3f7d4e"},
-  park:      {label:"公園庭園", icon:"tree",     color:"#5d8a3a"},
-  museum:    {label:"博物館",   icon:"museum",   color:"#6e5a9e"},
-  themepark: {label:"主題樂園", icon:"spark",    color:"#c0558a"},
-  zoo:       {label:"動物園・水族館", icon:"paw", color:"#2f8a8a"},
-  shopping:  {label:"購物街",   icon:"shop",     color:"#b07a1f"},
-  market:    {label:"市場・小吃", icon:"food",   color:"#c2662d"},
-  onsen:     {label:"溫泉",     icon:"onsen",    color:"#c24f4f"},
-  transport: {label:"車站・機場", icon:"train",  color:"#55606b"},
-  food:      {label:"美食",     icon:"food",     color:"#a1712a"},
-  experience:{label:"體驗",     icon:"craft",    color:"#8f599e"},
-  viewpoint: {label:"展望・夜景", icon:"mountain", color:"#3d5f8f"},
-  event:     {label:"活動",     icon:"calendar", color:"#407457"},
+  sight:     {label:"景點地標", icon:"landmark", color:"#2f6fa8"},
+  temple:    {label:"寺社",     icon:"torii",    color:"#c2412d"},
+  castle:    {label:"城郭",     icon:"castle",   color:"#a0671a"},
+  nature:    {label:"自然景觀", icon:"mountain", color:"#2e8b57"},
+  park:      {label:"公園庭園", icon:"tree",     color:"#2e8b57"},
+  museum:    {label:"博物館",   icon:"museum",   color:"#7a4fb0"},
+  themepark: {label:"主題樂園", icon:"spark",    color:"#7a4fb0"},
+  zoo:       {label:"動物園・水族館", icon:"paw", color:"#7a4fb0"},
+  shopping:  {label:"購物街",   icon:"shop",     color:"#d9772b"},
+  market:    {label:"市場・小吃", icon:"food",   color:"#d9772b"},
+  onsen:     {label:"溫泉",     icon:"onsen",    color:"#c4407c"},
+  hotel:     {label:"住宿",     icon:"bed",      color:"#5b6b8c"},
+  transport: {label:"車站・機場", icon:"train",  color:"#2f6fa8"},
+  food:      {label:"美食",     icon:"food",     color:"#d9772b"},
+  experience:{label:"體驗",     icon:"craft",    color:"#7a4fb0"},
+  viewpoint: {label:"展望・夜景", icon:"mountain", color:"#2f6fa8"},
+  event:     {label:"活動",     icon:"calendar", color:"#c4407c"},
+  dish:      {label:"鄉土料理", icon:"food",     color:"#d9772b"},
+  craft:     {label:"傳統工藝・手作", icon:"craft", color:"#7a4fb0"},
+  heritage:  {label:"古蹟・文化財", icon:"landmark", color:"#a0671a"},
   custom:    {label:"我的地點", icon:"pin",      color:"#1f4536"},
   osm:       {label:"OSM 搜尋結果", icon:"pin",  color:"#6b6258"}
 };
 const OLD = {official:"shop",rilanowa:"shop",theme:"shop",retail:"shop",heritage:"landmark",craft:"craft",food:"food",fireworks:"spark",event:"calendar"};
-const OLD_COLORS = {official:"#98583a",rilanowa:"#927036",theme:"#8c5537",retail:"#765f43",food:"#a1712a",craft:"#8f599e",heritage:"#4a6b79",fireworks:"#9d4548",event:"#407457"};
+const OLD_COLORS = {official:"#8a5a3b",rilanowa:"#8a5a3b",theme:"#8a5a3b",retail:"#8a5a3b",food:"#d9772b",craft:"#7a4fb0",heritage:"#a0671a",fireworks:"#c4407c",event:"#c4407c"};
 window.ATLAS_KINDS = {
   icon: k => KINDS[k]?.icon || OLD[k] || "pin",
   color: k => KINDS[k]?.color || OLD_COLORS[k] || "#55606b",
@@ -37,13 +41,13 @@ for (const [k, v] of Object.entries(KINDS)) C.labels[k] = v.label;
 const BEAR = ["official","rilanowa","theme","retail"];
 C.categoryKinds = {
   sight:["sight","transport","viewpoint"], temple:["temple"], castle:["castle","heritage"], nature:["nature","park","viewpoint"],
-  museum:["museum"], fun:["themepark","zoo"], shopping:["shopping","market","retail"], onsen:["onsen"],
-  food:["food","market"], culture:["heritage","craft","temple","castle","experience"], event:["event","fireworks"],
+  museum:["museum"], fun:["themepark","zoo"], shopping:["shopping","market","retail"], onsen:["onsen"], stay:["hotel"],
+  food:["food","market","dish"], culture:["heritage","craft","temple","castle","experience"], event:["event","fireworks"],
   bear:BEAR, mine:["custom"]
 };
 C.categories.splice(0, C.categories.length,
   ["all","全部"],["sight","景點地標"],["temple","寺社"],["castle","城・古蹟"],["nature","自然・公園"],
-  ["museum","博物館"],["fun","樂園・動物園"],["shopping","購物・市場"],["food","美食"],["onsen","溫泉"],
+  ["museum","博物館"],["fun","樂園・動物園"],["shopping","購物・市場"],["food","美食"],["onsen","溫泉"],["stay","住宿"],
   ["culture","文化體驗"],["event","活動"],["bear","拉拉熊主題"],["mine","我的地點"]);
 
 /* ---------- 既有地點補座標 ---------- */
@@ -68,9 +72,24 @@ for (const g of window.ATLAS_GENERAL || []) {
 const POPULAR = {"鹿苑寺": "金閣寺（鹿苑寺）", "慈照寺": "銀閣寺（慈照寺）", "教王護国寺": "東寺（教王護國寺）", "教王護國寺": "東寺（教王護國寺）", "賀茂別雷神社": "上賀茂神社", "賀茂御祖神社": "下鴨神社"};
 for (const p of C.places) if (POPULAR[p.title]) { p.aliases = [p.aliases, p.title].filter(Boolean).join(" "); p.title = POPULAR[p.title]; }
 
+/* 店家公告（San-X，2026-12-16 查核）：到期後自動不顯示 */
+const NOTICES = [
+  {ids: ["official-18", "rilanowa-52"], until: "2027-01-31", text: "【閉店公告】2027/1/31 為神戶店最後營業日；1/25 起單筆含拉拉熊商品滿 ¥2,500 送磁鐵（送完為止）。之後由三宮 KIDDY LAND 3F 快閃店接續，開幕日待公告。",
+   href: "https://www.san-x.co.jp/ja/store-blogs/2026-12-post-0236310/"}
+];
+for (const n of NOTICES) for (const id of n.ids) {
+  const p = C.placesById.get(id);
+  if (!p) continue;
+  if (new Intl.DateTimeFormat("en-CA", {timeZone: "Asia/Tokyo"}).format(new Date()) > n.until) { p.closedNotice = "2027/1/31 已閉店"; p.note = "【已閉店】" + (p.note || ""); continue; }
+  p.note = n.text + (p.note ? "\n" + p.note : "");
+  p.sources = [...(p.sources || (p.href ? [["店家官方頁", p.href]] : [])), ["閉店公告（San-X）", n.href]];
+}
+
 /* ---------- 四市官方來源點位（京都・大阪・名古屋・神戶）：首頁畫好後才分市抓取，過期活動不載入 ---------- */
 const todayJST = new Intl.DateTimeFormat("en-CA", {timeZone: "Asia/Tokyo"}).format(new Date());
-const CITY_FILES = {"京都": "kyoto", "大阪": "osaka", "愛知": "aichi", "兵庫": "hyogo"}, CITY_VER = 5;
+const CITY_FILES = {"京都": "kyoto", "大阪": "osaka", "愛知": "aichi", "兵庫": "hyogo"}, CITY_VER = 6;
+/* 官方開放資料把飯店混在寺社、公園、景點裡，依名稱改歸「住宿」 */
+const isHotel = g => /ホテル|ホステル|ゲストハウス|飯店|HOTEL/i.test(g.title + (g.japanese || "")) && !["event", "food", "onsen", "heritage", "dish", "craft", "experience", "hotel"].includes(g.kind);
 function addCity(list) {
   let n = 0;
   for (const g of list || []) {
@@ -78,22 +97,105 @@ function addCity(list) {
     if (exists.has(g.japanese + "|" + g.pref) || C.placesById.has(g.id)) continue;
     exists.add(g.japanese + "|" + g.pref);
     const p = {...g, precision: "official", approx: false, general: true, official: true, checked: "2026-12-10", query: g.japanese + " " + (g.address || "")};
+    if (isHotel(p)) p.kind = "hotel";
     if (g.kind === "event") p.note = [g.dateText || [g.eventStart, g.eventEnd].filter(Boolean).join("–"), g.note].filter(Boolean).join("｜");
-    C.places.push(p); C.placesById.set(p.id, p); n++;
+    applyPatch(p); C.places.push(p); C.placesById.set(p.id, p); n++;
   }
   return n;
 }
 addCity(window.ATLAS_CITY);
 const cityLoads = new Map();
 /* 回傳 Promise<新增筆數>；prefs 省略＝四市全部。同一市只抓一次。 */
-function loadCity(prefs = Object.keys(CITY_FILES)) {
+let loadCity = function (prefs = Object.keys(CITY_FILES)) {
   return Promise.all(prefs.filter(p => CITY_FILES[p]).map(pref => {
     if (!cityLoads.has(pref)) cityLoads.set(pref, fetch(new URL("./assets/city/" + CITY_FILES[pref] + ".json?v=" + CITY_VER, document.baseURI))
       .then(r => r.ok ? r.json() : Promise.reject(new Error(r.status))).then(addCity).catch(() => { cityLoads.delete(pref); return 0; }));
     return cityLoads.get(pref);
   })).then(ns => ns.reduce((a, b) => a + b, 0));
 }
-const cityPending = () => Object.keys(CITY_FILES).some(p => !cityLoads.has(p));
+/* ---------- 全國主題資料（日本遺產、傳統工藝、手作體驗、鄉土料理、RilaNowa、拉拉熊動態）：與四市一起延遲載入 ---------- */
+const NATIONAL_VER = 3;
+let nationalLoad = null;
+/* 精簡欄位見 scripts/data/build-national.py */
+const N_PREFIX = {"$1": "https://japan-heritage.bunka.go.jp/ja/culturalproperties/result/", "$2": "https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/", "$3": "https://kougeihin.jp/craft/"};
+const N_LINK = {heritage: "日本遺產官方頁（文化廳）", craft: "傳統工藝品介紹（伝統的工芸品産業振興協会）", dish: "食材與做法（農林水產省）",
+  rilanowa: "RilaNowa 認證店名錄（San-X）", event: "San-X 官方公告", experience: "場館頁面"};
+const N_SOURCE = {heritage: "日本遺產", craft: "傳統工藝品", dish: "農林水產省 鄉土料理", rilanowa: "San-X RilaNowa", event: "San-X 官方公告", experience: "手作與參觀"};
+function expandNational(g) {
+  const href = g.h ? (N_PREFIX[g.h.slice(0, 2)] ? N_PREFIX[g.h.slice(0, 2)] + g.h.slice(2) : g.h) : "";
+  const p = {id: g.i, title: g.t, japanese: g.j || g.t, kind: g.k, pref: g.p, prefs: g.ps, coords: g.c, precision: g.c ? (g.r || "address") : "none",
+    approx: g.r === "area", address: g.a, area: g.ar, href, sources: [...(href ? [[N_LINK[g.k] || "來源頁面", href]] : []), ...(g.xl || [])],
+    source: N_SOURCE[g.k], checked: "2026-12-16", general: true, national: true, query: (g.j || g.t) + " " + (g.a || g.ar || g.p)};
+  if (g.k === "heritage") p.note = "日本遺產「" + (g.st || "") + "」構成文化財" + (g.g ? "・" + g.g : "") + "。含文物、祭典與未開放資產，能否參觀請查各管理單位。";
+  else if (g.k === "craft") p.note = "經濟產業大臣指定傳統工藝品・" + (g.n || "") + "。可在產地工房、資料館或百貨物產展找；參觀與體驗另查。";
+  else if (g.k === "dish") { p.note = (g.n || "").replace("餐廳供應另查。", "") + "按「查地點」可在 Google Maps 找吃得到的店。"; p.query = (g.j || g.t) + " " + g.p; }
+  else p.note = g.n || "";
+  if (g.k === "rilanowa" || g.k === "event") p.theme = "rilakkuma";
+  if (g.k === "event") { p.eventStart = g.es; p.eventEnd = g.ee; p.dateText = [g.es, g.ee].filter(Boolean).join(" – "); }
+  return p;
+}
+function addNational(list) {
+  let n = 0;
+  const evTitles = new Set((A.events || []).map(e => e.title));
+  for (const raw of list || []) {
+    const p = expandNational(raw);
+    if (p.kind === "event" && p.eventEnd && p.eventEnd < todayJST) continue;
+    const k = p.japanese + "|" + p.pref;
+    if (C.placesById.has(p.id) || (p.kind !== "dish" && p.kind !== "craft" && exists.has(k))) continue;
+    exists.add(k);
+    if (p.theme === "rilakkuma" && p.kind === "event" && A.events && !evTitles.has(p.title))
+      A.events.push({id: p.id, when: p.dateText, title: p.title, start: p.eventStart || null, end: p.eventEnd || p.eventStart || null, kind: "event", href: p.href,
+        prefs: (p.prefs || [p.pref]).filter(n => window.ATLAS.prefs.some(x => x.name === n)), note: p.note || "", venue: p.address || ""});
+    applyPatch(p); C.places.push(p); C.placesById.set(p.id, p); n++;
+  }
+  return n;
+}
+function loadNational() {
+  if (!nationalLoad) nationalLoad = fetch(new URL("./assets/national.json?v=" + NATIONAL_VER, document.baseURI))
+    .then(r => r.ok ? r.json() : Promise.reject(new Error(r.status))).then(addNational).catch(e => { console.warn("全國資料載入失敗：", e?.message || e); nationalLoad = null; return 0; });
+  return nationalLoad;
+}
+/* ---------- Wikidata 擴充（各縣景點、Commons 照片、名稱比對補座標）：見 scripts/data/build-extra.py ---------- */
+const EXTRA_VER = 7, PH = window.ATLAS_PHOTOS || (window.ATLAS_PHOTOS = {});
+let extraPatch = {}, extraLoad = null;
+function applyPatch(p) {
+  const e = extraPatch[p.id];
+  if (!e) return;
+  if (e.ph && !p.photo && PH[e.ph]) p.photo = e.ph;
+  if (e.c && !p.coords) { p.coords = e.c; p.precision = "wikidata"; p.approx = false; }
+  if (e.q && !p.wikidata) p.wikidata = e.q;
+  if (e.rk && !p.rank) p.rank = e.rk;
+}
+function addExtra(x) {
+  const licUrl = l => { const m = /^CC (BY(?:-SA)?) (\d\.\d)( jp)?/i.exec(l || ""); return m ? "https://creativecommons.org/licenses/" + m[1].toLowerCase() + "/" + m[2] + "/" + (m[3] ? "jp/" : "") : /^CC0/.test(l) ? "https://creativecommons.org/publicdomain/zero/1.0/" : ""; };
+  const file = k => encodeURIComponent(k.replace(/ /g, "_"));
+  /* 直接連縮圖伺服器，省掉轉址；原圖比縮圖小時會失敗，由 thumb() 的 onerror 改用 alt */
+  const thumbUrl = (k, h, w) => "https://upload.wikimedia.org/wikipedia/commons/thumb/" + h[0] + "/" + h + "/" + file(k) + "/" + w + "px-" + file(k) + (/\.svg$/i.test(k) ? ".png" : /\.tiff?$/i.test(k) ? ".jpg" : "");
+  for (const [k, v] of Object.entries(x.photos || {}))
+    PH[k] = {src: thumbUrl(k, v[2], 960), small: thumbUrl(k, v[2], 250), alt: "https://commons.wikimedia.org/wiki/Special:FilePath/" + file(k) + "?width=500", label: "", author: v[0], license: v[1], licenseUrl: licUrl(v[1]),
+      source: "https://commons.wikimedia.org/wiki/File:" + file(k), type: "實景照", remote: true};
+  extraPatch = x.patch || {};
+  for (const p of C.places) { applyPatch(p); if (p.photo && PH[p.photo] && !PH[p.photo].label) PH[p.photo].label = p.title; }
+  let n = 0;
+  for (const g of x.places || []) {
+    if (C.placesById.has(g.i) || exists.has(g.j + "|" + g.p)) continue;
+    exists.add(g.j + "|" + g.p);
+    const p = {id: g.i, title: g.t, japanese: g.j, kind: g.k, pref: g.p, coords: g.c, precision: "wikidata", approx: false, note: g.n || "", aliases: g.al || "",
+      href: "https://www.wikidata.org/wiki/" + g.i.slice(3), site: g.s, photo: g.ph, rank: g.rk, general: true, source: "Wikidata", query: g.j + " " + g.p,
+      sources: [["Wikidata 條目", "https://www.wikidata.org/wiki/" + g.i.slice(3)], ...(g.s ? [["官方網站", g.s]] : [])]};
+    if (p.photo && PH[p.photo] && !PH[p.photo].label) PH[p.photo].label = p.title;
+    C.places.push(p); C.placesById.set(p.id, p); n++;
+  }
+  return n;
+}
+function loadExtra() {
+  if (!extraLoad) extraLoad = fetch(new URL("./assets/extra.json?v=" + EXTRA_VER, document.baseURI))
+    .then(r => r.ok ? r.json() : Promise.reject(new Error(r.status))).then(addExtra).catch(e => { console.warn("擴充資料載入失敗：", e?.message || e); extraLoad = null; return 0; });
+  return extraLoad;
+}
+const _loadCity = loadCity;
+loadCity = (prefs) => Promise.all([_loadCity(prefs), prefs ? 0 : loadNational(), prefs ? 0 : loadExtra()]).then(([a, b, c]) => reapplyDetails(a + b + c));
+const cityPending = () => !nationalLoad || !extraLoad || Object.keys(CITY_FILES).some(p => !cityLoads.has(p));
 
 /* ---------- 自訂地點（本機） ---------- */
 const customKey = "japan-atlas-custom-v1";
@@ -149,6 +251,8 @@ const SYN = [
   ["東京","tokyo","とうきょう"],["大阪","osaka","おおさか"],["京都","kyoto","きょうと"],["北海道","hokkaido"],["札幌","sapporo"],["奈良","nara"],["神戶","神戸","kobe"],
   ["橫濱","横浜","yokohama"],["名古屋","nagoya"],["福岡","fukuoka","博多","hakata"],["沖繩","沖縄","okinawa"],["廣島","広島","hiroshima"],["鎌倉","kamakura"],
   ["箱根","hakone"],["淺草","浅草","asakusa"],["新宿","shinjuku"],["澀谷","渋谷","shibuya"],["原宿","harajuku"],["銀座","ginza"],["池袋","ikebukuro"],["秋葉原","akihabara"],
+  ["遊樂園","主題樂園","樂園","テーマパーク","遊園地","amusement"],["水族館","aquarium","すいぞくかん"],["動物園","zoo"],["博物館","美術館","museum"],
+  ["夜景","展望台","展望","viewpoint"],["瀑布","滝","waterfall"],["溫泉街","温泉街"],["城","城跡","城址"],
   ["嵐山","arashiyama"],["祇園","gion"],["金閣寺","鹿苑寺","kinkakuji"],["清水寺","kiyomizu"],["伏見稻荷","伏見稲荷","fushimi inari"]
 ];
 const synIndex = new Map();
@@ -168,6 +272,10 @@ const OSM_CATS = [
   {key:"toilet", label:"廁所", words:["廁所","トイレ","toilet"], q:'nwr["amenity"="toilets"]'},
   {key:"coin", label:"投幣置物櫃", words:["置物櫃","コインロッカー","locker"], q:'nwr["amenity"="locker"]'},
   {key:"atm", label:"ATM", words:["atm","提款"], q:'nwr["amenity"="atm"]'},
+  {key:"hostel", label:"青年旅館・背包客棧", words:["青年旅館","背包客","hostel","ゲストハウス","民宿","膠囊"], q:'nwr["tourism"~"hostel|guest_house"]'},
+  {key:"onsen-bath", label:"錢湯・日歸溫泉", words:["錢湯","銭湯","日歸溫泉","日帰り温泉","泡湯"], q:'nwr["amenity"="public_bath"]'},
+  {key:"souvenir", label:"伴手禮・特產店", words:["伴手禮","土產","お土産","特產","名產"], q:'nwr["shop"~"gift|confectionery|souvenir"]'},
+  {key:"bus", label:"巴士站", words:["巴士","公車","バス停","bus"], q:'nwr["highway"="bus_stop"]'},
   {key:"hotel", label:"住宿", words:["飯店","旅館","住宿","ホテル","hotel"], q:'nwr["tourism"~"hotel|guest_house|hostel"]'},
   {key:"100yen", label:"百元商店", words:["百元","100円","大創","daiso"], q:'nwr["shop"="variety_store"]'},
   {key:"mall", label:"百貨／商場", words:["百貨","商場","mall","デパート"], q:'nwr["shop"~"department_store|mall"]'}
@@ -205,5 +313,34 @@ function openNow(p, at = new Date()) {
   return ranges.some(m => { const a = +m[1] * 60 + +m[2]; let b = +m[3] * 60 + +m[4]; if (b <= a) b += 1440; return (now >= a && now < b) || (now + 1440 >= a && now + 1440 < b); });
 }
 
-window.ATLAS_GENERAL_API = {KINDS, addCustom, removeCustom, saveCustom, geocode, reversePref, get theme() { return theme; }, setTheme, synIndex, osmCategory, osmSearch, OSM_CATS, registerTemp, openNow, loadCity, cityPending, CITY_FILES};
+/* 依類別補搜尋詞：搜「親子」「雨天」等找得到對應類別 */
+const KIND_WORDS = {themepark: "親子 遊樂園 樂園", zoo: "親子 動物園 水族館 雨天備案", museum: "雨天備案 室內", park: "親子 散步 賞花", nature: "健行 絕景",
+  onsen: "泡湯 溫泉", viewpoint: "夜景 展望", heritage: "古蹟 文化財 歷史", castle: "古蹟 歷史", temple: "古蹟 參拜 御朱印", craft: "手作 伴手禮 工藝",
+  experience: "手作 體驗 DIY", dish: "鄉土料理 在地美食", market: "小吃 市場 伴手禮", shopping: "購物 伴手禮"};
+/* ---------- 景點詳細資料（簡介、開放時間、門票、背景）：每縣一檔，看到該縣才載入。見 scripts/data/build-details.py ---------- */
+const DETAIL_VER = 8, detailLoads = new Map(), detailRows = [];
+/* 縣檔可能比全國／擴充地點先到：地點陸續加入後再補套一次 */
+function reapplyDetails(n) { detailRows.forEach(applyDetails); return n; }
+function applyDetails(rows) {
+  if (!detailRows.includes(rows)) detailRows.push(rows);
+  for (const [id, d] of Object.entries(rows)) {
+    const p = C.placesById.get(id); if (!p || p.more) continue;
+    p.more = d;
+    if (d.n) { p.japanese ||= p.title; p.title = d.n; }
+    if (d.h && !p.hours) { p.hours = d.h; p.hoursFrom = "osm"; }
+    if (d.c && !p.address) p.city = d.c;
+    for (const [k, f] of [["price", "f"], ["tel", "t"], ["site", "u"], ["address", "a"]]) if (d[f] && !p[k]) p[k] = d[f];
+  }
+}
+function ensureDetails(prefNames) {
+  const need = [...new Set(prefNames)].map(n => window.ATLAS.prefs.find(p => p.name === n)).filter(p => p && !detailLoads.has(p.id));
+  if (!need.length) return null;
+  return Promise.all(need.map(p => {
+    const job = fetch(new URL("./assets/details/" + p.id + ".json?v=" + DETAIL_VER, document.baseURI)).then(r => r.ok ? r.json() : Promise.reject(new Error(r.status)))
+      .then(applyDetails).catch(() => {});
+    detailLoads.set(p.id, job); return job;
+  }));
+}
+const detailsReady = n => { const p = window.ATLAS.prefs.find(x => x.name === n); return (p && detailLoads.get(p.id)) || Promise.resolve(); };
+window.ATLAS_GENERAL_API = {KIND_WORDS, ensureDetails, detailsReady, resetDetails: () => detailLoads.clear(), KINDS, addCustom, removeCustom, saveCustom, geocode, reversePref, get theme() { return theme; }, setTheme, synIndex, osmCategory, osmSearch, OSM_CATS, registerTemp, openNow, loadCity, cityPending, CITY_FILES};
 })();

@@ -326,20 +326,26 @@ function render() {
   const tabs = ds.length ? ds : used;
   const wd = d => "日一二三四五六"[new Date(d + "T00:00:00Z").getUTCDay()];
   let html = '<div class="tp">';
-  if (!ds.length) html += '<div class="tp-setrange"><strong>先設定旅行日期</strong><div class="tp-grid"><label>開始<input type="date" id="tp-start"></label><label>結束<input type="date" id="tp-end"></label></div>' + btn("tp-setrange", "1", "建立每日行程", "btn primary", "calendar") + "</div>";
+  /* 還沒有任何內容：只教三步驟，其餘控制項先不出現 */
+  if (!ds.length && !local.trip.length) return {count: 0, html: html + '<section class="tp-start"><h3>三步排好日本行程</h3><ol><li>設定旅行日期，自動分成每一天</li><li>在探索、美食按 ＋ 把地點加進來</li><li>拖曳調整順序，看交通時間與路線</li></ol><div class="btns">' + btn("tp-setrange", "1", "設定旅行日期", "btn primary", "calendar") + btn("nav", "explore", "先找景點", "btn", "compass") + btn("plan-mode", "templates", "套用路線範本", "btn", "route") + '</div><p>已有備份？' + btn("tp-import", "1", "匯入 JSON", "linkish") + "</p></section></div>"};
+  if (!ds.length) html += '<div class="tp-setrange"><strong>先設定旅行日期</strong><p class="muted">日期與頁面頂部「整趟旅行起訖」同一組，設定後自動分成每日行程。</p>' + btn("tp-setrange", "1", "設定旅行日期", "btn primary", "calendar") + "</div>";
   html += '<nav class="tp-days" aria-label="選擇日期">' + '<button type="button" class="tp-daytab' + (day === "__all" ? " on" : "") + '" data-tp-day="__all" data-drop-day="">全程</button>' +
     tabs.map((d, i) => { const n = rowsOn(d).filter(active).length; return '<button type="button" class="tp-daytab' + (day === d ? " on" : "") + '" data-tp-day="' + d + '" data-drop-day="' + d + '"><b>' + (ds.length ? "第" + (i + 1) + "天" : d.slice(5)) + "</b><small>" + d.slice(5).replace("-", "/") + "（" + wd(d) + "）" + (n ? "・" + n : "") + "</small></button>"; }).join("") +
     (undated.length ? '<button type="button" class="tp-daytab warn' + (day === "__undated" ? " on" : "") + '" data-tp-day="__undated" data-drop-day="__undated"><b>未定日期</b><small>' + undated.length + " 項</small></button>" : "") + "</nav>";
   if (day === "__all") html += overview(ds, used);
   else html += dayView(day === "__undated" ? "" : day, ds);
   html += '<footer class="tp-footer"><span>匯出與分享</span>' + btn("tp-share", "1", "分享連結", "btn", "share") + btn("tp-print", "1", "列印", "btn", "print") + btn("plan-ics", "trip", "行事曆 ICS", "btn", "calendar") + btn("csv", "trip", "CSV", "btn", "download") +
-    btn("tp-export", "1", "備份 JSON", "btn", "download") + btn("tp-import", "1", "匯入 JSON", "btn", "upload") + btn("tp-sync", "1", "雲端同步", "btn", "cloud") + "</footer></div>";
+    btn("tp-export", "1", "備份 JSON", "btn", "download") + btn("tp-import", "1", "匯入 JSON", "btn", "upload") + (/github\.io$/.test(location.hostname) ? "" : btn("tp-sync", "1", "雲端同步", "btn", "cloud")) + "</footer></div>";
   requestAnimationFrame(() => { drawMap(day === "__undated" ? "" : day); bindDrag(); });
   return {count: local.trip.length, html};
 }
 function overview(ds, used) {
   const days = ds.length ? ds : used;
-  if (!days.length) return '<p class="tp-empty">還沒有行程。到「探索」找地點，按卡片上的 ＋ 加入。</p>';
+  if (!days.length) {
+    /* 有項目但都還沒日期：直接列出，提示設日期即可分天（審查 N06） */
+    if (local.trip.some(r => !r.date)) return '<p class="tp-hint">已加入的地點還沒分天。上方設定旅行日期後按「建立每日行程」，會自動排到第 1 天，再拖曳到其他天。</p>' + dayView("", ds);
+    return '<p class="tp-empty">還沒有行程。到「探索」找地點，按卡片上的 ＋ 加入。</p>';
+  }
   return '<div class="tp-overview">' + days.map((d, i) => {
     const legs = computeDay(d), c = checkDay(d, legs), rows = c.rows;
     return '<button type="button" class="tp-daycard" data-tp-day="' + d + '"><span class="tp-dot" style="background:' + DAY_COLORS[i % DAY_COLORS.length] + '"></span><strong>' + (ds.length ? "第 " + (i + 1) + " 天・" : "") + d.slice(5).replace("-", "/") + "</strong>" +
@@ -611,7 +617,7 @@ document.addEventListener("click", e => {
   if (d.tpLocConfirmMap) { applyLocation(d.tpLocConfirmMap.split(",").map(Number), "地圖點選位置", "使用者點選"); return; }
   if (d.tpQuick) { const p = C.placesById.get(d.tpQuick); if (p) addDialog(p); return; }
   if (d.tpGeoplace !== undefined) { pickLocation({purpose: "place", query: d.tpGeoplace}); return; }
-  if (d.tpSetrange) { const s = $("tp-start").value, en = $("tp-end").value; if (api.setTripRange(s, en)) { TV.day = null; api.refresh(); } return; }
+  if (d.tpSetrange) { const det = $("trip-scope-details"); if (det) det.open = true; $("trip-scope")?.scrollIntoView({block: "start"}); $("trip-start")?.focus(); try { $("trip-start")?.showPicker?.(); } catch {} return; }
   if (d.tpAssign) { const day = $("tp-assign-day").value; if (!day) return; local.trip.filter(r => !r.date && active(r)).forEach(r => r.date = day); save(); TV.day = day; api.refresh(); notify("已放到 " + day.slice(5).replace("-", "/")); return; }
   if (d.tpGoto) { TV.day = d.tpGoto; api.switchNav("routes"); return; }
   if (d.tpShare) { shareLink(); return; }

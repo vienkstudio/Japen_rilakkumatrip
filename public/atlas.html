@@ -8,13 +8,13 @@
 <link rel="icon" href="./assets/logo-rilakkuma-heritage.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./assets/logo-192.png">
 <link rel="stylesheet" href="./assets/leaflet.css"><link rel="stylesheet" href="./assets/style.css?v=10">
-<link rel="stylesheet" href="./assets/tasks.css?v=10"><link rel="stylesheet" href="./assets/layout.css?v=4"><link rel="stylesheet" href="./assets/trip.css?v=3"><link rel="stylesheet" href="./assets/ux.css?v=2">
+<link rel="stylesheet" href="./assets/tasks.css?v=10"><link rel="stylesheet" href="./assets/layout.css?v=4"><link rel="stylesheet" href="./assets/trip.css?v=4"><link rel="stylesheet" href="./assets/ux.css?v=3"><link rel="stylesheet" href="./assets/ui.css?v=15">
 <script defer src="./assets/leaflet.js"></script><script defer src="./assets/data.js"></script><script defer src="./assets/photos.js"></script>
 <script defer src="./assets/rail-grid.js"></script><script defer src="./assets/travel-details.js?v=3"></script><script defer src="./assets/culture-data.js?v=10"></script>
-<script defer src="./assets/catalog.js?v=4"></script><script defer src="./assets/place-geocode.js?v=1"></script><script defer src="./assets/general-places.js?v=1"></script><script defer src="./assets/general.js?v=6"></script><script defer src="./assets/culture.js?v=10"></script>
-<script defer src="./assets/task-data.js?v=10"></script><script defer src="./assets/planning-data.js?v=10"></script><script defer src="./assets/tasks.js?v=12"></script><script defer src="./assets/planner.js?v=10"></script><script defer src="./assets/trip.js?v=4"></script><script defer src="./assets/live.js?v=10"></script>
-<script defer src="./assets/config.js?v=1"></script><script defer src="./assets/fireworks-data.js?v=1"></script><script defer src="./assets/google-places.js?v=2"></script><script defer src="./assets/events.js?v=2"></script><script defer src="./assets/shops.js?v=1"></script>
-<script defer src="./assets/map.js?v=18"></script><script defer src="./assets/app.js?v=18"></script>
+<script defer src="./assets/catalog.js?v=4"></script><script defer src="./assets/place-geocode.js?v=2"></script><script defer src="./assets/general-places.js?v=1"></script><script defer src="./assets/general.js?v=26"></script><script defer src="./assets/culture.js?v=10"></script>
+<script defer src="./assets/task-data.js?v=10"></script><script defer src="./assets/planning-data.js?v=10"></script><script defer src="./assets/tasks.js?v=15"></script><script defer src="./assets/planner.js?v=10"></script><script defer src="./assets/trip.js?v=7"></script><script defer src="./assets/live.js?v=11"></script>
+<script defer src="./assets/config.js?v=1"></script><script defer src="./assets/fireworks-data.js?v=3"></script><script defer src="./assets/google-places.js?v=2"></script><script defer src="./assets/events.js?v=6"></script><script defer src="./assets/shops.js?v=7"></script>
+<script defer src="./assets/map-style.js?v=1"></script><script defer src="./assets/map.js?v=32"></script><script defer src="./assets/app.js?v=35"></script>
 </head><body>
 <a class="skip" href="#search">跳到搜尋</a>
 <header class="app-header">
@@ -41,8 +41,7 @@
 <div class="browse-title-row"><div><div class="app-kicker"><span data-icon="map"></span><span id="scope-label">日本全區</span></div><h1 id="workspace-title">今天想去哪裡？</h1></div><button id="toggle-map" type="button" class="view-toggle" aria-pressed="true"><span data-icon="map"></span><span>地圖</span></button></div>
 <div class="search-row"><select id="pref" aria-label="目前搜尋城市或都道府縣"></select><div class="search-field"><span data-icon="search"></span><input type="search" id="search" placeholder="例：大阪 壽司、清水寺、煙火" aria-label="搜尋商品作品地點與活動" autocomplete="off"><button id="clear-search" type="button" aria-label="清空搜尋" hidden>×</button><kbd>/</kbd></div></div>
 <div id="explore-filters">
-<div class="quick-paths"><button type="button" data-explore-theme="sight">景點地標</button><button type="button" data-explore-theme="temple">寺社</button><button type="button" data-explore-theme="food">美食</button><button type="button" data-explore-theme="shopping">購物・市場</button><button type="button" data-explore-theme="nature">自然・公園</button><button type="button" data-nav="experiences">在地體驗</button><button type="button" data-task="anime">動漫踩點</button><button type="button" data-explore-theme="bear">拉拉熊</button></div>
-<details class="more-filters"><summary>地點類型與區域</summary><label class="select-wrap">大區域<select id="region" aria-label="日本大區域"></select></label><div id="chips" class="chips" aria-label="地點分類"></div><label class="check-label"><input type="checkbox" id="only-photo">只看有照片的地點</label></details>
+<div class="kind-bar" id="kind-bar"><div id="chips" class="chips" aria-label="地點類型"></div><button type="button" id="chips-more" class="chips-more" aria-expanded="false" aria-controls="chips">更多</button></div>
 </div>
 <section id="experience-filters" hidden aria-label="體驗篩選">
 <div id="experience-themes" class="experience-themes"></div>
@@ -55,7 +54,7 @@
 <p id="experience-selected-day" class="experience-selected-day" hidden></p>
 </section>
 <div id="task-filters"></div><span id="date-filter" hidden></span>
-<div class="result-head"><span id="count" aria-live="polite"></span><span class="result-tools-row"><label class="sort-label"><span class="sr-only">排序</span><select id="sort" aria-label="排序"><option value="relevance">推薦排序</option><option value="popular">熱門度</option><option value="distance">離地圖中心近</option><option value="name">名稱</option></select></label><label class="open-now"><input type="checkbox" id="open-now">營業中</label><button id="reset" type="button" hidden>清除篩選</button></span></div>
+<div class="result-head"><span id="count" aria-live="polite"></span><span class="result-tools-row"><label class="sort-label"><span class="sr-only">排序</span><select id="sort" aria-label="排序"><option value="relevance">推薦排序</option><option value="popular">熱門度</option><option value="distance">離地圖中心近</option><option value="name">名稱</option></select></label><details class="filter-pop" id="filter-pop"><summary>篩選</summary><div><label class="open-now"><input type="checkbox" id="open-now">現在營業中</label><label><input type="checkbox" id="only-photo">只看有照片</label><label>大區域<select id="region" aria-label="日本大區域"></select></label></div></details><button id="reset" type="button" hidden>清除篩選</button></span></div>
 </section>
 <section class="results" id="results" aria-label="搜尋結果" tabindex="0"></section>
 </aside>
@@ -65,7 +64,7 @@
 <div id="map-summary" class="map-summary" aria-live="polite"></div>
 <div class="map-legend" aria-label="地圖圖例"><span><i class="legend-shop"></i>店家</span><span><i class="legend-culture"></i>古蹟</span><span><i class="legend-craft"></i>體驗</span><span><i class="legend-event"></i>活動</span><span><i class="legend-food"></i>美食</span></div>
 <div class="layer-box" id="layer-box" hidden><div class="layer-heading"><strong>地圖顯示</strong><button id="close-layers" type="button" aria-label="收起圖層設定">完成</button></div>
-<label>背景地圖<select id="base"><option value="pale">地理院淡色</option><option value="std">地理院標準</option><option value="photo">地理院航照</option><option value="osm">OpenStreetMap</option></select></label>
+<label>背景地圖<select id="base"><option value="zh">中文街道圖</option><option value="pale">地理院淡色</option><option value="std">地理院標準</option><option value="photo">地理院航照</option><option value="osm">OpenStreetMap</option></select></label>
 <label><input id="layer-rail" type="checkbox"> 鐵路線</label><label><input id="layer-station" type="checkbox"> 車站</label><label><input id="layer-boundary" type="checkbox" checked> 縣市範圍</label>
 <label>指定鐵路線<select id="line-filter"><option value="">全部線路</option></select></label><p>鐵路圖層可辨認站線，班次與末班車請開交通來源。</p></div>
 <p id="map-status" class="map-status" aria-live="polite" hidden></p><div class="map-card" id="map-card"></div>

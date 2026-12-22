@@ -17,3 +17,9 @@ lib/atlas-markup.ts
 
 atlas-browser*/
 downloads*/
+
+# 本機下載快取與大型原始資料（可用 scripts/data 重抓）
+.claude/
+__pycache__/
+research/geodata/details/
+research/geodata/wikidata-prefs-*.json

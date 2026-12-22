@@ -60,6 +60,7 @@
 .btn.tiny{min-height:28px;padding:2px 10px;font-size:12px;border-radius:999px;margin-left:4px}
 .btn.danger{color:#a33a28}
 .tp-empty{padding:18px;border:1px dashed var(--line);border-radius:var(--radius);color:var(--muted);text-align:center}
+.tp-hint{margin:0 0 10px;padding:10px 12px;border-radius:var(--radius);background:#fff6e0;color:#6b4e12;font-size:.92rem}
 .tp-timeline{list-style:none;margin:0;padding:0;display:grid;gap:0}
 .tp-stop{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);align-items:stretch;background:#fff;border-radius:14px;box-shadow:var(--shadow);margin:4px 0}
 .tp-stop.cancelled{opacity:.55}

@@ -12,6 +12,8 @@ const GENRES=[
  ["cafe","咖啡廳","カフェ|咖啡廳|咖啡館|咖啡|喫茶店|喫茶|cafe|coffee"],["sweets","甜點","スイーツ|甜點|甜品|冰淇淋|蛋糕|sweets|dessert"],["bakery","麵包","ベーカリー|麵包店|麵包|パン屋|bakery"]
 ].map(([key,label,words])=>({key,label,words:words.split("|").sort((a,b)=>b.length-a.length)}));
 const byKey=new Map(GENRES.map(g=>[g.key,g]));
+const EMOJI={sushi:"🍣",ramen:"🍜",yakiniku:"🥩",izakaya:"🏮",okonomi:"🥞",takoyaki:"🐙",kushikatsu:"🍢",yakitori:"🍗",tempura:"🍤",tonkatsu:"🐖",unagi:"🐟",udon:"🍲",soba:"🥢",nabe:"🫕",don:"🍚",seafood:"🦐",crab:"🦀",kaiseki:"🍱",washoku:"🍱",curry:"🍛",gyoza:"🥟",chinese:"🥡",korean:"🌶️",asian:"🌿",italian:"🍕",french:"🥖",western:"🍽️",burger:"🍔",cafe:"☕",sweets:"🍰",bakery:"🥐"};
+const emo=k=>'<i class="emo" aria-hidden="true">'+(EMOJI[k]||"🍴")+'</i>';
 /* 常用地名：沒寫縣市也能定位（中心點供距離排序） */
 const AREAS=[["難波","大阪",34.6657,135.5013,"なんば|namba"],["梅田","大阪",34.7025,135.4959,"umeda"],["心斎橋","大阪",34.6751,135.5006,"心齋橋|shinsaibashi"],["道頓堀","大阪",34.6687,135.5013,"dotonbori"],["天王寺","大阪",34.6472,135.5139,"阿倍野|tennoji"],["新世界","大阪",34.6525,135.5063,"通天閣"],["新大阪","大阪",34.7335,135.5002,""],["日本橋","大阪",34.6668,135.5066,""],["北新地","大阪",34.6995,135.4975,""],["黒門市場","大阪",34.6654,135.5064,"黑門市場"],
 ["新宿","東京",35.6896,139.7006,"shinjuku"],["渋谷","東京",35.658,139.7016,"澀谷|shibuya"],["銀座","東京",35.6717,139.765,"ginza"],["浅草","東京",35.7119,139.7967,"淺草|asakusa"],["上野","東京",35.7138,139.777,"ueno"],["池袋","東京",35.7295,139.7109,"ikebukuro"],["秋葉原","東京",35.6984,139.7731,"akihabara"],["築地","東京",35.6655,139.7707,"tsukiji"],["豊洲","東京",35.6546,139.7963,"豐洲"],["六本木","東京",35.6628,139.7315,"roppongi"],["原宿","東京",35.6702,139.7027,"表參道|表参道|harajuku"],["東京駅","東京",35.6812,139.7671,"東京車站|丸之內|丸の内"],["恵比寿","東京",35.6467,139.7101,"惠比壽"],["吉祥寺","東京",35.7031,139.5798,""],["中目黒","東京",35.6443,139.6989,"中目黑"],["品川","東京",35.6285,139.7388,""],["新橋","東京",35.6663,139.7583,""],["下北沢","東京",35.6615,139.6669,"下北澤"],
@@ -24,10 +26,13 @@ const FOLD={};"齋斎斉斎濱浜廣広澤沢區区國国學学櫻桜邊辺龍�
 const fold=s=>[...String(s??"").normalize("NFKC").toLowerCase()].map(c=>FOLD[c]||c).join("");
 const num=n=>Number(n).toLocaleString("zh-TW");
 let api=null,index=null,indexError=false;
-const cache=new Map(),f={genre:"",ward:"",sort:"distance",noChain:false,hasLink:false,limit:30};
+const cache=new Map(),f={genre:"",ward:"",sort:"pick",noChain:false,hasLink:false,limit:30};
 let here=null,tab="find",lastScope="";
 const G=()=>window.ATLAS_GENERAL_API,C=()=>window.ATLAS_CATALOG;
 const prefOf=name=>window.ATLAS.prefs.find(p=>p.name===name);
+/* 來源網址只留店家自己的頁面（影片、短網址、只有網域根的社群頁不算）；地址混羅馬字或尾端孤立號碼時截到日文行政區 */
+function cleanWeb(w){w=(w||"").replace(/^https?:\/\//,"");return /^(www\.|m\.)?(youtube\.com|youtu\.be|bit\.ly|t\.co|lin\.ee|google\.[a-z.]+|goo\.gl)(\/|$)/i.test(w)||/^(www\.)?(facebook|instagram|twitter|x)\.com\/?$/i.test(w)?"":w;}
+function cleanAddr(a){a=(a||"").trim();if(/[A-Za-z]/.test(a))a=(a.match(/^[^A-Za-z,]*?(?:[^A-Za-z\d,]{1,7}[市区町村])+/)||[""])[0];return a.replace(/([区市町村])\d{1,3}$/,"$1");}
 fetch("./assets/shops/index.json").then(r=>{if(!r.ok)throw Error(r.status);return r.json();}).then(j=>{index=j;api?.refreshShops();}).catch(()=>{indexError=true;api?.refreshShops();});
 function load(pid,genre){
  const k=pid+"/"+genre;let e=cache.get(k);
@@ -35,7 +40,7 @@ function load(pid,genre){
   e={status:"loading",items:[]};cache.set(k,e);
   fetch("./assets/shops/"+k+".json").then(r=>{if(!r.ok)throw Error(r.status);return r.json();}).then(rows=>{
    const pref=window.ATLAS.prefs.find(p=>p.id===pid).name,label=byKey.get(genre).label;
-   e.items=rows.map(([n,la,lo,ad,web,chain],i)=>({id:"shop-"+pid+"-"+genre+"-"+i,title:n,japanese:n,kind:"food",shop:true,temp:true,genre,osmLabel:label,coords:[la,lo],precision:"poi",address:ad,pref,chain:!!chain,web,href:web?"https://"+web:"",query:n+" "+(ad||pref),note:label+(ad?"・"+ad:""),key:fold(n+" "+ad),ward:(fold(ad).match(/^(?:[^\d市]{1,6}市[^\d市町村]{1,5}区|[^\d区]{1,5}区|[^\d市]{1,7}市|.{0,6}?郡?[^\d町村]{1,6}[町村])/)||[""])[0],source:"Overture Maps"}));
+   e.items=rows.map(([n,la,lo,ad,web,chain],i)=>(ad=cleanAddr(ad),web=cleanWeb(web),{id:"shop-"+pid+"-"+genre+"-"+i,title:n,japanese:n,kind:"food",shop:true,temp:true,genre,osmLabel:label,coords:[la,lo],precision:"poi",address:ad,pref,chain:!!chain,web,href:web?"https://"+web:"",query:n+" "+(ad||pref),note:label+(ad?"・"+ad:""),key:fold(n+" "+ad),ward:(fold(ad).match(/^(?:[^\d市]{1,6}市[^\d市町村]{1,5}区|[^\d区]{1,5}区|[^\d市]{1,7}市|.{0,6}?郡?[^\d町村]{1,6}[町村])/)||[""])[0],source:"Overture Maps"}));
    e.status="done";api.refreshShops();
   }).catch(()=>{cache.delete(k);e.status="error";e.items=[];cache.set(k,e);api.refreshShops();});
  }
@@ -57,7 +62,8 @@ function scope(q){
  const s=api.state,x=q?parse(q):{genre:f.genre,area:null,pref:"",words:[]};
  let pref=x.pref||s.pref;
  if(!pref&&here)pref=nearestPref(here);
- if(!pref&&mapReady()&&api.geo.zoom>=9){const c=api.geo.map.getCenter();pref=nearestPref([c.lat,c.lng]);}
+ /* 只有「清單跟著地圖」開啟時才用地圖中心推縣市，避免裸搜被隱藏的地圖位置帶走（審查 N08） */
+ if(!pref&&s.inArea&&mapReady()&&api.geo.zoom>=9){const c=api.geo.map.getCenter();pref=nearestPref([c.lat,c.lng]);}
  return {...x,pref,wide:!x.area&&!here};
 }
 let shapes=null;
@@ -89,8 +95,12 @@ function compute(q){
  /* 地圖拉到街區時，清單只列畫面內的店 */
  o.inMap=false;
  if(!x.area&&!f.ward&&api.state.autoArea&&mapReady()&&api.geo.zoom>=12){const b=api.geo.bounds(),inside=list.filter(r=>b.contains(r.coords));if(inside.length){list=inside;o.inMap=true;}}
- list=list.slice().sort(f.sort==="name"||!c?(a,b)=>a.title.localeCompare(b.title,"ja"):(a,b)=>a.km-b.km);
- if(!c&&f.sort!=="name")list.sort((a,b)=>Number(b.web!=="")-Number(a.web!==""));
+ /* 店名就寫著該料理的排前面，資料分類誤判的店自然往後 */
+ const words=(GENRES.find(v=>v.key===x.genre)?.words||[]).map(fold);
+ const score=r=>(words.some(w=>fold(r.title).includes(w))?3:0)+(r.web?2:0)+(r.chain?0:1);
+ const byName=(a,b)=>a.title.localeCompare(b.title,"ja"),byKm=c?(a,b)=>a.km-b.km:byName;
+ for(const r of list)r.pick=score(r);
+ list=list.slice().sort(f.sort==="name"?byName:f.sort==="pick"?(a,b)=>b.pick-a.pick||byKm(a,b):byKm);
  o.items=list;o.center=c;return o;
 }
 const esc=v=>api.esc(v),fmt=k=>k==null?"":k<1?Math.round(k*1000/10)*10+" m":k.toFixed(1)+" km";
@@ -100,13 +110,20 @@ const tabelogUrl=p=>/^tabelog\.com\//.test(p.web)?"https://"+p.web:"https://tabe
 const keptOf=p=>api.saved.has(p.id)?p.id:C().places.find(c=>c.kind==="custom"&&c.title===p.title&&api.saved.has(c.id))?.id||"";
 function card(p,i){
  const kept=keptOf(p),on=!!kept,active=api.state.detail?.id===p.id;
- return '<article class="shop-card'+(active?" active":"")+'"><button type="button" class="shop-main" data-place="'+esc(p.id)+'"><h2>'+esc(p.title)+(p.chain?'<span class="shop-tag">連鎖</span>':"")+'</h2><p>'+(p.km!=null?'<b>'+fmt(p.km)+'</b>・':"")+esc(p.address||p.pref)+'</p></button><button type="button" class="icon-button" data-fav="'+esc(kept||p.id)+'" aria-pressed="'+on+'" aria-label="收藏 '+esc(p.title)+'">'+api.icon("heart")+'</button><button type="button" class="icon-button" data-trip-add="'+esc(p.id)+'" aria-label="加入行程 '+esc(p.title)+'">'+api.icon("plus")+'</button>'+
- '<div class="shop-links">'+api.button("place",p.id,"比較附近同類","shop-link")+api.external(reviewUrl(p),"Google 評論・照片・價位","shop-link")+api.external(tabelogUrl(p),"食べログ","shop-link")+'</div></article>';
+ return '<article class="shop-card'+(active?" active":"")+'"><button type="button" class="shop-main" data-place="'+esc(p.id)+'">'+emo(p.genre)+'<span><h2>'+esc(p.title)+'</h2><p>'+(p.km!=null?'<b>'+fmt(p.km)+'</b>・':"")+esc(p.address||p.pref)+'</p><p class="shop-tags">'+(p.chain?'<em>連鎖</em>':'<em class="ok">獨立店</em>')+(p.web?'<em class="ok">有官網</em>':"")+'</p></span></button><span class="pcard-tools"><button type="button" class="icon-button" data-fav="'+esc(kept||p.id)+'" aria-pressed="'+on+'" aria-label="收藏 '+esc(p.title)+'">'+api.icon("heart")+'</button><button type="button" class="icon-button" data-trip-add="'+esc(p.id)+'" aria-label="加入行程 '+esc(p.title)+'">'+api.icon("plus")+'</button></span>'+
+ '<div class="shop-links">'+api.external(reviewUrl(p),"Google 評論與照片","shop-link")+api.external(tabelogUrl(p),"食べログ","shop-link")+api.button("place",p.id,"比較附近","shop-link")+'</div></article>';
 }
 function genreChips(cur,counts){
- return '<div class="pick-chips" role="group" aria-label="料理類型">'+GENRES.filter(g=>!counts||counts[g.key]).map(g=>'<button type="button" class="pick" data-shop-genre="'+g.key+'" aria-pressed="'+(cur===g.key)+'">'+g.label+(counts?'<small>'+num(counts[g.key])+'</small>':"")+'</button>').join("")+'</div>';
+ return '<div class="genre-grid" role="group" aria-label="料理類型">'+GENRES.filter(g=>!counts||counts[g.key]).map(g=>'<button type="button" class="genre-tile" data-shop-genre="'+g.key+'" aria-pressed="'+(cur===g.key)+'">'+emo(g.key)+'<strong>'+g.label+'</strong>'+(counts?'<small>'+num(counts[g.key])+' 間</small>':"")+'</button>').join("")+'</div>';
 }
-const cityPick=()=>'<div class="pick-chips">'+["東京","大阪","京都","北海道","福岡","沖繩","愛知","兵庫","神奈川","奈良","廣島","石川"].map(n=>'<button type="button" class="pick" data-shop-pref="'+n+'">'+n+'</button>').join("")+'</div>';
+const homeGenres=()=>GENRES.filter(g=>!["washoku","western","asian","korean","chinese","french"].includes(g.key)).slice(0,18).map(g=>'<button type="button" class="genre-tile" data-shop-genre="'+g.key+'">'+emo(g.key)+'<strong>'+g.label+'</strong></button>').join("");
+/* 熱門 12 個直接列；其餘依大區域收在摺疊裡，47 都道府縣都點得到 */
+const HOT=["東京","大阪","京都","北海道","福岡","沖繩","愛知","兵庫","神奈川","奈良","廣島","石川"];
+const prefBtn=n=>'<button type="button" class="pick" data-shop-pref="'+n+'">'+n+'</button>';
+const HOT_PHOTO={東京:"tokyo",大阪:"osaka",京都:"kyoto",北海道:"sapporo",福岡:"fukuoka",愛知:"nagoya",兵庫:"himeji-castle",神奈川:"yokohama",奈良:"todaiji-daibutsuden",廣島:"miyajima",石川:"kanazawa"};
+const hotTile=n=>{const P=window.ATLAS_PHOTOS||{},ph=P[HOT_PHOTO[n]]||P[C().places.filter(p=>p.pref===n&&P[p.photo]).sort((a,b)=>(b.rank||0)-(a.rank||0))[0]?.photo];return '<button type="button" class="city-tile" data-shop-pref="'+n+'">'+(ph?'<img src="'+esc(ph.remote?(ph.small||ph.src):"./assets/"+ph.src)+'" alt="" loading="lazy" decoding="async">':"")+'<span>'+n+'</span></button>';};
+const cityPick=()=>'<div class="city-grid">'+HOT.map(hotTile).join("")+'</div><details class="pick-more"><summary>其他縣市</summary>'+
+ window.ATLAS.regions.map(r=>{const ns=r.ids.map(i=>window.ATLAS.prefs.find(p=>p.id===i)?.name).filter(n=>n&&!HOT.includes(n));return ns.length?'<div class="pick-region"><span>'+r.name+'</span><div class="pick-chips">'+ns.map(prefBtn).join("")+'</div></div>':"";}).join("")+'</details>';
 function curated(x){
  const g=byKey.get(x.genre);if(!g)return [];
  return C().places.filter(p=>p.restaurant&&p.pref===x.pref&&p.restaurant.cuisine.some(c=>g.words.some(w=>fold(c).includes(fold(w)))||fold(c).includes(fold(g.label)))).sort((a,b)=>(b.restaurant.michelin.stars||0)-(a.restaurant.michelin.stars||0));
@@ -123,7 +140,7 @@ function view(q){
   count=r.items.length;G().registerTemp(r.all.length>6000?r.items.slice(0,6000):r.all);
   const wards=new Map();r.all.forEach(p=>{if(p.ward)wards.set(p.ward,(wards.get(p.ward)||0)+1);});
   const wl=[...wards].sort((a,b)=>b[1]-a[1]).slice(0,60);if(f.ward&&!wards.has(f.ward))wl.unshift([f.ward,0]);
-  html='<div class="shop-tools"><label>區域<select data-shop-set="ward"><option value="">全部區域</option>'+wl.map(([w,n])=>'<option value="'+esc(w)+'"'+(f.ward===w?" selected":"")+'>'+esc(w)+'（'+n+'）</option>').join("")+'</select></label><label>排序<select data-shop-set="sort"><option value="distance"'+(f.sort==="distance"?" selected":"")+'>距離近</option><option value="name"'+(f.sort==="name"?" selected":"")+'>店名</option></select></label>'+
+  html='<div class="shop-tools"><label>區域<select data-shop-set="ward"><option value="">全部區域</option>'+wl.map(([w,n])=>'<option value="'+esc(w)+'"'+(f.ward===w?" selected":"")+'>'+esc(w)+'（'+n+'）</option>').join("")+'</select></label><label>排序<select data-shop-set="sort"><option value="distance"'+(f.sort==="distance"?" selected":"")+'>距離近</option><option value="pick"'+(f.sort==="pick"?" selected":"")+'>推薦（專門店・有官網・非連鎖）</option><option value="name"'+(f.sort==="name"?" selected":"")+'>店名</option></select></label>'+
    '<button type="button" class="pick" data-shop-toggle="noChain" aria-pressed="'+f.noChain+'">排除連鎖</button><button type="button" class="pick" data-shop-toggle="hasLink" aria-pressed="'+f.hasLink+'">有官網</button><button type="button" class="pick" data-shop-near="1" aria-pressed="'+!!here+'">離我最近</button></div>';
   const cur=curated(x);
   if(cur.length&&!x.words.length&&!f.ward)html+='<h3 class="list-subhead">先看這幾間：已查到菜單價格</h3>'+cur.slice(0,3).map(api.placeCard).join("");
@@ -139,7 +156,7 @@ function view(q){
 function filters(){
  const pref=scope("").pref,counts=pref&&index?index.prefs[prefOf(pref).id]:null;
  const cur=byKey.get(f.genre);
- return '<div class="seg" role="group" aria-label="美食頁分頁"><button type="button" data-shop-tab="find" aria-pressed="'+(tab==="find")+'">找店家'+(index?'<small>全日本 '+num(Math.round(index.total/1e4))+' 萬間</small>':"")+'</button><button type="button" data-shop-tab="curated" aria-pressed="'+(tab==="curated")+'">精選餐廳<small>米其林・菜單價格</small></button></div>'+(tab==="find"&&cur?'<details class="genre-pick"><summary><strong>'+cur.label+'</strong><span>換一種料理</span></summary>'+genreChips(f.genre,counts)+'</details>':"");
+ return '<div class="seg" role="group" aria-label="美食頁分頁"><button type="button" data-shop-tab="find" aria-pressed="'+(tab==="find")+'">找店家'+(index?'<small>全日本 '+num(Math.round(index.total/1e4))+' 萬間</small>':"")+'</button><button type="button" data-shop-tab="curated" aria-pressed="'+(tab==="curated")+'">精選餐廳<small>米其林・菜單價格</small></button></div>'+(tab==="find"&&cur?'<details class="genre-pick"><summary><strong>'+emo(cur.key)+" "+cur.label+'</strong><span>換一種料理</span></summary>'+genreChips(f.genre,counts)+'</details>':"");
 }
 /* 地圖標點：街區層級只給畫面內的，避免一次畫數千個 */
 function mapItems(v){
@@ -187,5 +204,5 @@ function init(a){
  });
  document.addEventListener("change",e=>{const k=e.target.dataset.shopSet;if(!k)return;f[k]=e.target.value;f.limit=30;if(k==="ward"&&f.ward){const v=compute(api.state.q);if(v.items.length){const n=v.items.length,c=v.items.reduce((a,r)=>[a[0]+r.coords[0]/n,a[1]+r.coords[1]/n],[0,0]);api.geo?.map.setView(c,14,{animate:false});}}api.refreshShops(true);});
 }
-window.ATLAS_SHOPS={init,view,filters,handles,parse,body,moveMap,mapItems,setGenre,GENRES,resetScope(){f.ward="";here=null;lastScope="";},reset(){Object.assign(f,{genre:"",ward:"",sort:"distance",noChain:false,hasLink:false,limit:30});here=null;lastScope="";},resetLimit(){f.limit=30;f.ward="";},active:()=>!!f.genre,get finding(){return tab==="find";},get total(){return index?.total||0;}};
+window.ATLAS_SHOPS={init,homeGenres,view,filters,handles,parse,body,moveMap,mapItems,setGenre,GENRES,resetScope(){f.ward="";here=null;lastScope="";},reset(){Object.assign(f,{genre:"",ward:"",sort:"pick",noChain:false,hasLink:false,limit:30});here=null;lastScope="";},resetLimit(){f.limit=30;f.ward="";},active:()=>!!f.genre,get finding(){return tab==="find";},get total(){return index?.total||0;}};
 })();

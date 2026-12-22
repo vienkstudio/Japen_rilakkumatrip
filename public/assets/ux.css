@@ -152,3 +152,5 @@
 .workspace:is([data-shops=on],[data-section=calendar],[data-section=shopping]) .result-head{display:flex;align-items:center;flex-direction:row;flex-wrap:nowrap}
 .workspace:is([data-shops=on],[data-section=calendar],[data-section=shopping]) .result-tools-row{width:auto;margin-left:auto}
 .task-card .official-images img{height:130px;max-height:130px}
+.pick-more{margin-top:10px}.pick-more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--accent,#2f5d50)}
+.pick-region{margin:8px 0}.pick-region>span{display:block;font-size:13px;color:var(--muted,#666);margin-bottom:4px}
