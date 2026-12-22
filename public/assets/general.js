@@ -193,8 +193,38 @@ function loadExtra() {
     .then(r => r.ok ? r.json() : Promise.reject(new Error(r.status))).then(addExtra).catch(e => { console.warn("擴充資料載入失敗：", e?.message || e); extraLoad = null; return 0; });
   return extraLoad;
 }
+/* ---------- 重複地點（N16、異體字）：同名且相距 1.5 km 內只留一筆（有照片、排名、官方者優先）。
+   被併掉的 id 仍指向留下的那筆，收藏與行程不會失效；來源連結與說明併入。 ---------- */
+const VARIANT = {"澤":"沢","邊":"辺","邉":"辺","嶋":"島","龍":"竜","櫻":"桜","濱":"浜","廣":"広","國":"国","當":"当","德":"徳","藏":"蔵","瀧":"滝","驛":"駅","寳":"宝","寶":"宝","髙":"高","﨑":"崎","黑":"黒","圓":"円","塚":"塚","條":"条","舊":"旧","學":"学","齋":"斎","齊":"斉","佛":"仏","戶":"戸","戸":"戸","鄉":"郷","臺":"台","萬":"万","與":"与","澁":"渋","廳":"庁","縣":"県","樂":"楽","館":"館","繪":"絵","園":"園","觀":"観","縄":"縄","繩":"縄","區":"区","岳":"岳","嶽":"岳"};
+const normName = s => String(s || "").replace(/[（(][^）)]*[)）]/g, "").replace(/[\s・･\-ー－]/g, "").replace(/./g, c => VARIANT[c] || c);
+const DEDUPE_SKIP = new Set(["event", "dish", "craft", "rilanowa", "official", "retail", "theme", "custom", "hotel", "food", "osm"]);
+const kmOf = (a, b) => 111.2 * Math.hypot(a[0] - b[0], (a[1] - b[1]) * Math.cos(a[0] * Math.PI / 180));
+const prio = p => (p.photo ? 4 : 0) + (p.rank ? 2 : 0) + (p.official ? 1 : 0) + (p.id.startsWith("wd-") ? 1 : 0);
+function dedupe() {
+  const groups = new Map(), gone = new Set();
+  for (const p of C.places) {
+    if (!p.coords || DEDUPE_SKIP.has(p.kind)) continue;
+    for (const k of new Set([normName(p.japanese), normName(p.title)])) if (k.length >= 2) (groups.get(k) || groups.set(k, []).get(k)).push(p);
+  }
+  for (const list of groups.values()) {
+    if (list.length < 2) continue;
+    list.sort((a, b) => prio(b) - prio(a));
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i]; if (gone.has(a.id)) continue;
+      for (let j = i + 1; j < list.length; j++) {
+        const b = list[j]; if (a === b || gone.has(b.id) || kmOf(a.coords, b.coords) > 1.5) continue;
+        gone.add(b.id); C.placesById.set(b.id, a);
+        const have = new Set((a.sources || []).map(x => x[1]));
+        a.sources = [...(a.sources || []), ...(b.sources || []).filter(x => x[1] && !have.has(x[1]))];
+        if (!a.note && b.note) a.note = b.note;
+      }
+    }
+  }
+  for (let i = C.places.length - 1; i >= 0; i--) if (gone.has(C.places[i].id)) C.places.splice(i, 1);
+  return gone.size;
+}
 const _loadCity = loadCity;
-loadCity = (prefs) => Promise.all([_loadCity(prefs), prefs ? 0 : loadNational(), prefs ? 0 : loadExtra()]).then(([a, b, c]) => reapplyDetails(a + b + c));
+loadCity = (prefs) => Promise.all([_loadCity(prefs), prefs ? 0 : loadNational(), prefs ? 0 : loadExtra()]).then(([a, b, c]) => { dedupe(); return reapplyDetails(a + b + c); });
 const cityPending = () => !nationalLoad || !extraLoad || Object.keys(CITY_FILES).some(p => !cityLoads.has(p));
 
 /* ---------- 自訂地點（本機） ---------- */
@@ -342,5 +372,5 @@ function ensureDetails(prefNames) {
   }));
 }
 const detailsReady = n => { const p = window.ATLAS.prefs.find(x => x.name === n); return (p && detailLoads.get(p.id)) || Promise.resolve(); };
-window.ATLAS_GENERAL_API = {KIND_WORDS, ensureDetails, detailsReady, resetDetails: () => detailLoads.clear(), KINDS, addCustom, removeCustom, saveCustom, geocode, reversePref, get theme() { return theme; }, setTheme, synIndex, osmCategory, osmSearch, OSM_CATS, registerTemp, openNow, loadCity, cityPending, CITY_FILES};
+window.ATLAS_GENERAL_API = {KIND_WORDS, dedupe, ensureDetails, detailsReady, resetDetails: () => detailLoads.clear(), KINDS, addCustom, removeCustom, saveCustom, geocode, reversePref, get theme() { return theme; }, setTheme, synIndex, osmCategory, osmSearch, OSM_CATS, registerTemp, openNow, loadCity, cityPending, CITY_FILES};
 })();
