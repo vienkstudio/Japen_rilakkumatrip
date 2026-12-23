@@ -53,3 +53,7 @@ Wikidata 擴充（2026-12-22）：public/assets/extra.json（約 2 MB，與四�
 座標與名稱（2026-12-23）：日本遺產構成文化財座標取自日本遺產官方頁內的地圖（fetch-heritage-coords.py），傳統工藝標示產地組合所在地（fetch-craft-coords.py），由 apply-coords.py 寫入；官方未標位置者前端顯示「無固定地點」。繁中名由 name-zh.json 經 apply-name-zh.py 套用，並輸出 name-fixes.js 給首頁直接載入的地點；小吃店等個別店名保留日文。build-national.py、build-extra.py 重跑後要依序再跑 apply-name-zh.py、apply-coords.py。
 
 篩選與排序（2026-12-23）：`public/assets/finder.js` 負責探索頁篩選面板、推薦分數與並排比較；`shops.js` 負責店家的車站、步行時間與排序。欄位由 `python -I -X utf8 scripts/data/build-facets.py` 產生 `facets.json`、`stations.json`，在 build-details、apply-coords、build-shops 之後重跑，並調高 finder.js 的 `VER`。推薦分數＝名氣 60（維基語言版本數）＋文化財 15＋交通 10＋資料 15，不含遊客評分。市區由店家地址投票推定，步行時間由直線距離推估。
+
+圖示與地圖（2026-12-23）：圖示集中在 `public/assets/icons.js`，由 `node scripts/build-icons.mjs` 產生（Lucide，ISC 授權；鳥居、佛堂、天守、五重塔、高塔、溫泉、拉拉熊自繪）。地點圖示用 `ATLAS_KINDS.iconOf(p)` 依類型與名稱決定。向量底圖就緒後，鐵路線色、線名與站名改用 N02 資料畫在 MapLibre；`pinbox` 圖層把圖釘範圍留空，底圖文字會自動讓位。路線色表在 `map.js` 的 `LINE_COLORS`。清單跟著地圖時，拖到別的縣市會自動切換縣市。
+
+安裝成 APP（2026-12-23）：`public/manifest.webmanifest`、`public/sw.js`（離線快取）、`public/assets/install.js`（安裝按鈕與各瀏覽器步驟）。APP 圖示由 `node scripts/build-app-icon.mjs` 產生 `app-icon*`；改圖後調高 `atlas.html` 的 `?v=`。JS／CSS 改動仍要調高 `?v=`，帶版本的檔案會直接用快取。快取格式有變時才改 `sw.js` 的 `CACHE` 名稱。

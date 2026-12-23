@@ -4,53 +4,8 @@
 const A=window.ATLAS, C=window.ATLAS_CATALOG, P=window.ATLAS_PHOTOS || {}, T=window.ATLAS_TASKS;
 const $=id=>document.getElementById(id);
 if(!A||!C){$("results").textContent="旅遊目錄載入失敗。請重新整理頁面。";return;}
-const paths={
- compass:"M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM15.8 8.2l-2.4 5.2-5.2 2.4 2.4-5.2z",
- search:"M21 21l-4.2-4.2M18.5 10.5a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z",
- map:"m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15",
- route:"M5 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm14 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM7 6h9a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h9",
- calendar:"M4 6h16a2 2 0 0 1 2 2v12H2V8a2 2 0 0 1 2-2Zm3-3v6m10-6v6M2 11h20",
- image:"M4 4h16v16H4zM7 16l4-4 3 3 2-2 4 4M10 8a1.2 1.2 0 1 0 0 .01",
- heart:"M20 12.5 12 20l-8-7.5C-2 6 7 1 12 8c5-7 14-2 8 4.5Z",
- info:"M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm0-12v7m0-10h.01",
- pin:"M20 10c0 5.5-8 11-8 11S4 15.5 4 10a8 8 0 0 1 16 0Zm-8 2a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
- layers:"m2 7 10-5 10 5-10 5-10-5Zm0 5 10 5 10-5M2 17l10 5 10-5",
- close:"m6 6 12 12M18 6 6 18",
- list:"M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01",
- shop:"M3 9h18l-2-5H5L3 9Zm2 0v11h14V9m-10 11v-6h6v6",
- landmark:"m3 8 9-5 9 5H3Zm1.5 11h15M3 22h18M7 9v8m5-8v8m5-8v8",
- craft:"m4 13 8-9 8 8-9 8H4zm0 7 5-5m6-7 2 2",
- spark:"M12 2v4m0 12v4m10-10h-4M2 12h4m-.6-6.6 2.8 2.8m7.6 7.6 2.8 2.8m0-13.2-2.8 2.8m-7.6 7.6-2.8 2.8",
- food:"M4 3v6a3 3 0 0 0 6 0V3M7 3v18m13-18c-3 2-5 6-5 10h5m0-10v18",
- arrow:"M4 12h15m-6-6 6 6-6 6", link:"M14 4h6v6m0-6-9 9m5-1v8H4V8h8",
- share:"M12 16V3m-5 5 5-5 5 5M5 13v8h14v-8",
- torii:"M3 5c6 1.3 12 1.3 18 0M5 9h14M7 6v15M17 6v15M4 13h16",
- castle:"M4 21V11l3-2V5h2v2h2V5h2v2h2V5h2v4l3 2v10H4Zm6 0v-5h4v5",
- mountain:"m2 20 7-12 4 6 3-4 6 10H2Zm7-12 2 3",
- tree:"M12 22v-6m0 0c-4 0-7-2.5-7-6a7 7 0 0 1 14 0c0 3.5-3 6-7 6Z",
- museum:"M3 9 12 4l9 5H3Zm1 12h16M6 10v8m4-8v8m4-8v8m4-8v8",
- paw:"M8 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm8 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM4.5 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm15 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM12 12c-3 0-6 4-6 6.5 0 2 2 2.5 3 2.5s2-.6 3-.6 2 .6 3 .6 3-.5 3-2.5C18 16 15 12 12 12Z",
- bed:"M3 18V6m0 9h18v3m0-3v-2a4 4 0 0 0-4-4h-7v6M6.5 12.5a1.75 1.75 0 1 0 0-3.5 1.75 1.75 0 0 0 0 3.5",
- onsen:"M4 15c0 3.5 3.6 6 8 6s8-2.5 8-6M7 11c-1-1.5 1-2.5 0-4m5 4c-1-1.5 1-2.5 0-4m5 4c-1-1.5 1-2.5 0-4",
- train:"M6 3h12a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2Zm-2 9h16M8 18l-2 3m10-3 2 3M8 15h.01M16 15h.01",
- clock:"M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm0-15v5l3 2",
- plus:"M12 5v14M5 12h14",
- check:"M5 12.5l4.5 4.5L19 7",
- note:"M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6",
- grip:"M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01",
- sliders:"M4 7h9m5 0h2M4 17h3m5 0h8M15.500 4.500v5M9.500 14.500v5",
- compare:"M4 4h6v16H4zM14 4h6v16h-6z",
- walk:"M13 4a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm-3 18 2-7 3 3v5m-5-12 3-2 3 3 3 1m-9 0-2 5",
- car:"M5 17h14v-5l-2-5H7l-2 5v5Zm0 0v3m14-3v3M5 12h14M8 15h.01M16 15h.01",
- download:"M12 3v13m-5-5 5 5 5-5M5 21h14",
- upload:"M12 16V3m-5 5 5-5 5 5M5 21h14",
- print:"M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z",
- cloud:"M7 18a5 5 0 0 1-.5-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9H7Z",
- sort:"M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3",
- ticket:"M3 7h18v3.5a1.8 1.8 0 0 0 0 3V17H3v-3.500a1.8 1.8 0 0 0 0-3V7Zm11 0v10",
- star:"m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"
-};
-const icon=name=>'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+(paths[name]||paths.pin)+'"/></svg>';
+const ICONS=window.ATLAS_ICONS||{};
+const icon=name=>'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">'+(ICONS[name]||ICONS.pin||"")+'</svg>';
 document.querySelectorAll("[data-icon]").forEach(node=>{node.innerHTML=icon(node.dataset.icon);});
 const esc=v=>String(v??"").replace(/[&<>"']/g,s=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[s]));
 const option=(v,n)=>'<option value="'+esc(v)+'">'+esc(n)+'</option>';
@@ -213,7 +168,7 @@ function placeCard(p){
  const on=state.detail?.type==="place"&&state.detail.id===p.id,fav=saved.has(p.id),inT=!!window.ATLAS_TRIP?.inTripIds?.().has(p.id),K=window.ATLAS_KINDS,has=!!P[p.photo];
  const h=hoursShort(cleanFact(p.hours)),f=hoursShort(cleanFact(p.price)),badge=p.more?.b?.[0];
  return '<article class="pcard'+(on?" active":"")+'" data-hover="'+esc(p.id)+'" style="--k:'+K.color(p.kind)+'"><button type="button" class="pcard-main" data-place="'+esc(p.id)+'">'+
-  '<span class="pcard-img'+(has?"":" none")+'">'+(has?thumb(p.photo,p.title):icon(K.icon(p.kind)))+'</span>'+
+  '<span class="pcard-img'+(has?"":" none")+'">'+(has?thumb(p.photo,p.title):icon(K.iconOf(p)))+'</span>'+
   '<span class="pcard-body"><strong>'+esc(p.title)+'</strong><span class="pcard-meta"><i></i>'+esc([p.osmLabel||C.labels[p.kind]||"地點",state.pref&&locality(p)?locality(p):p.pref+(locality(p)?" "+locality(p):"")].filter(Boolean).join("・"))+precisionTag(p)+(badge?'<em>'+esc(badge)+'</em>':"")+'</span>'+
   (intro(p)?'<span class="pcard-note">'+esc(intro(p))+'</span>':"")+
   FD.whyLine(p,state.sort)+(h||f?'<span class="pcard-facts">'+(h?'<span>'+icon("clock")+esc(h)+'</span>':"")+(f?'<span>'+icon("ticket")+esc(f)+'</span>':"")+'</span>':"")+'</span></button>'+
@@ -249,11 +204,11 @@ function homeView(total){
  const ev=window.ATLAS_EVENTS?.next?.(8)||"",eat=window.ATLAS_SHOPS?.homeGenres?.()||"";
  return '<div class="home">'+(window.ATLAS_TRIP?.homeStrip?.()||"")+'<div class="do-grid">'+
   doTile('data-show-all="map"',"map","看地圖",total.toLocaleString("zh-TW")+" 個地點","#2f6fa8")+
-  doTile('data-nav="food"',"food","找餐廳",shops?"全日本 "+Math.round(shops/1e4)+" 萬間":"依地區與料理","#d9772b")+
+  doTile('data-nav="food"',"navFood","找餐廳",shops?"全日本 "+Math.round(shops/1e4)+" 萬間":"依地區與料理","#d9772b")+
   doTile('data-nav="calendar"',"spark","煙火・活動",fw+" 場煙火","#c4407c")+
-  doTile('data-nav="shopping"',"shop","拉拉熊買物","哪裡買・多少錢","#8a5a3b")+
+  doTile('data-nav="shopping"',"bear","拉拉熊買物","哪裡買・多少錢","#8a5a3b")+
   doTile('data-nav="experiences"',"craft","在地體驗","染布・製器・藝能","#7a4fb0")+
-  doTile('data-nav="routes"',"route","排行程","每日路線與交通","#1f6b4a")+'</div>'+
+  doTile('data-nav="routes"',"navTrip","排行程","每日路線與交通","#1f6b4a")+'</div><button type="button" class="install-row" data-install="1"><img src="./assets/app-icon.svg?v=1" alt=""><span><strong>安裝成 APP</strong><small>放到主畫面，斷線也能看行程</small></span><b>安裝</b></button>'+
   homeRow("第一次去日本，先看這些","各地最具代表性的景點",button("home-cat","sight","看全部","home-all"),must.map(spotCard).join(""))+
   '<section class="home-row"><div class="home-row-head"><div><h2>想去哪裡？</h2><p>選一個地區，直接看景點與地圖</p></div></div><div class="city-grid">'+CITY_TILES.map(([n,k])=>'<button type="button" class="city-tile" data-set-pref="'+n+'">'+thumb(k,"")+'<span>'+n+'</span></button>').join("")+'</div></section>'+
   (eat?homeRow("今天想吃什麼？","選料理，再選城市",button("nav","food","全部料理","home-all"),eat):"")+
@@ -360,7 +315,7 @@ function renderList(){
  $("scope-label").textContent=state.pref||mapArea(state.region)||(state.inArea?"地圖範圍":"日本全區");
  const activePlace=state.detail?.type==="place"?C.placesById.get(state.detail.id):null;
  if(shopView){if(shopView.status==="done")SH.moveMap(shopView.x);geo?.visible(SH.mapItems(shopView),activePlace);}
- else if(state.q||["explore","experiences","saved","food"].includes(state.nav))geo?.visible([...(state.osm?.items||[]),...items],activePlace);
+ else if(state.q||["explore","experiences","saved","food"].includes(state.nav))geo?.visible([...(state.osm?.items||[]),...items],activePlace,state.pref&&!state.q&&useArea()?C.places.filter(p=>p.pref!==state.pref&&p.coords&&state.areaBounds.contains(p.coords)&&baseMatches(p,{ignorePref:true})):[]);
  else if(state.nav==="shopping")geo?.visible(C.places.filter(p=>p.theme==="rilakkuma"&&["official","rilanowa","retail"].includes(p.kind)&&p.coords),activePlace);
  else geo?.visible(state.nav==="routes"?T.tripItems():[],activePlace);
  $("map-summary").textContent=shopView?shopView.label||"選地區與料理後，店家會標在地圖上":(state.q||["explore","experiences","saved","food"].includes(state.nav))?placeCountLabel(items)+(state.inArea&&!state.q?"・清單跟著地圖範圍":""):state.nav==="shopping"?"拉拉熊商品可購門市（品項依門市公告）":state.nav==="routes"?"行程站點與路線":"放大看街道與車站；可從詳情加入行程";
@@ -377,7 +332,7 @@ function renderChips(){
  /* 類型鈕的顏色＝地圖圖釘的顏色，不另放圖例 */
  const face={sight:"sight",temple:"temple",castle:"castle",nature:"nature",museum:"museum",fun:"themepark",shopping:"shopping",food:"food",onsen:"onsen",stay:"hotel",culture:"experience",event:"event",bear:"official",mine:"custom"},K=window.ATLAS_KINDS;
  $("chips").innerHTML=C.categories.map(([k,l])=>'<button type="button" class="chip" data-category="'+k+'" aria-pressed="'+(k===state.category)+'"'+(face[k]?' style="--k:'+K.color(face[k])+'">'+icon(K.icon(face[k])):">")+l+'</button>').join("")+
-  '<button type="button" class="chip" data-nav="experiences">'+icon("craft")+'體驗預約</button><button type="button" class="chip" data-task="anime">'+icon("pin")+'動漫踩點</button>';
+  '<button type="button" class="chip" data-nav="experiences">'+icon("palette")+'體驗預約</button><button type="button" class="chip" data-task="anime">'+icon("pin")+'動漫踩點</button>';
 }
 function switchNav(nav){
  if(!sectionNames[nav])return;
@@ -451,8 +406,18 @@ function refreshMapArea(){
   const wide=geo.zoom<7;
   if(wide&&!state.inArea)return;
   state.inArea=!wide;state.areaBounds=wide?null:geo.bounds();state.areaDirty=false;
+  if(!wide)followPref();
   if(!state.q&&!(state.pref&&(FD.active()||FD.open))){state.limit=26;renderList();}
  },260);
+}
+/* 地圖拖到別的縣市：清單與縣市選單跟著換，免得地圖上一個點都沒有 */
+function followPref(){
+ if(!state.pref||state.q||state.nav==="food"||FD.active()||FD.open||geo.zoom<8)return;
+ const name=geo.prefAt();if(!name||name===state.pref)return;
+ const n=q=>C.places.reduce((t,p)=>t+(!p.temp&&p.pref===q&&p.coords&&state.areaBounds.contains(p.coords)?1:0),0);
+ if(n(state.pref)>=Math.max(1,n(name)))return;
+ state.pref=name;state.region="";$("region").value="";refreshPref();clearFocusedOption();state.view="";
+ const v="pref:"+name;if($("view").querySelector('option[value="'+v+'"]'))$("view").value=v;
 }
 function syncAreaButton(){$("this-area").setAttribute("aria-pressed",state.autoArea);$("this-area").textContent=state.autoArea?"清單跟著地圖":"清單不跟地圖";}
 function labelP(p){return (p.pref||"日本")+" · "+(p.experience?p.experience.category:C.labels[p.kind]||"地點");}
@@ -564,7 +529,7 @@ function placeBody(p){
 }
 function nearCard(x,d){
  const K=window.ATLAS_KINDS,has=!!P[x.photo];
- return '<button type="button" class="near-card" data-place="'+esc(x.id)+'" style="--k:'+K.color(x.kind)+'"><span class="pcard-img'+(has?"":" none")+'">'+(has?thumb(x.photo,x.title):icon(K.icon(x.kind)))+'</span><span><strong>'+esc(x.title)+'</strong><small>'+esc(C.labels[x.kind]||"地點")+(typeof d==="number"&&d<100?"・"+fmtDistance(d):"")+'</small></span></button>';
+ return '<button type="button" class="near-card" data-place="'+esc(x.id)+'" style="--k:'+K.color(x.kind)+'"><span class="pcard-img'+(has?"":" none")+'">'+(has?thumb(x.photo,x.title):icon(K.iconOf(x)))+'</span><span><strong>'+esc(x.title)+'</strong><small>'+esc(C.labels[x.kind]||"地點")+(typeof d==="number"&&d<100?"・"+fmtDistance(d):"")+'</small></span></button>';
 }
 async function openPlace(id,makeFocus=true){
  const p=C.placesById.get(id);if(!p)return;
@@ -725,7 +690,7 @@ $("layers-button").addEventListener("click",()=>{
 $("close-detail").addEventListener("click",()=>closeDetail());
 $("close-photo").addEventListener("click",()=>$("photo-dialog").close());
 $("photo-dialog").addEventListener("click",e=>{if(e.target===$("photo-dialog"))$("photo-dialog").close();});
-$("about").addEventListener("click",()=>openPanel("about","about","資料來源",'<h2>資料與照片出處</h2><p>門市、活動與營業資料以官方公告為準。實景照片附作者與授權。區域實景用來辨認周邊，不代表店內或商品照片。</p><p>鐵路及站點來自國土交通省 N02。預設底圖為 OpenFreeMap（OpenStreetMap 資料），可在圖層切換地理院。景點介紹摘自維基百科（CC BY-SA 4.0），結構化資料來自 Wikidata（CC0），部分開放時間來自 OpenStreetMap（ODbL）。地點詳情有 Google Maps 導航，餐廳附可查核的食べログ店頁。</p>'+sourceLinks([
+$("about").addEventListener("click",()=>openPanel("about","about","資料來源",'<button type="button" class="install-row" data-install="1"><img src="./assets/app-icon.svg?v=1" alt=""><span><strong>安裝成 APP</strong><small>放到主畫面，斷線也能看行程</small></span><b>安裝</b></button><h2>資料與照片出處</h2><p>門市、活動與營業資料以官方公告為準。實景照片附作者與授權。區域實景用來辨認周邊，不代表店內或商品照片。</p><p>鐵路及站點來自國土交通省 N02。預設底圖為 OpenFreeMap（OpenStreetMap 資料），可在圖層切換地理院。景點介紹摘自維基百科（CC BY-SA 4.0），結構化資料來自 Wikidata（CC0），部分開放時間來自 OpenStreetMap（ODbL）。地點詳情有 Google Maps 導航，餐廳附可查核的食べログ店頁。</p>'+sourceLinks([
  ["San-X 拉拉熊官方店",A.sources["官方店完整資料"]],["RilaNowa 認證門市",A.sources["認證店官方名錄"]],
  ["實景照片", "https://commons.wikimedia.org/"],["日本國土地理院圖磚", "https://maps.gsi.go.jp/development/ichiran.html"],
  ["國土交通省 N02", "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html"],["縣界資料","https://github.com/dataofjapan/land"],

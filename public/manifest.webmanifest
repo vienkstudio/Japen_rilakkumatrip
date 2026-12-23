@@ -1,0 +1,24 @@
+{
+  "id": "./atlas.html",
+  "name": "日本旅遊圖鑑",
+  "short_name": "日本圖鑑",
+  "description": "日本景點、美食、購物、活動與每日行程",
+  "lang": "zh-Hant",
+  "start_url": "./atlas.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e4430",
+  "theme_color": "#17583c",
+  "categories": ["travel", "navigation"],
+  "icons": [
+    {"src": "./assets/app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "./assets/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "./assets/app-icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "./assets/app-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "找餐廳", "url": "./atlas.html?tab=food", "icons": [{"src": "./assets/app-icon-192.png", "sizes": "192x192"}]},
+    {"name": "煙火・活動", "url": "./atlas.html?tab=calendar", "icons": [{"src": "./assets/app-icon-192.png", "sizes": "192x192"}]},
+    {"name": "我的行程", "url": "./atlas.html?tab=routes", "icons": [{"src": "./assets/app-icon-192.png", "sizes": "192x192"}]}
+  ]
+}

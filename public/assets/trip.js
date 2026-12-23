@@ -657,6 +657,7 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id
 function syncTheme() {
   const on = G.theme === "rilakkuma";
   $("theme-toggle")?.setAttribute("aria-pressed", on);
+  const logo = $("brand-logo"); if (logo) logo.src = on ? "./assets/logo-rilakkuma-heritage.svg" : "./assets/app-icon.svg?v=1";
   const sub = $("brand-sub"); if (sub) sub.textContent = on ? "拉拉熊主題・採買與日本日常" : "景點・美食・行程";
 }
 syncTheme();

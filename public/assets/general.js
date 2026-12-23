@@ -6,33 +6,47 @@ if (!A || !C) return;
 
 /* ---------- 類別 ---------- */
 const KINDS = {
-  sight:     {label:"景點地標", icon:"landmark", color:"#2f6fa8"},
+  sight:     {label:"景點地標", icon:"camera", color:"#2f6fa8"},
   temple:    {label:"寺社",     icon:"torii",    color:"#c2412d"},
   castle:    {label:"城郭",     icon:"castle",   color:"#a0671a"},
   nature:    {label:"自然景觀", icon:"mountain", color:"#2e8b57"},
   park:      {label:"公園庭園", icon:"tree",     color:"#2e8b57"},
   museum:    {label:"博物館",   icon:"museum",   color:"#7a4fb0"},
-  themepark: {label:"主題樂園", icon:"spark",    color:"#7a4fb0"},
+  themepark: {label:"主題樂園", icon:"wheel",    color:"#7a4fb0"},
   zoo:       {label:"動物園・水族館", icon:"paw", color:"#7a4fb0"},
-  shopping:  {label:"購物街",   icon:"shop",     color:"#d9772b"},
-  market:    {label:"市場・小吃", icon:"food",   color:"#d9772b"},
+  shopping:  {label:"購物街",   icon:"bag",     color:"#d9772b"},
+  market:    {label:"市場・小吃", icon:"basket",   color:"#d9772b"},
   onsen:     {label:"溫泉",     icon:"onsen",    color:"#c4407c"},
   hotel:     {label:"住宿",     icon:"bed",      color:"#5b6b8c"},
   transport: {label:"車站・機場", icon:"train",  color:"#2f6fa8"},
   food:      {label:"美食",     icon:"food",     color:"#d9772b"},
-  experience:{label:"體驗",     icon:"craft",    color:"#7a4fb0"},
-  viewpoint: {label:"展望・夜景", icon:"mountain", color:"#2f6fa8"},
-  event:     {label:"活動",     icon:"calendar", color:"#c4407c"},
-  dish:      {label:"鄉土料理", icon:"food",     color:"#d9772b"},
+  experience:{label:"體驗",     icon:"palette",    color:"#7a4fb0"},
+  viewpoint: {label:"展望・夜景", icon:"view", color:"#2f6fa8"},
+  event:     {label:"活動",     icon:"party", color:"#c4407c"},
+  dish:      {label:"鄉土料理", icon:"soup",     color:"#d9772b"},
   craft:     {label:"傳統工藝・手作", icon:"craft", color:"#7a4fb0"},
-  heritage:  {label:"古蹟・文化財", icon:"landmark", color:"#a0671a"},
+  heritage:  {label:"古蹟・文化財", icon:"pagoda", color:"#a0671a"},
   custom:    {label:"我的地點", icon:"pin",      color:"#1f4536"},
   osm:       {label:"OSM 搜尋結果", icon:"pin",  color:"#6b6258"}
 };
-const OLD = {official:"shop",rilanowa:"shop",theme:"shop",retail:"shop",heritage:"landmark",craft:"craft",food:"food",fireworks:"spark",event:"calendar"};
+const OLD = {official:"bear",rilanowa:"bear",theme:"bear",retail:"bear",heritage:"pagoda",craft:"craft",food:"food",fireworks:"spark",event:"party"};
 const OLD_COLORS = {official:"#8a5a3b",rilanowa:"#8a5a3b",theme:"#8a5a3b",retail:"#8a5a3b",food:"#d9772b",craft:"#7a4fb0",heritage:"#a0671a",fireworks:"#c4407c",event:"#c4407c"};
 window.ATLAS_KINDS = {
   icon: k => KINDS[k]?.icon || OLD[k] || "pin",
+  /* 同類再依名稱細分：神社鳥居、寺院佛堂、教堂、機場、港口、水岸、高塔、咖啡 */
+  iconOf: p => {
+    const t = [p.title, p.japanese].filter(Boolean).join(" "), has = re => re.test(t);
+    if (/^(temple|sight|nature|heritage)$/.test(p.kind) && has(/教堂|教会|教會|座堂|聖堂|修道院|修女院/)) return "church";
+    switch (p.kind) {
+      case "temple": return has(/神社|神宮|大社|八幡|天[滿満]宮|稲荷|稻荷|明神|東照宮|[宮]( |$)/) ? "torii" : "hall";
+      case "transport": return has(/機場|空港/) ? "plane" : has(/港|碼頭|フェリー|渡輪/) ? "ship" : "train";
+      case "nature": return has(/(館|會館|会館)( |$)/) ? "landmark" : has(/(瀑布|滝|瀧|湖|沼|池|川|溪|渓|峽|峡|海岸|海灘|海|浜|濱|灘|岬|灣|湾)( |$)/) ? "waves" : has(/島( |$)/) ? "palm" : "mountain";
+      case "sight": case "viewpoint": return has(/機場|空港/) ? "plane" : has(/塔|タワー|晴空樹|スカイツリー|tower/i) ? "tower" : KINDS[p.kind].icon;
+      case "heritage": return has(/城(跡|址)?( |$)/) ? "castle" : "pagoda";
+      case "food": return has(/咖啡|カフェ|珈琲|喫茶|caf[eé]|coffee/i) ? "coffee" : "food";
+      default: return KINDS[p.kind]?.icon || OLD[p.kind] || "pin";
+    }
+  },
   color: k => KINDS[k]?.color || OLD_COLORS[k] || "#55606b",
   label: k => KINDS[k]?.label || C.labels[k] || "地點"
 };
