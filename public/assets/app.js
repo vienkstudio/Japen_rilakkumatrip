@@ -38,6 +38,8 @@ const paths={
  check:"M5 12.5l4.5 4.5L19 7",
  note:"M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6",
  grip:"M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01",
+ sliders:"M4 7h9m5 0h2M4 17h3m5 0h8M15.500 4.500v5M9.500 14.500v5",
+ compare:"M4 4h6v16H4zM14 4h6v16h-6z",
  walk:"M13 4a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm-3 18 2-7 3 3v5m-5-12 3-2 3 3 3 1m-9 0-2 5",
  car:"M5 17h14v-5l-2-5H7l-2 5v5Zm0 0v3m14-3v3M5 12h14M8 15h.01M16 15h.01",
  download:"M12 3v13m-5-5 5 5 5-5M5 21h14",
@@ -57,7 +59,7 @@ const google=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComp
 const direction=(dest,origin,mode="transit")=>"https://www.google.com/maps/dir/?api=1&travelmode="+mode+"&destination="+encodeURIComponent(dest)+(origin?"&origin="+encodeURIComponent(origin):"");
 const button=(name,id,label,style="btn",symbol="")=>'<button type="button" class="'+style+'" data-'+name+'="'+esc(id)+'">'+(symbol?icon(symbol):"")+esc(label)+'</button>';
 const symbol=new Proxy({},{get:(_,k)=>window.ATLAS_KINDS?window.ATLAS_KINDS.icon(k):({official:"shop",rilanowa:"shop",theme:"shop",retail:"shop",heritage:"landmark",craft:"craft",food:"food",fireworks:"spark",event:"calendar"})[k]});
-const G=window.ATLAS_GENERAL_API;
+const FD=window.ATLAS_FINDER;const G=window.ATLAS_GENERAL_API;G?.lateFixes?.();
 const prefs=new Map(A.prefs.map(x=>[x.name,x])), regions=new Map(A.regions.map(x=>[x.key,x]));
 const byView=new Map(A.views.map(x=>[x.id,x])), routes=new Map(A.routes.map(x=>[x.id,x]));
 const stories=new Map(A.stories.map(x=>[x.key,x])), events=new Map(A.events.map(x=>[x.id,x]));
@@ -68,7 +70,7 @@ try { const x=JSON.parse(localStorage.getItem(savedKey)||"[]");if(Array.isArray(
 const experienceDefaults={theme:"all",mode:"",booking:"",language:"",duration:"",budget:""};
 const experienceFilter={...experienceDefaults};
 let experienceDay="";
-const state={nav:"explore",region:"",pref:"",category:"all",q:"",view:"",party:1,areaBounds:null,areaDirty:false,mode:"list",inArea:false,limit:26,day:"",tripStart:"",tripEnd:"",detail:null,token:0,sort:"relevance",openNow:false,autoArea:true,osm:null};
+const state={nav:"explore",region:"",pref:"",category:"all",q:"",view:"",party:1,areaBounds:null,areaDirty:false,mode:"list",inArea:false,limit:26,day:"",tripStart:"",tripEnd:"",detail:null,token:0,sort:"relevance",autoArea:true,osm:null};
 try{state.autoArea=localStorage.getItem("japan-atlas-autoarea")!=="off";}catch{}
 try{const scope=JSON.parse(localStorage.getItem("japan-atlas-scope-v1")||"{}");state.pref=prefs.has(scope.pref)?scope.pref:"";state.day=CULTURE.checkedDay(scope.day);state.tripStart=CULTURE.checkedDay(scope.tripStart);state.tripEnd=CULTURE.checkedDay(scope.tripEnd);state.party=Math.max(1,Math.min(20,Number(scope.party)||1));}catch{}
 const viewMemory=new Map();
@@ -115,36 +117,33 @@ function categoryOk(p){
  if(state.category==="bear")return p.theme==="rilakkuma"||p.tags?.includes("bear")||ks?.includes(p.kind);
  return ks?ks.includes(p.kind):p.kind===state.category;
 }
-function baseMatches(p,{ignorePref=false,ignoreArea=false}={}){
+/* 選了縣市又在篩選時，條件看整個縣，不受地圖畫面限制 */
+const useArea=()=>!state.q&&state.inArea&&state.nav!=="saved"&&!(state.pref&&(FD.active()||FD.open));
+function baseMatches(p,{ignorePref=false,ignoreArea=false,ignoreFilter=false}={}){
  if(p.temp)return false;
  if(!state.q&&state.nav==="experiences"&&(!p.experience||!CULTURE.matches(p.experience,experienceFilter)))return false;
  if(!state.q&&state.nav==="food"&&!T.foodMatches(p))return false;
  if(!state.q&&state.nav==="saved"&&!saved.has(p.id)&&!window.ATLAS_TRIP?.wanted(p.id))return false;
  if(!ignorePref&&state.pref&&p.pref!==state.pref)return false;
  if(!ignorePref&&state.region&&prefs.get(p.pref)?.region!==state.region)return false;
- if(!ignoreArea&&!state.q&&state.inArea&&(!state.areaBounds||!p.coords||!state.areaBounds.contains(p.coords)))return false;
+ if(!ignoreArea&&useArea()&&(!state.areaBounds||!p.coords||!state.areaBounds.contains(p.coords)))return false;
  if(!state.q&&!categoryOk(p))return false;
- if($("only-photo").checked&&!p.photo)return false;
- if(state.openNow&&G?.openNow(p)!==true)return false;
+ if(!ignoreFilter&&FD.active()&&!FD.ok(p))return false;
+
  return true;
 }
 function placeMatches(p){return baseMatches(p)&&(!state.q||textMatch(state.q,primaryText(p)));}
 /* 機場、車站是交通設施，不該排在景點前面 */
 const placeRank=p=>Math.log10((p.rank||2)+1)*(/(空港|機場|飛行場|駅|車站)$/.test(p.japanese||p.title)?.35:1);
-function comparePlace(a,b){
- if(state.sort==="name")return String(a.title).localeCompare(String(b.title),"zh-Hant");
- if(state.sort==="distance"&&geo){const c=geo.map.getCenter(),d=p=>p.coords?window.ATLAS_MAP.km([c.lat,c.lng],p.coords):1e9;return d(a)-d(b);}
- if(state.sort==="popular")return placeRank(b)-placeRank(a);
- const q=compact(state.q);
- if(q){
-  const score=p=>Number(compact(p.title)===q||compact(p.japanese)===q)*12+
-   Number(compact(p.title).includes(q)||compact(p.japanese).includes(q))*6+
-   Number(compact(p.aliases).includes(q))*4+Number(compact(p.query).includes(q))*2+placeRank(p)*1.5+Number(!!p.coords)+Number(p.kind==="custom")*3;
-  return score(b)-score(a);
- }
- const bear=G?.theme==="rilakkuma";
- const focused=p=>Number(p.area===state.view)*8+(bear&&C.featured.includes(p.id)?3:0)+(bear?Number(p.theme==="rilakkuma")*5:placeRank(p)*2)+Number(p.kind==="custom")*6+Number(!!p.photo)+Number(!!p.coords)*.4;
- return focused(b)-focused(a);
+/* 搜尋時先看名稱吻合程度，再用推薦分數分先後 */
+function textScore(p){
+ const q=compact(state.q),t=compact(p.title),j=compact(p.japanese);
+ return Number(t===q||j===q)*12+Number(t.includes(q)||j.includes(q))*6+Number(compact(p.aliases).includes(q))*4+Number(compact(p.query).includes(q))*2+Number(!!p.coords)+Number(p.kind==="custom")*3;
+}
+function sortPlaces(items){
+ const bear=G?.theme==="rilakkuma",c=geo?.map._loaded?geo.map.getCenter():null;
+ return FD.sort(items,{mode:state.sort,text:compact(state.q)?textScore:null,center:c?[c.lat,c.lng]:null,mix:state.category==="all"&&["explore","saved"].includes(state.nav),
+  boost:p=>Number(p.kind==="custom")*60+(state.view&&p.area===state.view?40:0)+(bear?(p.theme==="rilakkuma"?35:0)+(C.featured.includes(p.id)?20:0):0)+Number(p.restaurant?.michelin?.stars||0)*8});
 }
 function similar(q,limit=5){
  const grams=s=>{const t=compact(s),g=new Set();for(let i=0;i<t.length-1;i++)g.add(t.slice(i,i+2));if(t.length===1)g.add(t);return g;};
@@ -194,7 +193,7 @@ function eventVisible(e){
  return ds.some(d=>(e.start||e.end)&&(!e.start||e.start<=d)&&(!e.end||d<=e.end)&&!(eventExclusions[e.id]||[]).some(([a,b])=>a<=d&&d<=b));
 }
 function storyVisible(x){return !state.pref||[x.title,x.region,x.subtitle,...x.blocks.flat()].join(" ").replace(/東京都/g,"東京").includes(state.pref)||x.region==="全國";}
-function precisionTag(p){return p.kind==="dish"||p.kind==="craft"&&p.national?"":!p.coords?" · 未定位":p.approx?" · 附近位置":"";}
+function precisionTag(p){return p.kind==="dish"||p.kind==="craft"&&p.national?"":!p.coords?(p.national&&p.kind==="heritage"?" · 無固定地點":" · 未定位"):p.approx?" · 附近位置":"";}
 /* 地點所在市區：官方資料取地址，其他取詳細資料的行政區 */
 function locality(p){
  if(p.city)return p.city;
@@ -217,12 +216,13 @@ function placeCard(p){
   '<span class="pcard-img'+(has?"":" none")+'">'+(has?thumb(p.photo,p.title):icon(K.icon(p.kind)))+'</span>'+
   '<span class="pcard-body"><strong>'+esc(p.title)+'</strong><span class="pcard-meta"><i></i>'+esc([p.osmLabel||C.labels[p.kind]||"地點",state.pref&&locality(p)?locality(p):p.pref+(locality(p)?" "+locality(p):"")].filter(Boolean).join("・"))+precisionTag(p)+(badge?'<em>'+esc(badge)+'</em>':"")+'</span>'+
   (intro(p)?'<span class="pcard-note">'+esc(intro(p))+'</span>':"")+
-  (h||f?'<span class="pcard-facts">'+(h?'<span>'+icon("clock")+esc(h)+'</span>':"")+(f?'<span>'+icon("ticket")+esc(f)+'</span>':"")+'</span>':"")+'</span></button>'+
-  '<span class="pcard-tools"><button type="button" class="icon-button" data-fav="'+esc(p.id)+'" aria-pressed="'+fav+'" aria-label="'+(fav?"移除收藏":"收藏")+" "+esc(p.title)+'">'+icon("heart")+'</button><button type="button" class="icon-button plan-add'+(inT?" in-trip-btn":"")+'" data-trip-add="'+esc(p.id)+'" aria-label="'+(inT?"已在行程，再加入一次":"加入行程")+" "+esc(p.title)+'" title="'+(inT?"已在行程（可再加入）":"加入行程")+'">'+icon(inT?"check":"plus")+'</button></span></article>';
+  FD.whyLine(p,state.sort)+(h||f?'<span class="pcard-facts">'+(h?'<span>'+icon("clock")+esc(h)+'</span>':"")+(f?'<span>'+icon("ticket")+esc(f)+'</span>':"")+'</span>':"")+'</span></button>'+
+  '<span class="pcard-tools"><button type="button" class="icon-button" data-fav="'+esc(p.id)+'" aria-pressed="'+fav+'" aria-label="'+(fav?"移除收藏":"收藏")+" "+esc(p.title)+'">'+icon("heart")+'</button><button type="button" class="icon-button plan-add'+(inT?" in-trip-btn":"")+'" data-trip-add="'+esc(p.id)+'" aria-label="'+(inT?"已在行程，再加入一次":"加入行程")+" "+esc(p.title)+'" title="'+(inT?"已在行程（可再加入）":"加入行程")+'">'+icon(inT?"check":"plus")+'</button>'+FD.cmpBtn(p)+'</span></article>';
 }
 function placeCountLabel(items){
- const ok=items.filter(p=>p.coords&&!p.approx).length,ap=items.filter(p=>p.coords&&p.approx).length,no=items.length-ok-ap;
- return items.length.toLocaleString("zh-TW")+" 個地點"+(no?"（"+no+" 個沒有地圖位置）":"");
+ /* 鄉土料理本來就沒有單一位置，不算進缺位置 */
+ const no=items.filter(p=>!p.coords&&p.kind!=="dish").length;
+ return items.length.toLocaleString("zh-TW")+" 個地點"+(no?"（"+no.toLocaleString("zh-TW")+" 個無固定地點）":"");
 }
 function prefHint(q){
  const words=[q,...(G?.synIndex.get(standardize(q))||G?.synIndex.get(q)||[])].map(x=>String(x).replace(/[都府県縣市]$/,""));
@@ -231,7 +231,7 @@ function prefHint(q){
 }
 /* 首頁：先選城市或想做的事，不直接倒出全部地點 */
 const CITY_TILES=[["東京","tokyo"],["大阪","osaka"],["京都","arashiyama"],["北海道","sapporo"],["福岡","fukuoka"],["神奈川","yokohama"],["愛知","nagoya"],["廣島","miyajima"],["石川","kanazawa"],["兵庫","himeji-castle"],["奈良","todaiji-daibutsuden"],["山梨","fuji"]];
-const atHome=()=>state.nav==="explore"&&!state.q&&!state.pref&&!state.region&&state.category==="all"&&!state.inArea&&!state.showAll&&!$("only-photo").checked&&!state.openNow;
+const atHome=()=>state.nav==="explore"&&!state.q&&!state.pref&&!state.region&&state.category==="all"&&!state.inArea&&!state.showAll&&!FD.active();
 /* 首頁：整頁寬，大圖搜尋＋熱門景點照片列；選了地區或類型才切到「清單＋地圖」 */
 const MUST_SEE=["wd-Q221716","wd-Q39231","wd-Q714828","wd-Q188754","wd-Q615183","wd-Q191763","wd-Q270983","wd-Q321242","wd-Q460367","wd-Q57965","wd-Q739612","wd-Q613355","wd-Q1048234","wd-Q183536"];
 const HOME_ROWS=[["fun","樂園・水族館","適合親子與雨天",["themepark","zoo"]],["nature","山海與自然","步道、瀑布、島嶼",["nature","park"]],["castle","城郭與古蹟","天守、老街、文化財",["castle"]],["temple","寺院與神社","參拜、御朱印、庭園",["temple"]]];
@@ -272,10 +272,10 @@ function renderList(){
   items=C.places.filter(placeMatches);
   let fullText=false;
   if(state.q&&!items.length){items=C.places.filter(p=>baseMatches(p)&&textMatch(state.q,searchableFields(p).join(" ")));fullText=items.length>0;}
-  items.sort(comparePlace);
+  sortPlaces(items);
   const osmItems=state.osm?.items||[];
   currentResults=items;
-  count=items.length; label=(state.inArea&&!state.q?"地圖範圍內 ":"")+placeCountLabel(items);
+  count=items.length; label=(useArea()?"地圖範圍內 ":"")+placeCountLabel(items);
   content=(fullText?'<p class="task-notice">名稱沒有符合「'+esc(state.q)+'」，以下是介紹內文提到的地點。</p>':"")+items.slice(0,state.limit).map(placeCard).join("");
   if(osmItems.length||state.osm?.loading||state.osm?.error){
    content='<section class="osm-results"><div class="osm-head"><strong>'+esc(state.osm.label)+(state.osm.loading?" 搜尋中…":" · "+osmItems.length+" 間（地圖範圍內）")+'</strong>'+button("osm-clear","1","關閉","btn")+'</div>'+
@@ -289,7 +289,7 @@ function renderList(){
    const cat=G?.osmCategory(state.q);
    const tools='<div class="search-tools">'+(cat?button("osm-search",cat.key,"在地圖範圍找「"+cat.label+"」","btn primary","search"):"")+button("geo-search",state.q,"用地址或地名找「"+state.q+"」並新增地點","btn","pin")+'</div>';
    if(state.pref){
-    const others=C.places.filter(p=>p.pref!==state.pref&&baseMatches(p,{ignorePref:true})&&textMatch(state.q,primaryText(p))).sort(comparePlace);
+    const others=C.places.filter(p=>p.pref!==state.pref&&baseMatches(p,{ignorePref:true})&&textMatch(state.q,primaryText(p)));sortPlaces(others);
     if(others.length)content+='<section class="cross-pref"><h3>其他地區也符合 · '+others.length+' 筆</h3>'+others.slice(0,6).map(placeCard).join("")+(others.length>6?button("clear-pref","1","移除地區限制看全部","btn"):"")+'</section>';
    }
    const gp=shopView?"":window.ATLAS_GPLACES?.block(state.q)||"";
@@ -337,7 +337,7 @@ function renderList(){
   label=shopView?.label||"找到 "+count+" 筆";
  }
  if(!state.q&&state.nav==="experiences")label=count+" 個體驗場館 · "+new Set(items.map(p=>p.experience.theme)).size+" 種主題";
- if(state.openNow&&(state.q||["explore","food","saved"].includes(state.nav)))label+="・只列有營業時間且目前營業中";
+ 
  if(G?.cityPending?.()&&(state.q||state.nav==="explore"))label+="・載入更多中…";
  const home=atHome();if(home){label="";count=0;}
  if(state.nav==="explore")$("workspace-title").textContent=home?"今天想去哪裡？":sectionNames.explore;
@@ -348,13 +348,14 @@ function renderList(){
  $("experience-selected-day").hidden=!experienceDay||state.nav!=="experiences";
  $("experience-selected-day").textContent=experienceDay+" · 日期狀態見卡片，餘額請查官方";
  if(!count&&!custom&&!state.q&&!shopView&&!home){
-  content='<div class="empty"><strong>'+(state.nav==="saved"&&!state.q?"還沒有符合的收藏":"找不到符合的資料")+'</strong>'+
-  (state.nav==="saved"?"到探索清單按愛心即可收藏，也可清除目前的搜尋。":state.inArea?"清單目前只列出地圖畫面內的地點，畫面內沒有符合的。":"試試地名、日文店名，或移除一個篩選條件。")+
-  (state.inArea&&state.nav!=="saved"?'<div class="search-tools">'+button("zoom-out","1","把地圖拉遠一點","btn primary","map")+button("area-off","1","改成不跟地圖，看全部","btn")+'</div>':"")+'</div>';
+  content='<div class="empty"><strong>'+(state.nav==="saved"&&!state.q?"還沒有符合的收藏":state.nav==="food"&&state.pref?state.pref+"沒有符合的精選餐廳":"找不到符合的資料")+'</strong>'+
+  (state.nav==="saved"?"到探索清單按愛心即可收藏，也可清除目前的搜尋。":useArea()?"清單目前只列出地圖畫面內的地點，畫面內沒有符合的。":"試試地名、日文店名，或移除一個篩選條件。")+
+  (state.nav==="food"?'<div class="search-tools"><button type="button" class="btn primary" data-shop-tab="find">改看全部店家</button></div>':"")+
+  (useArea()&&state.nav!=="saved"?'<div class="search-tools">'+button("zoom-out","1","把地圖拉遠一點","btn primary","map")+button("area-off","1","改成不跟地圖，看全部","btn")+'</div>':"")+'</div>';
  }
  $("results").innerHTML='<div class="results-list">'+content+'</div>'+(!shopView&&count>state.limit&&state.nav!=="photos"?'<div class="more">'+button("more","yes","載入更多結果")+"</div>":"");
  if(currentResults.length&&!home){const job=G?.ensureDetails?.(currentResults.slice(0,state.limit).map(p=>p.pref));if(job)job.then(()=>{const y=$("results").scrollTop;renderList();$("results").scrollTop=y;});}
- $("reset").hidden=!(state.nav==="calendar"&&window.ATLAS_EVENTS?.active())&&!state.q&&!state.showAll&&!(state.nav==="food"&&window.ATLAS_SHOPS?.active())&&!state.region&&!state.pref&&state.category==="all"&&!state.inArea&&!state.day&&!experienceDay&&Object.keys(experienceDefaults).every(k=>experienceFilter[k]===experienceDefaults[k]);
+ $("reset").hidden=FD.active()&&!state.q||!(state.nav==="calendar"&&window.ATLAS_EVENTS?.active())&&!state.q&&!state.showAll&&!(state.nav==="food"&&window.ATLAS_SHOPS?.active())&&!state.region&&!state.pref&&state.category==="all"&&!state.inArea&&!state.day&&!experienceDay&&Object.keys(experienceDefaults).every(k=>experienceFilter[k]===experienceDefaults[k]);
  $("clear-search").hidden=!state.q;
  $("scope-label").textContent=state.pref||mapArea(state.region)||(state.inArea?"地圖範圍":"日本全區");
  const activePlace=state.detail?.type==="place"?C.placesById.get(state.detail.id):null;
@@ -365,6 +366,7 @@ function renderList(){
  $("map-summary").textContent=shopView?shopView.label||"選地區與料理後，店家會標在地圖上":(state.q||["explore","experiences","saved","food"].includes(state.nav))?placeCountLabel(items)+(state.inArea&&!state.q?"・清單跟著地圖範圍":""):state.nav==="shopping"?"拉拉熊商品可購門市（品項依門市公告）":state.nav==="routes"?"行程站點與路線":"放大看街道與車站；可從詳情加入行程";
  if(state.nav!=="routes")window.ATLAS_TRIP?.drawMap?.("");
  document.querySelectorAll("[data-explore-theme]").forEach(b=>{const on=b.dataset.exploreTheme===state.category;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);});
+ $("this-area").hidden=!!(state.pref&&!state.q&&(FD.active()||FD.open)&&FD.usable());FD.render();
  persistScope();
 }
 function refreshPref(){
@@ -381,6 +383,7 @@ function switchNav(nav){
  if(!sectionNames[nav])return;
  viewMemory.set(state.nav,{q:state.q,category:state.category,scroll:$("results").scrollTop});
  closeDetail(false);geo?.clearFocus();mapContext=null;state.view="";clearFocusedOption();$("view").value="";$("map-card").innerHTML="";
+ if(nav!==state.nav){FD.reset();FD.toggle(false);}
  state.nav=nav;Object.assign(state,{q:"",category:"all",limit:26},viewMemory.get(nav)||{});
  $("workspace").dataset.section=nav;
  $("workspace").dataset.map=["calendar","anime","collections"].includes(nav)?"off":"on";state.osm=null;
@@ -448,7 +451,7 @@ function refreshMapArea(){
   const wide=geo.zoom<7;
   if(wide&&!state.inArea)return;
   state.inArea=!wide;state.areaBounds=wide?null:geo.bounds();state.areaDirty=false;
-  if(!state.q){state.limit=26;renderList();}
+  if(!state.q&&!(state.pref&&(FD.active()||FD.open))){state.limit=26;renderList();}
  },260);
 }
 function syncAreaButton(){$("this-area").setAttribute("aria-pressed",state.autoArea);$("this-area").textContent=state.autoArea?"清單跟著地圖":"清單不跟地圖";}
@@ -553,7 +556,7 @@ function placeBody(p){
  const bg=(m.x||[]).length?'<h3>背景</h3><dl class="fact-list">'+m.x.map(([k,v])=>"<dt>"+esc(k)+"</dt><dd>"+esc(v)+"</dd>").join("")+"</dl>":"";
  const related=(p.related||[]).map(id=>C.placesById.get(id)).filter(Boolean);
  const links=(p.sources||[]).filter(([,u])=>u&&u!==site);
- return head+acts+(p.heritage?'<p class="muted">參訪前請核對各票區與開放公告。</p>':"")+about+(p.guide?eventTravelGuide(p):"")+info+floorGuide(p)+stationPlan(p)+bg+
+ return head+acts+(p.heritage?'<p class="muted">參訪前請核對各票區與開放公告。</p>':"")+about+(p.guide?eventTravelGuide(p):"")+info+FD.scoreBlock(p)+floorGuide(p)+stationPlan(p)+bg+
   (p.tabelog&&!p.floors?'<p>'+external(p.tabelog,"食べログ 店家頁","btn")+'</p>':"")+T.placeExtra(p)+
   (related.length?'<h3>同區可安排</h3>'+related.map(x=>nearCard(x)).join(""):"")+'<div id="near-links"></div>'+
   (p.story&&stories.has(p.story)?'<div class="detail-actions">'+button("story",p.story,"看相關商品與活動")+"</div>":"")+
@@ -628,7 +631,7 @@ function wipe(){
  window.ATLAS_EVENTS?.reset();
  window.ATLAS_SHOPS?.reset();state.showAll=false;if(state.nav==="explore"){state.pref="";state.region="";$("region").value="";refreshPref();geo?.visit(null);skipAreaUntil=Date.now()+600;}
  resetExperienceFilters();T.reset();$("task-filters").innerHTML=T.filters(state.nav);state.q="";state.category="all";state.inArea=false;state.areaBounds=null;state.areaDirty=false;
- $("only-photo").checked=false;$("search").value="";state.osm=null;state.openNow=false;$("open-now").checked=false;
+ FD.reset();$("search").value="";state.osm=null;
  experienceDay=state.day;renderChips();filterNow();
 }
 
@@ -679,7 +682,7 @@ function prefFromQuery(q){
 $("search").addEventListener("input",e=>{state.q=e.target.value;prefFromQuery(state.q);if(matchMedia("(max-width:820px)").matches)document.querySelectorAll(".browse-head details[open]").forEach(x=>x.open=false);filterNow();});
 $("clear-search").addEventListener("click",()=>{$("search").value="";state.q="";filterNow();$("search").focus();});
 $("region").addEventListener("change",e=>{state.region=e.target.value;state.pref="";refreshPref();filterNow();});
-$("pref").addEventListener("change",e=>{state.pref=e.target.value;window.ATLAS_SHOPS?.resetScope();if(state.nav==="food"||state.nav==="calendar")$("task-filters").innerHTML=T.filters(state.nav);if(!state.pref&&state.nav==="explore"){state.inArea=false;state.areaBounds=null;geo?.visit(null);}filterNow();syncMapPref(state.pref);});
+$("pref").addEventListener("change",e=>{state.pref=e.target.value;FD.dropArea();window.ATLAS_SHOPS?.resetScope();if(state.nav==="food"||state.nav==="calendar")$("task-filters").innerHTML=T.filters(state.nav);if(!state.pref&&state.nav==="explore"){state.inArea=false;state.areaBounds=null;geo?.visit(null);}filterNow();syncMapPref(state.pref);});
 function renderTripScope(){
  const ds=window.ATLAS_PLANNER.days(state.tripStart,state.tripEnd),range=ds.length?state.tripStart+" 至 "+state.tripEnd+"・"+ds.length+" 天":"尚未設定完整旅行起訖";
  $("trip-summary").textContent=range+"・"+state.party+" 人";$("trip-length").textContent=range+"・"+(state.day?"目前看 "+state.day:"全程總覽");
@@ -700,7 +703,7 @@ $("day").value=state.day;$("party").value=state.party;$("trip-start").value=stat
 $("day").addEventListener("change",e=>{setActiveDay(e.target.value);});
 $("party").addEventListener("change",e=>{state.party=Math.max(1,Math.min(20,Math.floor(Number(e.target.value)||1)));e.target.value=state.party;renderTripScope();filterNow();if(state.detail?.type==="place")openPlace(state.detail.id,false);});
 $("clear-scope").addEventListener("click",()=>{state.pref="";state.region="";state.day="";state.tripStart="";state.tripEnd="";state.party=1;experienceDay="";$("trip-start").value="";$("trip-end").value="";renderTripScope();$("day").value="";$("party").value=1;$("region").value="";refreshPref();wipe();});
-$("only-photo").addEventListener("change",()=>filterNow());
+
 $("toggle-map").addEventListener("click",()=>{const w=$("workspace");const on=w.dataset.map!=="on";w.dataset.map=on?"on":"off";$("toggle-map").setAttribute("aria-pressed",on);if(on&&matchMedia("(max-width:820px)").matches)setMode("map");geo?.resize();});
 $("close-layers").addEventListener("click",()=>{$("layer-box").hidden=true;$("layers-button").setAttribute("aria-expanded","false");});
 $("view").addEventListener("change",e=>{goView(e.target.value);mapCard();});
@@ -714,7 +717,7 @@ $("this-area").addEventListener("click",()=>{
 });
 syncAreaButton();
 $("sort").addEventListener("change",e=>{state.sort=e.target.value;filterNow();});
-$("open-now").addEventListener("change",e=>{state.openNow=e.target.checked;filterNow();});
+
 
 $("layers-button").addEventListener("click",()=>{
  $("layer-box").hidden=!$("layer-box").hidden;if(!$("layer-box").hidden&&matchMedia("(max-width:820px)").matches)geo?.map.panBy([0,120],{animate:false});$("layers-button").setAttribute("aria-expanded",!$("layer-box").hidden);
@@ -756,10 +759,10 @@ document.addEventListener("click",e=>{
  if(d.showAll){if(d.showAll==="map"){mapContext=null;geo?.clearFocus();$("map-card").innerHTML="";}state.showAll=true;filterNow();if(d.showAll==="map")setMode("map");return;}
  if(d.homeCat){state.category=d.homeCat;renderChips();filterNow();return;}
  if(d.osmClear){state.osm=null;renderList();return;}
- if(d.setPref){state.pref=d.setPref;state.region="";refreshPref();filterNow();syncMapPref(d.setPref);return;}
+ if(d.setPref){FD.dropArea();state.pref=d.setPref;state.region="";refreshPref();filterNow();syncMapPref(d.setPref);return;}
  if(d.zoomOut){geo?.map.zoomOut(2);return;}
  if(d.areaOff){if(state.autoArea)$("this-area").click();return;}
- if(d.clearPref){state.pref="";state.region="";$("region").value="";refreshPref();filterNow();return;}
+ if(d.clearPref){FD.dropArea();state.pref="";state.region="";$("region").value="";refreshPref();filterNow();return;}
  if(d.osmSearch){runOsm(d.osmSearch);return;}
  if(d.geoSearch!==undefined){window.ATLAS_TRIP?.pickLocation({query:d.geoSearch,purpose:"place"});return;}
  if(d.mode){setMode(d.mode);return;}
@@ -808,6 +811,13 @@ async function runOsm(key){
  renderList();
 }
 window.ATLAS_APP={state,renderList,filterNow,openPlace,openPanel,facts,matches,eventVisible,storyVisible,closeDetail,notify,esc,button,icon,external,direction,google,switchNav,setMode,setTripRange,setActiveDay,refreshPref,get geo(){return geo;},prefs,saved,checkSaved};
+Object.assign(window.ATLAS_APP,{google,
+ usable:()=>$("workspace").dataset.shops!=="on"&&$("workspace").dataset.home!=="on"&&(!!state.q||["explore","experiences","saved","food"].includes(state.nav)),
+ pool:()=>C.places.filter(p=>baseMatches(p,{ignoreFilter:true})&&(!state.q||textMatch(state.q,primaryText(p)))),
+ setPlace:(region,pref)=>{FD.dropArea();state.region=region;state.pref=pref;refreshPref();$("region").value=region;if(!pref){state.inArea=false;state.areaBounds=null;state.showAll=true;skipAreaUntil=Date.now()+900;geo?.visit(null);}filterNow();if(pref)syncMapPref(pref);}});
+/* 選了市區或車站：地圖移到符合的地點 */
+window.ATLAS_APP.fitFiltered=()=>{const c=C.places.filter(p=>baseMatches(p,{ignoreArea:true})&&p.coords&&!p.approx).map(p=>p.coords);if(c.length&&geo?.map._loaded){skipAreaUntil=Date.now()+900;geo.map.fitBounds(c,{maxZoom:15,padding:[50,50],animate:false});}};
+FD.init(window.ATLAS_APP);
 window.ATLAS_GPLACES?.init(window.ATLAS_APP);
 window.ATLAS_EVENTS?.init(window.ATLAS_APP);
 Object.assign(window.ATLAS_APP,{placeCard,setPref:n=>{state.pref=n;state.region="";refreshPref();persistScope();syncMapPref(n);},refreshShops:reset=>{if(state.nav==="food"){const open=$("task-filters").querySelector("details")?.open&&!reset;$("task-filters").innerHTML=T.filters("food");if(open)$("task-filters").querySelector("details")?.setAttribute("open","");}renderList();if(reset)$("results").scrollTop=0;}});
@@ -819,7 +829,7 @@ $("chips-more").addEventListener("click",()=>{const on=$("kind-bar").classList.t
 $("results").addEventListener("mouseover",e=>geo?.hover(e.target.closest("[data-hover]")?.dataset.hover));
 $("results").addEventListener("mouseleave",()=>geo?.hover(null));
 document.addEventListener("error",e=>{const t=e.target;if(t.tagName==="IMG"&&t.dataset.alt){t.src=t.dataset.alt;delete t.dataset.alt;}},true);
-document.addEventListener("pointerdown",e=>{const f=$("filter-pop");if(f.open&&!f.contains(e.target))f.open=false;});
+
 if(sectionNames[requested.get("tab")])switchNav(requested.get("tab"));
 if(requested.get("product"))T.product(requested.get("product"));
 renderTripScope();renderList();mapCard();

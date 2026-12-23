@@ -109,7 +109,7 @@ const pill=(k,label,list)=>'<label class="pill-select'+(shopFilter[k]?' on':'')+
 function filters(nav){
  if(nav==='shopping')return '<div class="task-tabs" role="group" aria-label="買物任務">'+[['products','商品與比價'],['latest','官方更新'],['purchase','採購清單'],['watch','追蹤來源']].map(([v,l])=>btn('shop-mode',v,l,mode===v?'btn primary':'btn')).join('')+'</div><div class="pill-row">'+pill('channel','哪裡買',[['','不限'],['store','有實體店'],['online','線上有報價']])+pill('limited','期限',[['','不限'],['now','限時・現在買得到'],['limited','所有限時'],['regular','常態商品']])+pill('sort','排序',[['','預設'],['price','價格低'],['priceHigh','價格高'],['end','快截止']])+'<label class="pill-select"><span>用途</span><select id="purchase-purpose"><option value="personal"'+(purpose==='personal'?' selected':'')+'>個人收藏</option><option value="commercial"'+(purpose==='commercial'?' selected':'')+'>商業採購</option></select></label></div>';
  if(nav==='food'&&window.ATLAS_SHOPS?.finding)return window.ATLAS_SHOPS.filters();
- if(nav==='food')return (window.ATLAS_SHOPS?.filters()||'')+'<div class="task-filter-grid">'+[['cuisine','菜系',[['','全部'],['壽司','壽司'],['天','天婦羅／天丼'],['日本料理','日本料理']]],['meal','用餐時段',[['','全部'],['午餐','午餐'],['晚餐','晚餐']]],['budget','每人套餐／主餐上限',[['','不限'],['2000','¥2,000 以下'],['5000','¥5,000 以下'],['10000','¥10,000 以下'],['20000','¥20,000 以下'],['50000','¥50,000 以下']]],['stars','米其林',[['','全部'],['1','2026 一星'],['2','2026 二星'],['3','2026 三星']]]].map(([k,l,options])=>'<label>'+l+'<select data-food-filter="'+k+'">'+options.map(([v,n])=>'<option value="'+v+'"'+(food[k]===v?' selected':'')+'>'+n+'</option>').join('')+'</select></label>').join('')+'</div>';
+ if(nav==='food')return (window.ATLAS_SHOPS?.filters()||'')+'<div class="task-filter-grid">'+[['cuisine','菜系',cuisineOptions()],['meal','用餐時段',[['','全部'],['午餐','午餐'],['晚餐','晚餐']]],['budget','每人套餐／主餐上限',[['','不限'],['2000','¥2,000 以下'],['5000','¥5,000 以下'],['10000','¥10,000 以下'],['20000','¥20,000 以下'],['50000','¥50,000 以下']]],['stars','米其林',[['','全部'],['1','2026 一星'],['2','2026 二星'],['3','2026 三星']]]].map(([k,l,options])=>'<label>'+l+'<select data-food-filter="'+k+'">'+options.map(([v,n])=>'<option value="'+v+'"'+(food[k]===v?' selected':'')+'>'+n+'</option>').join('')+'</select></label>').join('')+'</div>';
  if(nav==='calendar')return window.ATLAS_EVENTS?.filters()||'';
  if(nav==='routes')return '<div class="task-tabs">'+btn('plan-mode','mine','我的每日行程',planMode==='mine'?'btn primary':'btn')+btn('plan-mode','templates','主題路線範本',planMode==='templates'?'btn primary':'btn')+btn('plan-mode','styles','旅行玩法',planMode==='styles'?'btn primary':'btn')+'</div>';
  return '';
@@ -144,9 +144,19 @@ function menuMatches(m,withBudget=true,restaurant=null){
  if(restaurant){const days=api.state.day?[api.state.day]:window.ATLAS_PLANNER.days(api.state.tripStart,api.state.tripEnd);if(days.length&&!days.some(day=>window.ATLAS_PLANNER.restaurantStatus(restaurant,m,day,food.meal).allowed))return false;}
  return true;
 }
+/* 菜系沿用找店家的料理分類；選單只列目前縣市有的，並附筆數 */
+const foodText=p=>[p.title,p.japanese,...(p.restaurant?.cuisine||[]),p.restaurant?'':p.note,p.restaurant?'':p.summary].filter(Boolean).join(' ').normalize('NFKC').toLowerCase();
+function cuisineHit(p,key){
+ const g=window.ATLAS_SHOPS?.GENRES.find(g=>g.key===key);if(!g)return false;const t=p._ft||(p._ft=foodText(p));
+ return g.words.some(w=>{w=w.toLowerCase();return /^[a-z]+$/.test(w)?new RegExp('(^|[^a-z])'+w+'($|[^a-z])').test(t):w.length>1&&t.includes(w);});
+}
+function cuisineOptions(){
+ const ps=C.places.filter(p=>p.kind==='food'&&!p.temp&&(!api.state.pref||p.pref===api.state.pref));
+ return [['','全部'],...(window.ATLAS_SHOPS?.GENRES||[]).map(g=>[g.key,g.label,ps.filter(p=>cuisineHit(p,g.key)).length]).filter(o=>o[2]||o[0]===food.cuisine).sort((a,b)=>b[2]-a[2]).map(([k,l,n])=>[k,l+'（'+n+'）'])];
+}
 function foodMatches(p){
  if(p.kind!=='food')return false;const r=p.restaurant;
- if(food.cuisine&&!matched(food.cuisine,r?.cuisine||[p.title,p.note]))return false;
+ if(food.cuisine&&!cuisineHit(p,food.cuisine))return false;
  if(food.stars&&Number(food.stars)!==r?.michelin?.stars)return false;
  if((food.meal||food.budget)&&!r?.menu.some(m=>menuMatches(m,true,r)))return false;
  return true;

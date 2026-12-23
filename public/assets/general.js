@@ -51,7 +51,16 @@ C.categories.splice(0, C.categories.length,
   ["culture","文化體驗"],["event","活動"],["bear","拉拉熊主題"],["mine","我的地點"]);
 
 /* ---------- 既有地點補座標 ---------- */
-const fixes = window.ATLAS_GEO_FIXES || {};
+const fixes = window.ATLAS_GEO_FIXES || {}, NAMES = window.ATLAS_NAME_FIXES || {};
+function nameFix(p) { const v = NAMES[p.title]; if (v) { p.japanese ||= p.title; p.title = v; } }
+/* 文化體驗、餐廳等由較晚載入的檔案加入，app.js 開頭再補一次 */
+function lateFixes() {
+  for (const p of C.places) {
+    const f = fixes[p.id];
+    if (f && !p.coords) { p.coords = [f[0], f[1]]; p.precision = f[2]; p.approx = f[2] === "area"; }
+    nameFix(p);
+  }
+}
 for (const p of C.places) {
   const f = fixes[p.id];
   if (f) { p.coords = [f[0], f[1]]; p.precision = f[2]; p.approx = f[2] === "area"; }
@@ -71,6 +80,7 @@ for (const g of window.ATLAS_GENERAL || []) {
 /* 正式名與俗稱：清單顯示旅客熟悉的名字 */
 const POPULAR = {"鹿苑寺": "金閣寺（鹿苑寺）", "慈照寺": "銀閣寺（慈照寺）", "教王護国寺": "東寺（教王護國寺）", "教王護國寺": "東寺（教王護國寺）", "賀茂別雷神社": "上賀茂神社", "賀茂御祖神社": "下鴨神社"};
 for (const p of C.places) if (POPULAR[p.title]) { p.aliases = [p.aliases, p.title].filter(Boolean).join(" "); p.title = POPULAR[p.title]; }
+for (const p of C.places) nameFix(p);
 
 /* 店家公告（San-X，2026-12-16 查核）：到期後自動不顯示 */
 const NOTICES = [
@@ -87,7 +97,7 @@ for (const n of NOTICES) for (const id of n.ids) {
 
 /* ---------- 四市官方來源點位（京都・大阪・名古屋・神戶）：首頁畫好後才分市抓取，過期活動不載入 ---------- */
 const todayJST = new Intl.DateTimeFormat("en-CA", {timeZone: "Asia/Tokyo"}).format(new Date());
-const CITY_FILES = {"京都": "kyoto", "大阪": "osaka", "愛知": "aichi", "兵庫": "hyogo"}, CITY_VER = 6;
+const CITY_FILES = {"京都": "kyoto", "大阪": "osaka", "愛知": "aichi", "兵庫": "hyogo"}, CITY_VER = 7;
 /* 官方開放資料把飯店混在寺社、公園、景點裡，依名稱改歸「住宿」 */
 const isHotel = g => /ホテル|ホステル|ゲストハウス|飯店|HOTEL/i.test(g.title + (g.japanese || "")) && !["event", "food", "onsen", "heritage", "dish", "craft", "experience", "hotel"].includes(g.kind);
 function addCity(list) {
@@ -114,7 +124,7 @@ let loadCity = function (prefs = Object.keys(CITY_FILES)) {
   })).then(ns => ns.reduce((a, b) => a + b, 0));
 }
 /* ---------- 全國主題資料（日本遺產、傳統工藝、手作體驗、鄉土料理、RilaNowa、拉拉熊動態）：與四市一起延遲載入 ---------- */
-const NATIONAL_VER = 3;
+const NATIONAL_VER = 4;
 let nationalLoad = null;
 /* 精簡欄位見 scripts/data/build-national.py */
 const N_PREFIX = {"$1": "https://japan-heritage.bunka.go.jp/ja/culturalproperties/result/", "$2": "https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/", "$3": "https://kougeihin.jp/craft/"};
@@ -127,7 +137,7 @@ function expandNational(g) {
     approx: g.r === "area", address: g.a, area: g.ar, href, sources: [...(href ? [[N_LINK[g.k] || "來源頁面", href]] : []), ...(g.xl || [])],
     source: N_SOURCE[g.k], checked: "2026-12-16", general: true, national: true, query: (g.j || g.t) + " " + (g.a || g.ar || g.p)};
   if (g.k === "heritage") p.note = "日本遺產「" + (g.st || "") + "」構成文化財" + (g.g ? "・" + g.g : "") + "。含文物、祭典與未開放資產，能否參觀請查各管理單位。";
-  else if (g.k === "craft") p.note = "經濟產業大臣指定傳統工藝品・" + (g.n || "") + "。可在產地工房、資料館或百貨物產展找；參觀與體驗另查。";
+  else if (g.k === "craft") p.note = "經濟產業大臣指定傳統工藝品・" + (g.n || "") + "。可在產地工房、資料館或百貨物產展找；參觀與體驗另查。" + (g.u && g.c ? "地圖標示的是產地組合「" + g.u + "」所在地，去之前先聯絡。" : "");
   else if (g.k === "dish") { p.note = (g.n || "").replace("餐廳供應另查。", "") + "按「查地點」可在 Google Maps 找吃得到的店。"; p.query = (g.j || g.t) + " " + g.p; }
   else p.note = g.n || "";
   if (g.k === "rilanowa" || g.k === "event") p.theme = "rilakkuma";
@@ -156,7 +166,7 @@ function loadNational() {
   return nationalLoad;
 }
 /* ---------- Wikidata 擴充（各縣景點、Commons 照片、名稱比對補座標）：見 scripts/data/build-extra.py ---------- */
-const EXTRA_VER = 7, PH = window.ATLAS_PHOTOS || (window.ATLAS_PHOTOS = {});
+const EXTRA_VER = 8, PH = window.ATLAS_PHOTOS || (window.ATLAS_PHOTOS = {});
 let extraPatch = {}, extraLoad = null;
 function applyPatch(p) {
   const e = extraPatch[p.id];
@@ -205,6 +215,12 @@ function dedupe() {
   for (const p of C.places) {
     if (!p.coords || DEDUPE_SKIP.has(p.kind)) continue;
     for (const k of new Set([normName(p.japanese), normName(p.title)])) if (k.length >= 2) (groups.get(k) || groups.set(k, []).get(k)).push(p);
+  }
+  /* 手作體驗在精選資料與全國索引各有一筆：同名同縣以精選那筆為準 */
+  const exp = new Map(C.places.filter(p => p.experience).map(p => [p.title + "|" + p.pref, p]));
+  for (const b of C.places) {
+    const a = b.national && b.kind === "experience" ? exp.get(b.title + "|" + b.pref) : null;
+    if (a) { gone.add(b.id); C.placesById.set(b.id, a); }
   }
   for (const list of groups.values()) {
     if (list.length < 2) continue;
@@ -348,7 +364,7 @@ const KIND_WORDS = {themepark: "親子 遊樂園 樂園", zoo: "親子 動物園
   onsen: "泡湯 溫泉", viewpoint: "夜景 展望", heritage: "古蹟 文化財 歷史", castle: "古蹟 歷史", temple: "古蹟 參拜 御朱印", craft: "手作 伴手禮 工藝",
   experience: "手作 體驗 DIY", dish: "鄉土料理 在地美食", market: "小吃 市場 伴手禮", shopping: "購物 伴手禮"};
 /* ---------- 景點詳細資料（簡介、開放時間、門票、背景）：每縣一檔，看到該縣才載入。見 scripts/data/build-details.py ---------- */
-const DETAIL_VER = 8, detailLoads = new Map(), detailRows = [];
+const DETAIL_VER = 9, detailLoads = new Map(), detailRows = [];
 /* 縣檔可能比全國／擴充地點先到：地點陸續加入後再補套一次 */
 function reapplyDetails(n) { detailRows.forEach(applyDetails); return n; }
 function applyDetails(rows) {
@@ -372,5 +388,5 @@ function ensureDetails(prefNames) {
   }));
 }
 const detailsReady = n => { const p = window.ATLAS.prefs.find(x => x.name === n); return (p && detailLoads.get(p.id)) || Promise.resolve(); };
-window.ATLAS_GENERAL_API = {KIND_WORDS, dedupe, ensureDetails, detailsReady, resetDetails: () => detailLoads.clear(), KINDS, addCustom, removeCustom, saveCustom, geocode, reversePref, get theme() { return theme; }, setTheme, synIndex, osmCategory, osmSearch, OSM_CATS, registerTemp, openNow, loadCity, cityPending, CITY_FILES};
+window.ATLAS_GENERAL_API = {lateFixes, KIND_WORDS, dedupe, ensureDetails, detailsReady, resetDetails: () => detailLoads.clear(), KINDS, addCustom, removeCustom, saveCustom, geocode, reversePref, get theme() { return theme; }, setTheme, synIndex, osmCategory, osmSearch, OSM_CATS, registerTemp, openNow, loadCity, cityPending, CITY_FILES};
 })();

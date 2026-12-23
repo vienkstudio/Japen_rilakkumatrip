@@ -49,3 +49,7 @@ Wikidata 擴充（2026-12-22）：public/assets/extra.json（約 2 MB，與四�
 地圖（2026-12-22）：預設底圖為 OpenFreeMap 向量圖磚（OpenStreetMap，ODbL），樣式在 public/assets/map-style.js，標籤優先顯示繁體中文；MapLibre GL 放在 public/assets/vendor/。載入前先墊地理院淡色圖，瀏覽器不支援 WebGL 時改用它。全國視角顯示八個地區，放大依序為縣市、有名稱的熱門景點與小圓點。介面版面在 public/assets/ui.css（最後載入）。
 
 介面（2026-12-22）：首頁為全寬照片首屏＋六個入口（看地圖、找餐廳、煙火活動、買物、體驗、排行程）＋照片橫列；其餘頁為左清單右地圖，活動頁為全寬日期卡。樣式集中在 public/assets/ui.css。官方資料中的飯店依名稱歸「住宿」類（general.js isHotel）。搜尋字含縣市名時自動切換到該縣市。
+
+座標與名稱（2026-12-23）：日本遺產構成文化財座標取自日本遺產官方頁內的地圖（fetch-heritage-coords.py），傳統工藝標示產地組合所在地（fetch-craft-coords.py），由 apply-coords.py 寫入；官方未標位置者前端顯示「無固定地點」。繁中名由 name-zh.json 經 apply-name-zh.py 套用，並輸出 name-fixes.js 給首頁直接載入的地點；小吃店等個別店名保留日文。build-national.py、build-extra.py 重跑後要依序再跑 apply-name-zh.py、apply-coords.py。
+
+篩選與排序（2026-12-23）：`public/assets/finder.js` 負責探索頁篩選面板、推薦分數與並排比較；`shops.js` 負責店家的車站、步行時間與排序。欄位由 `python -I -X utf8 scripts/data/build-facets.py` 產生 `facets.json`、`stations.json`，在 build-details、apply-coords、build-shops 之後重跑，並調高 finder.js 的 `VER`。推薦分數＝名氣 60（維基語言版本數）＋文化財 15＋交通 10＋資料 15，不含遊客評分。市區由店家地址投票推定，步行時間由直線距離推估。

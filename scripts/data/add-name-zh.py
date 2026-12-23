@@ -1,0 +1,110 @@
+"""補第二批繁中名到 research/geodata/name-zh.json（人工整理；寫完再跑 apply-name-zh.py）。小吃店等個別店名保留日文，方便對招牌。"""
+import json
+from pathlib import Path
+F = Path(__file__).resolve().parents[2] / "research" / "geodata" / "name-zh.json"
+NEW = """モビリティリゾートもてぎ=茂木移動度假村（Mobility Resort Motegi）
+笠ヶ岳=笠岳
+横濱カレーミュージアム=橫濱咖哩博物館
+宇治市源氏物語ミュージアム=宇治市源氏物語博物館
+安倍の大滝=安倍大瀑布
+竜頭の滝=龍頭瀑布
+第一生命日比谷ファースト=第一生命日比谷 First
+エルザタワー55=ELSA TOWER 55
+浄蓮の滝=淨蓮瀑布
+ホキ美術館=保木美術館（HOKI）
+スペースワールド=太空世界樂園（Space World）
+嵐山モンキーパークいわたやま=嵐山猴子公園岩田山
+よこはま動物園ズーラシア=橫濱動物園 ZOORASIA
+別府地獄めぐり=別府地獄巡禮
+こどもの国=兒童之國
+キッザニア東京=KidZania 東京
+うえのドイツ文化村=上野德國文化村
+アドベンチャーワールド=冒險大世界（Adventure World）
+神戸どうぶつ王国=神戶動物王國
+ベネッセハウス=倍樂生之家（Benesse House）
+まなびあテラス=Manabia Terrace（東根市公益文化設施）
+ポルトヨーロッパ=歐洲港樂園（Porto Europa）
+ザ・ヒロサワ・シティ=The Hirosawa City
+ニットーモール=NITTO MALL
+モビリティーパーク=Mobility Park
+サントピアワールド=Suntopia World
+ぽんプラザホール=PON PLAZA HALL
+ミラージュランド=海市蜃樓樂園（Mirage Land）
+アートプラザ=Art Plaza
+ショッピングタウンピア=購物城 PIA
+モラスコむぎ=Mollusco 牟岐貝類館
+ハマクロス411=Hamacross 411
+マリーナホップ=Marina Hop
+いちごの湯=莓之湯
+りんねの湯=輪之湯
+ハレニワの湯=晴庭之湯
+白寿の湯=白壽之湯
+あげき温泉=阿下喜溫泉
+びわこ座=琵琶湖座
+ファッションワン=Fashion One
+ラシック=LACHIC
+テレピアホール=Telepia Hall
+セントラルパーク=Central Park 地下街
+JRセントラルタワーズ・JRゲートタワー=JR 中央雙塔・JR Gate Tower
+ナディアパーク=Nadya Park
+ラグーナテンボス=Laguna Ten Bosch
+INAXライブミュージアム=INAX Live Museum
+オムロンコミュニケーションプラザ=歐姆龍交流廣場
+ギオンコーナー=祇園角
+ロームシアター京都=羅姆劇場京都
+バーベキューコート339=BBQ Court 339
+クラフトやまむら=Craft 山村
+アベノラクバス=阿倍野樂巴士
+とんぼりリバークルーズ=道頓堀水上觀光船
+ニフレル(NIFREL)=NIFREL 水族館
+フェスティバルホール=大阪節慶音樂廳（Festival Hall）
+LUCUA osaka(ルクア大阪)=LUCUA osaka
+bern(ベルン)=bern
+とんぼりリバージャズボート=道頓堀爵士遊船
+ノアドルフィンドーム=Noah Dolphin Dome
+EXPOCITY(エキスポシティ)=EXPOCITY
+FULALI  KYOBASHI（フラリ キョウバシ）=FULALI KYOBASHI
+Zentis Osaka（ゼンティス大阪）=Zentis Osaka
+うめぐるチャリ=梅田循環共享單車（Umeguru Chari）
+hu+gMUSEUM(ハグミュージアム)=hu+g MUSEUM
+TAIKO-LABうめきた=TAIKO-LAB 梅北
+とんぼりリバーウォーク=道頓堀河岸步道
+ホテルユニバーサルポートヴィータ=環球港維塔飯店
+ホテル ユニバーサル ポート=環球港飯店
+シティルートホテル=City Route Hotel
+シティホテル エアポートインプリンス=City Hotel Airport in Prince
+U・コミュニティホテル=U Community Hotel
+ホテルサンライフ=Hotel Sunlife
+ホテル喜多八=喜多八飯店
+and (アンド)=and
+きんえいアポロビル=近映 Apollo 大樓
+NAMBAなんなん=NAMBA NANNAN 地下街
+EST（エスト）=EST
+ブランドショップストリート=精品名店街
+ビックカメラ=BicCamera
+ヒルトンプラザ・イースト／ウエスト=希爾頓廣場 East／West
+namBa HIPS（ナンバヒップス）=namBa HIPS
+Hoop（フープ）=Hoop
+いちご縁中川=莓緣中川
+ナレッジキャピタル=Knowledge Capital
+Billboard Live OSAKA（ビルボードライブ大阪）=Billboard Live OSAKA
+すばるホール=昴廳（Subaru Hall）
+キャプテンライン=Captain Line 渡輪
+コスモスクエア=Cosmosquare
+Zepp Namba（ゼップナンバ）=Zepp Namba
+ザ･シンフォニーホール=The Symphony Hall
+メルパルクホール=Mielparque Hall
+ミズノスポートロジーギャラリー=美津濃運動學展示館
+THE KOBE CRUISE コンチェルト=神戶遊船 Concerto 號
+デュオこうべ=DUO 神戶
+ポートライナー=港灣人工島線（Port Liner）
+モザイク=MOSAIC 商場
+1000market(サウザンドマーケット)=1000market
+バンテリンドーム ナゴヤ=Vantelin Dome 名古屋（名古屋巨蛋）
+""".strip().splitlines()
+M = json.load(open(F, encoding="utf-8"))
+n = len(M)
+for r in NEW:
+    a, b = r.split("=", 1); M[a] = b
+F.write_text(json.dumps(M, ensure_ascii=False, indent=0), encoding="utf-8")
+print(n, "→", len(M))
