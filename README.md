@@ -20,6 +20,17 @@ Windows目前原生workerd發生存取違例。本次本機互動測試採D槽No
 - 活動可選日期與場次帶入行程，行程顯示來源、推算結束、交通與排隊預留、衝突、未知費用及範圍外記錄。只匯出有起訖的有效範圍內ICS，亦可匯出完整CSV。
 - San-X新聞、新品、門市、PDF與5個太鼓分館為9組固定官方更新來源。D1保存成功快照、變動及錯誤，失敗保留上次成功；MCP更新工具另驗證擁有者身分及固定報價來源。背景排程需依正式連線結果判定，開著網頁重新整理不等於網站關閉後仍更新。
 
+### 定位與「幫你決定」（2026-12-24）
+
+給還沒決定去哪、什麼時候去的人用；評論、導航、訂位交給 Google 地圖、食べログ與旅行社，本站只放連結。
+
+- 主選單：靈感／當季／跟團／收藏／行程。買物、美食、體驗從靈感首頁進入。
+- `decide.js`（畫面）＋`season-data.js`（月份、目的地、氣象廳 1991–2020 平年值）：首頁選月份、天數、喜好 → 目的地；`when` 月份比較；`tours` 跟團比價；美食第一頁為各縣代表料理。
+- 跟團：新魅力、世邦、山富、良友的公開頁面。新魅力只公開總機位，網站只標可報名／候補。良友沒有公開完整清單，只收官網頁面列出的約 15 個行程。燦星的查詢介面被 robots.txt 禁止、喜鴻與巨匠取不到內容，只放連結。其他旅行社不提供自動查價，只放官網連結。只賣機票的商品不計入團費。
+- 演唱會：八個大型場館的公開行事曆。角色活動：collabo-cafe.com，只存名稱、日期、地點與連結。
+- 更新資料（約 40 分鐘）：`scripts/data/` 依序執行 `fetch-tours.py`、`fetch-tour-flights.py`、`fetch-lives.py`、`build-travel-feed.py`，再把 `decide.js` 的 `VER` 與 `atlas.html` 內的 `decide.js?v=` 各加 1。價格與機位不會自動更新，建議每週跑一次。
+- 料理照片：`fetch-dishes.py`（維基共享資源，附作者與授權）。
+
 ## 照片與資料
 
 34張本機實景／舊照均保留作者、拍攝年份、來源與授權，能在站內放大。新增6張逐張授權及畫面核對見research/media-manifest-2026-11-21.json。區域照不冒充店照，舊照不冒充當期商品。餐廳受限圖不轉存；可用影片只用官方YouTube播放器並標示教學內容，不能當本店現場。遠端官方商品圖載入失敗保留原頁入口，不宣稱已取得獨立重製授權。
@@ -52,8 +63,18 @@ Wikidata 擴充（2026-12-22）：public/assets/extra.json（約 2 MB，與四�
 
 座標與名稱（2026-12-23）：日本遺產構成文化財座標取自日本遺產官方頁內的地圖（fetch-heritage-coords.py），傳統工藝標示產地組合所在地（fetch-craft-coords.py），由 apply-coords.py 寫入；官方未標位置者前端顯示「無固定地點」。繁中名由 name-zh.json 經 apply-name-zh.py 套用，並輸出 name-fixes.js 給首頁直接載入的地點；小吃店等個別店名保留日文。build-national.py、build-extra.py 重跑後要依序再跑 apply-name-zh.py、apply-coords.py。
 
-篩選與排序（2026-12-23）：`public/assets/finder.js` 負責探索頁篩選面板、推薦分數與並排比較；`shops.js` 負責店家的車站、步行時間與排序。欄位由 `python -I -X utf8 scripts/data/build-facets.py` 產生 `facets.json`、`stations.json`，在 build-details、apply-coords、build-shops 之後重跑，並調高 finder.js 的 `VER`。推薦分數＝名氣 60（維基語言版本數）＋文化財 15＋交通 10＋資料 15，不含遊客評分。市區由店家地址投票推定，步行時間由直線距離推估。
+篩選與排序（2026-12-23）：`public/assets/finder.js` 負責探索頁篩選面板、推薦分數與並排比較；`shops.js` 負責店家的車站、步行時間與排序。欄位由 `python -I -X utf8 scripts/data/build-facets.py` 產生 `facets.json`、`stations.json`，在 build-details、apply-coords、build-shops 之後重跑，並調高 finder.js 的 `VER`。評分算法見「評分」一段。市區由店家地址投票推定，步行時間由直線距離推估。
 
 圖示與地圖（2026-12-23）：圖示集中在 `public/assets/icons.js`，由 `node scripts/build-icons.mjs` 產生（Lucide，ISC 授權；鳥居、佛堂、天守、五重塔、高塔、溫泉、拉拉熊自繪）。地點圖示用 `ATLAS_KINDS.iconOf(p)` 依類型與名稱決定。向量底圖就緒後，鐵路線色、線名與站名改用 N02 資料畫在 MapLibre；`pinbox` 圖層把圖釘範圍留空，底圖文字會自動讓位。路線色表在 `map.js` 的 `LINE_COLORS`。清單跟著地圖時，拖到別的縣市會自動切換縣市。
 
 安裝成 APP（2026-12-23）：`public/manifest.webmanifest`、`public/sw.js`（離線快取）、`public/assets/install.js`（安裝按鈕與各瀏覽器步驟）。APP 圖示由 `node scripts/build-app-icon.mjs` 產生 `app-icon*`；改圖後調高 `atlas.html` 的 `?v=`。JS／CSS 改動仍要調高 `?v=`，帶版本的檔案會直接用快取。快取格式有變時才改 `sw.js` 的 `CACHE` 名稱。
+
+返回（2026-12-23）：`public/assets/back.js` 把分頁、縣市、搜尋、詳情、地圖、視窗記成一步步的瀏覽紀錄，瀏覽器返回、手機返回鍵與畫面「返回 ○○」走同一條路，回去時還原捲動、篩選與地圖位置；重新整理會回到原畫面。畫面狀態由 `app.js` 的 `snapView()`／`showView()` 存取；新增會換畫面的功能時，要把它加進 `snapView()` 的 `k`，並在畫面更新後呼叫 `ATLAS_BACK.touch()`。
+
+評分（2026-12-23）：`finder.js` 的「值得去」0–100＝名氣百分位（全國 60%、同類 40%），文化財級別與公認名單只加分；交通、票價、資料多寡不計。85 以上必去、72 很推薦、55 值得順路、35 有興趣再去。篩選面板「推薦順序看重」可另外加權。查不到依據就不給分。名氣來源是維基媒體官方每小時瀏覽統計（CC0），名單取自日文維基分類：`fetch-fame.py` → `build-fame.py` → `public/assets/fame.json`，更新後調高 finder.js 的 `VER`。這不是遊客評分；使用者自己的星等存在 `visitLog`，景點與店家都能評。遊客評論仍要在 `config.js` 填 Google 金鑰。
+
+買物（2026-12-23）：第一頁是「逛街」（商店街、百貨、暢貨、伴手禮與連鎖店地圖連結），拉拉熊商品改為第二頁；商品詳情先列哪裡買、價格、期間、限購。店家搜尋的專有料理（湯咖哩、沾麵、內臟鍋…）在 `shops.js` 的 `DISH`。
+
+Google 金鑰與用量（2026-12-23）：`public/assets/google-usage.js` 提供申請教學（資料頁「Google 評論」、美食頁「怎麼申請金鑰」）與用量計數。次數只記在該瀏覽器，80%、95% 各跳一次通知，到上限先暫停，使用者選「繼續使用」才會再查。免費額度與單價寫在 `KINDS`，Google 調價時要改。只用模擬資料測過，未用真實金鑰驗證。
+
+滑著逛與換縣市（2026-12-23）：`public/assets/reel.js` 是滿版圖片／短影片瀏覽，上下滑換景點、左右滑或方向鍵換縣市，每天換一次順序；首頁頂端輪播、首頁與縣市頁的直式卡片列也由它產生。影片清單在 `public/assets/videos.json`，只收維基共享資源上自由授權的實景影片，直接連到原站播放、靜音，畫面標示作者與授權；清單由 `scripts/data/fetch-videos.py` 收集、`scripts/data/build-videos.py` 對到地點並經人工看過縮圖。沒有影片的地點用照片做緩慢運鏡。換縣市時地圖用飛行轉場（`map.js` 的 `glide`），清單依縣市南北順序左右滑入；系統設定減少動態效果時全部關閉。評論與更多照片一律連到 Google 地圖與食べログ，由使用者自己看，短影片另連 YouTube 搜尋，本站不轉載；食べログ搜尋連結因該站擋自動瀏覽，未能自動驗證。

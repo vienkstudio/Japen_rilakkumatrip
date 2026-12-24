@@ -4,7 +4,7 @@ import {readFileSync, writeFileSync, existsSync} from "node:fs";
 import {pathToFileURL} from "node:url";
 const dir = "node_modules/lucide-react/dist/esm/icons/";
 const MAP = {
-  info: "info", pin: "map-pin", layers: "layers", close: "x", list: "list", shop: "store", landmark: "landmark",
+  info: "info", pin: "map-pin", layers: "layers", close: "x", back: "chevron-left", next: "chevron-right", play: "play", review: "message-square-text", list: "list", shop: "store", landmark: "landmark",
   craft: "amphora", food: "utensils", arrow: "arrow-right", link: "external-link", share: "share-2",
   mountain: "mountain", tree: "trees", museum: "landmark", paw: "paw-print", bed: "bed-double", train: "train-front",
   clock: "clock", plus: "plus", check: "check", note: "notebook-pen", grip: "grip-vertical", sliders: "sliders-horizontal",
@@ -12,9 +12,12 @@ const MAP = {
   sort: "arrow-up-down", ticket: "ticket", star: "star", heart: "heart", calendar: "calendar-days", compass: "compass",
   search: "search", map: "map", route: "route", image: "image", camera: "camera", wheel: "ferris-wheel", bag: "shopping-bag",
   basket: "shopping-basket", palette: "palette", view: "binoculars", party: "party-popper", soup: "soup",
-  church: "church", plane: "plane", ship: "ship", waves: "waves-horizontal", palm: "tree-palm", coffee: "coffee"
+  church: "church", plane: "plane", ship: "ship", waves: "waves-horizontal", palm: "tree-palm", coffee: "coffee",
+  flower: "flower-2", snow: "snowflake", music: "music", mask: "drama", users: "users", temp: "thermometer", question: "circle-question-mark"
 };
 const CUSTOM = {
+  navTour: '<g class="tone"><rect x="3" y="5" width="18" height="12.500" rx="2.500"/></g><rect x="3" y="5" width="18" height="12.500" rx="2.500"/><path d="M3 11.500h18"/><path d="M9 5v6.500"/><path d="M15 5v6.500"/><circle cx="7.500" cy="18.500" r="1.800"/><circle cx="16.500" cy="18.500" r="1.800"/>',
+  navHeart: '<g class="tone"><path d="M12 20.500S3 15.300 3 9a4.800 4.800 0 0 1 9-2.300A4.800 4.800 0 0 1 21 9c0 6.300-9 11.500-9 11.500z"/></g><path d="M12 20.500S3 15.300 3 9a4.800 4.800 0 0 1 9-2.300A4.800 4.800 0 0 1 21 9c0 6.300-9 11.500-9 11.500z"/>',
   navExplore: '<g class="tone"><path d="M2 20.500 8.800 8.600A1.300 1.300 0 0 1 9.900 8h2.200a1.300 1.300 0 0 1 1.100.600L20 20.500z"/><circle cx="18" cy="6.500" r="3"/></g><path d="M2 20.500 8.800 8.600A1.300 1.300 0 0 1 9.900 8h2.200a1.300 1.300 0 0 1 1.100.600L20 20.500z"/><path d="m6.300 13 2.200 1.800L11 12.500l2.500 2.300 2.200-1.800"/><circle cx="18" cy="6.500" r="3"/>',
   navShop: '<g class="tone"><path d="M5 8h14l1.200 13H3.800z"/></g><path d="M5 8h14l1.200 13H3.800z"/><path d="M8.500 11V6.500a3.500 3.500 0 0 1 7 0V11"/><path d="M12 18.200s-2.600-1.400-2.600-3a1.350 1.350 0 0 1 2.600-.5 1.350 1.350 0 0 1 2.600.5c0 1.600-2.600 3-2.600 3z" fill="currentColor"/>',
   navEvent: '<g class="tone"><path d="M8.500 5h7c2.600 1.400 4 3.600 4 6s-1.400 4.600-4 6h-7c-2.600-1.400-4-3.600-4-6s1.400-4.600 4-6z"/></g><path d="M12 2v3"/><path d="M8.500 5h7c2.600 1.400 4 3.600 4 6s-1.400 4.600-4 6h-7c-2.600-1.400-4-3.600-4-6s1.400-4.600 4-6z"/><path d="M4.900 9h14.200"/><path d="M4.900 13h14.200"/><path d="M9 17v2h6v-2"/><path d="M12 19v3"/>',

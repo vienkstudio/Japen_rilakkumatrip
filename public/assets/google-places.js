@@ -20,6 +20,7 @@ const ASPECTS = [
  {key:"ambience",label:"環境",pos:/乾淨|舒服|氣氛好|環境好|漂亮|雰囲気|清潔|落ち着|綺麗|きれい|cozy|clean|nice atmosphere|beautiful|ambien/i,neg:/髒|擁擠|吵|狹窄|很擠|汚い|狭い|うるさい|dirty|noisy|crowded|cramped/i,mention:/環境|氣氛|裝潢|座位|乾淨|雰囲気|店内|席|atmosphere|ambien|decor|clean|seat/i},
  {key:"wait",label:"等候",pos:/不用等|馬上入座|很快|上菜快|すぐ入|待たず|提供が早|no wait|quick|fast|seated immediately/i,neg:/排很久|等很久|排隊|上菜慢|久等|行列|待たされ|並ん|long wait|queue|waited|slow/i,mention:/等|排隊|上菜|入座|待|行列|並|wait|queue|line|fast|slow/i}
 ];
+const U=window.ATLAS_GUSAGE;
 let api=null,loading=null,lib=null,authError="";
 const state={q:"",status:"idle",error:"",items:[],sort:"score",areaLabel:"",byId:new Map(),compare:[]};
 
@@ -52,9 +53,9 @@ function weighted(list){
 }
 function plain(p,origin){
  const loc=p.location?[p.location.lat(),p.location.lng()]:null;
- const photo=p.photos?.[0];
+ const paused=!!p.photos?.length&&!U.allow("photo"),photo=paused?null:p.photos?.[0];
  return {id:p.id,name:p.displayName||"",rating:p.rating||0,count:p.userRatingCount||0,price:price(p),address:p.formattedAddress||"",url:p.googleMapsURI||"https://www.google.com/maps/search/?api=1&query_place_id="+encodeURIComponent(p.id)+"&query="+encodeURIComponent(p.displayName||""),
-  type:p.primaryType||"",typeLabel:p.primaryTypeDisplayName||"",closed:p.businessStatus&&p.businessStatus!=="OPERATIONAL",coords:loc,
+  type:p.primaryType||"",typeLabel:p.primaryTypeDisplayName||"",closed:p.businessStatus&&p.businessStatus!=="OPERATIONAL",coords:loc,noPhoto:paused?"照片已暫停":"無照片",
   km:loc&&origin?window.ATLAS_MAP.km(origin,loc):null,
   photo:photo?{src:photo.getURI({maxWidth:480,maxHeight:360}),by:(photo.authorAttributions||[]).map(a=>({name:a.displayName,uri:a.uri}))}:null,place:p};
 }
@@ -65,17 +66,19 @@ function areaRequest(){
  const c=g.map.getCenter();
  return zoom>=11?{locationRestriction:box,label:"目前地圖範圍",origin:[c.lat,c.lng]}:{locationBias:box,label:(api.state.pref||"地圖附近")+"（地圖拉遠，以附近為優先）",origin:[c.lat,c.lng]};
 }
+const failText=(e,head)=>{const m=String(e?.message||e);return m==="gu-limit"?"本月免費額度已到上限，這項查詢已暫停。":/RESOURCE_EXHAUSTED|OVER_QUERY_LIMIT|quota/i.test(m)?"已達 Google Cloud 設定的用量上限，請明天再試。":head+m;};
 async function search(q){
  state.q=q;state.status="loading";state.error="";state.items=[];state.compare=[];api.renderList();
  try{
-  const L=await load();const area=areaRequest();
+  U.need("search");const L=await load();const area=areaRequest();
   const {places}=await L.Place.searchByText({textQuery:q+(api.state.pref&&!q.includes(api.state.pref)?" "+api.state.pref:""),fields:LIST_FIELDS,maxResultCount:20,language:"zh-TW",region:"jp",...(area.locationRestriction?{locationRestriction:area.locationRestriction}:{}),...(area.locationBias?{locationBias:area.locationBias}:{})});
+  U.add("search");
   state.items=(places||[]).map(p=>plain(p,area.origin));weighted(state.items);state.areaLabel=area.label;
   state.items.forEach(x=>state.byId.set(x.id,x));
   state.status=state.items.length?"done":"empty";
  }catch(e){
   state.status="error";
-  state.error=e.message==="nokey"?"尚未設定 Google 金鑰。":authError||("Google 搜尋失敗："+(e.message||e));
+  state.error=e.message==="nokey"?"尚未設定 Google 金鑰。":authError||failText(e,"Google 搜尋失敗：");
  }
  api.renderList();
 }
@@ -88,16 +91,16 @@ function why(x,list){
  return "加權分數第 1（星等 "+x.rating.toFixed(1)+"・"+x.count.toLocaleString()+" 則評論；星等排第 "+rank+"、評論數排第 "+cnt+"）";
 }
 function card(x,i){
- return '<article class="gp-card'+(x.closed?" gp-closed":"")+'"><button type="button" class="gp-thumb" data-gp-open="'+esc(x.id)+'" aria-label="看 '+esc(x.name)+' 詳情">'+(x.photo?'<img src="'+esc(x.photo.src)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<span>無照片</span>')+'<b>'+(i+1)+'</b></button>'+
+ return '<article class="gp-card'+(x.closed?" gp-closed":"")+'"><button type="button" class="gp-thumb" data-gp-open="'+esc(x.id)+'" aria-label="看 '+esc(x.name)+' 詳情">'+(x.photo?'<img data-gp-photo src="'+esc(x.photo.src)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<span>'+x.noPhoto+'</span>')+'<b>'+(i+1)+'</b></button>'+
   '<button type="button" class="gp-body" data-gp-open="'+esc(x.id)+'"><h3>'+esc(x.name)+'</h3><p class="gp-line">'+stars(x.rating)+'<span>'+x.count.toLocaleString()+' 則</span><span class="gp-price">'+esc(x.price.text)+'</span>'+(x.km!=null?'<span>'+fmtKm(x.km)+'</span>':"")+'</p><p class="gp-sub">'+esc(x.typeLabel||"")+(x.closed?"・暫停或已歇業":"")+'</p></button></article>';
 }
-function keyForm(){
- return '<div class="gp-key"><strong>啟用 Google 評分推薦</strong><p>需要你自己的 Google Maps Platform 金鑰（啟用 Places API (New)、Maps JavaScript API、Maps Embed API，並把 HTTP referrer 限制成本網站）。金鑰只存在此瀏覽器。</p><label>金鑰<input id="gp-key-input" type="password" autocomplete="off" placeholder="AIza…"></label><div class="detail-actions">'+api.button("gp-save-key","1","儲存並使用","btn primary")+api.external("https://console.cloud.google.com/google/maps-apis/credentials","到 Google Cloud 建立金鑰","btn")+'</div></div>';
+function keyForm(inGuide){
+ return '<div class="gp-key"><strong>啟用 Google 評分推薦</strong><p>需要你自己的 Google 金鑰，只存在這個瀏覽器。</p><label>金鑰<input class="gp-key-input" type="password" autocomplete="off" placeholder="AIza…"></label><div class="detail-actions">'+api.button("gp-save-key","1","儲存並使用","btn primary")+(inGuide?"":api.button("gp-guide","1","怎麼申請金鑰","btn"))+'</div><p class="gp-msg" role="status" hidden></p></div>';
 }
 /* 給 app.js renderList 插入清單最上方 */
 function block(q){
  if(!q||!isFood(q))return "";
- const head='<section class="gp-block" aria-label="Google 評分推薦"><div class="gp-head"><strong>Google 評分推薦</strong><span class="gp-attr">資料來源：Google Maps</span></div>';
+ const head='<section class="gp-block" aria-label="Google 評分推薦"><div class="gp-head"><strong>Google 評分推薦</strong><span class="gp-attr">資料來源：Google Maps</span>'+(getKey()?U.chip():"")+'</div>';
  if(!getKey())return head+keyForm()+'</section>';
  if(state.q!==q||state.status==="idle")return head+'<p class="gp-hint">依星等與評論數加權，從'+(api.geo&&api.geo.zoom>=11?"目前地圖範圍":"地圖附近")+'找出最推薦的「'+esc(q)+'」，並附照片、價位、雷達圖與鄰近同類店比較。</p><div class="detail-actions">'+api.button("gp-search",q,"用 Google 找評分最高的「"+q+"」","btn primary","star")+'</div></section>';
  if(state.status==="loading")return head+'<p class="gp-hint">Google 搜尋中…</p></section>';
@@ -105,7 +108,7 @@ function block(q){
  if(state.status==="empty")return head+'<p class="gp-hint">這個範圍 Google 沒有找到「'+esc(q)+'」，把地圖拉遠或移動後再搜尋。</p>'+api.button("gp-search",q,"在新範圍重新搜尋","btn")+'</section>';
  const list=state.items.slice().sort(sorters[state.sort]);const best=state.items.slice().sort(sorters.score)[0];
  const sortBar='<label class="gp-sort">排序<select id="gp-sort">'+[["score","綜合推薦（星等×評論數）"],["rating","星等高"],["count","評論多"],["price","價位低"],["distance","離地圖中心近"]].map(([v,l])=>'<option value="'+v+'"'+(state.sort===v?" selected":"")+'>'+l+'</option>').join("")+'</select></label>';
- return head+'<article class="gp-best"><div class="gp-best-tag">最佳推薦</div><button type="button" class="gp-best-main" data-gp-open="'+esc(best.id)+'">'+(best.photo?'<img src="'+esc(best.photo.src)+'" alt="" referrerpolicy="no-referrer">':"")+'<div><h3>'+esc(best.name)+'</h3><p class="gp-line">'+stars(best.rating)+'<span>'+best.count.toLocaleString()+' 則評論</span><span class="gp-price">'+esc(best.price.text)+'</span></p><p class="gp-why">'+esc(why(best,state.items))+'</p></div></button>'+credit(best.photo?.by)+'<div class="detail-actions">'+api.button("gp-open",best.id,"看評論雷達與鄰近比較","btn primary")+api.external(best.url,"在 Google Maps 開啟","btn")+'</div></article>'+
+ return head+'<article class="gp-best"><div class="gp-best-tag">最佳推薦</div><button type="button" class="gp-best-main" data-gp-open="'+esc(best.id)+'">'+(best.photo?'<img data-gp-photo src="'+esc(best.photo.src)+'" alt="" referrerpolicy="no-referrer">':"")+'<div><h3>'+esc(best.name)+'</h3><p class="gp-line">'+stars(best.rating)+'<span>'+best.count.toLocaleString()+' 則評論</span><span class="gp-price">'+esc(best.price.text)+'</span></p><p class="gp-why">'+esc(why(best,state.items))+'</p></div></button>'+credit(best.photo?.by)+'<div class="detail-actions">'+api.button("gp-open",best.id,"看評論雷達與鄰近比較","btn primary")+api.external(best.url,"在 Google Maps 開啟","btn")+'</div></article>'+
   '<div class="gp-toolbar"><span>'+esc(state.areaLabel)+'・'+state.items.length+' 間（Google 每次最多 20 間）</span>'+sortBar+'</div><div class="gp-list">'+list.map(card).join("")+'</div><div class="detail-actions">'+api.button("gp-search",q,"移動地圖後重新搜尋","btn")+'</div></section>';
 }
 
@@ -143,18 +146,20 @@ function aspectTable(values){
 /* ---------- 詳情 ---------- */
 async function ensureDetail(x){
  if(x.reviews)return x;
- await x.place.fetchFields({fields:DETAIL_FIELDS});
+ U.need("detail");
+ await x.place.fetchFields({fields:DETAIL_FIELDS});U.add("detail");
  const p=x.place;
  x.reviews=(p.reviews||[]).map(r=>({rating:r.rating,text:r.text||"",originalText:r.originalText||"",when:r.relativePublishTimeDescription||"",author:r.authorAttribution?.displayName||"",authorUri:r.authorAttribution?.uri||""}));
  x.summary=p.editorialSummary||"";x.hours=p.regularOpeningHours?.weekdayDescriptions||[];x.phone=p.nationalPhoneNumber||"";x.site=p.websiteURI||"";
- x.photos=(p.photos||[]).slice(0,6).map(ph=>({src:ph.getURI({maxWidth:640,maxHeight:480}),by:(ph.authorAttributions||[]).map(a=>({name:a.displayName,uri:a.uri}))}));
+ x.photosPaused=!!p.photos?.length&&!U.allow("photo");x.photos=(x.photosPaused?[]:p.photos||[]).slice(0,6).map(ph=>({src:ph.getURI({maxWidth:640,maxHeight:480}),by:(ph.authorAttributions||[]).map(a=>({name:a.displayName,uri:a.uri}))}));
  return x;
 }
 async function nearby(x){
  if(x.near)return x.near;
- const L=await load();
+ U.need("nearby");const L=await load();
  const type=/restaurant|cafe|bar|bakery|shop|food/.test(x.type)?x.type:"restaurant";
  const {places}=await L.Place.searchNearby({fields:LIST_FIELDS,locationRestriction:{center:{lat:x.coords[0],lng:x.coords[1]},radius:800},includedPrimaryTypes:[type],maxResultCount:10,rankPreference:L.SearchNearbyRankPreference.POPULARITY,language:"zh-TW",region:"jp"});
+ U.add("nearby");
  const list=(places||[]).map(p=>plain(p,x.coords));if(!list.some(y=>y.id===x.id))list.push({...x,km:0});
  weighted(list);list.forEach(y=>{if(!state.byId.has(y.id))state.byId.set(y.id,y);});
  x.near=list.sort(sorters.score);return x.near;
@@ -171,17 +176,17 @@ async function open(id){
  const x=state.byId.get(id);if(!x)return;
  const seq=++openSeq;
  api.openPanel("gplace",id,"Google 評分・"+(x.typeLabel||"餐廳"),'<h2>'+esc(x.name)+'</h2><p class="gp-line">'+stars(x.rating)+'<span>'+x.count.toLocaleString()+' 則評論</span><span class="gp-price">'+esc(x.price.text)+'</span></p><p class="gp-hint">讀取評論、照片與鄰近店家…</p>');
- try{await ensureDetail(x);}catch(e){if(seq===openSeq)document.getElementById("detail-content").insertAdjacentHTML("beforeend",'<p class="plan-warning">詳情讀取失敗：'+esc(e.message||e)+'</p>');return;}
+ try{await ensureDetail(x);}catch(e){if(seq===openSeq)document.getElementById("detail-content").insertAdjacentHTML("beforeend",'<p class="plan-warning">'+esc(failText(e,"詳情讀取失敗："))+'</p>');return;}
  if(seq!==openSeq)return;
  x.aspects=analyse(x);
  render(x);
- try{await nearby(x);}catch(e){x.nearError="鄰近店家讀取失敗："+(e.message||e);}
+ try{await nearby(x);}catch(e){x.nearError=failText(e,"鄰近店家讀取失敗：");}
  if(seq===openSeq)render(x);
 }
 async function render(x){
  const series=[{name:x.name,values:x.aspects}];
  for(const id of state.compare){const y=state.byId.get(id);if(y?.aspects)series.push({name:y.name,values:y.aspects});}
- const gallery=x.photos?.length?'<div class="gp-gallery">'+x.photos.map(ph=>'<figure><img src="'+esc(ph.src)+'" alt="" loading="lazy" referrerpolicy="no-referrer"><figcaption>'+credit(ph.by)+'</figcaption></figure>').join("")+'</div>':'<p class="gp-hint">Google 沒有提供這家店的照片。</p>';
+ const gallery=x.photos?.length?'<div class="gp-gallery">'+x.photos.map(ph=>'<figure><img data-gp-photo src="'+esc(ph.src)+'" alt="" loading="lazy" referrerpolicy="no-referrer"><figcaption>'+credit(ph.by)+'</figcaption></figure>').join("")+'</div>':'<p class="gp-hint">'+(x.photosPaused?"本月照片額度已到上限，照片已暫停。":"Google 沒有提供這家店的照片。")+'</p>';
  const reviews=x.reviews.length?x.reviews.map(r=>'<article class="gp-review"><p class="gp-line">'+stars(r.rating)+'<span>'+esc(r.when)+'</span><span>'+(r.authorUri?api.external(r.authorUri,r.author):esc(r.author))+'</span></p><p>'+esc(r.text||r.originalText)+'</p></article>').join(""):'<p class="gp-hint">Google 沒有回傳評論。</p>';
  const html='<h2>'+esc(x.name)+'</h2><p class="gp-line">'+stars(x.rating)+'<span>'+x.count.toLocaleString()+' 則評論</span><span class="gp-price">'+esc(x.price.text)+'</span>'+(x.closed?'<span class="plan-warning">暫停或已歇業</span>':"")+'</p>'+(x.summary?'<p>'+esc(x.summary)+'</p>':"")+gallery+
   '<section class="task-section"><h3>評論面向雷達圖</h3>'+radar(series)+aspectTable(x.aspects)+'<p class="gp-hint">依 Google 回傳的最多 5 則評論做關鍵字分析，樣本少，僅供參考；空心點表示評論未提及該面向。勾選下方比較表可疊上其他店。</p></section>'+
@@ -200,14 +205,14 @@ async function toggleCompare(id,on){
 }
 
 function init(a){
- api=a;
+ api=a;U.init(a);
  document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;const d=t.dataset;
   if(d.gpSearch!==undefined){search(d.gpSearch);return;}
   if(d.gpOpen){open(d.gpOpen);return;}
   if(d.gpLookup){const p=window.ATLAS_CATALOG.placesById.get(d.gpLookup);if(p)lookup(p);return;}
-  if(d.gpSaveKey!==undefined){const v=document.getElementById("gp-key-input")?.value.trim();if(!/^AIza[\w-]{20,}$/.test(v||"")){api.notify("金鑰格式不像 Google API key（AIza 開頭）");return;}try{localStorage.setItem(KEY_STORE,v);}catch{}lib=null;loading=null;authError="";state.status="idle";api.notify("已儲存金鑰（只在此瀏覽器）");api.renderList();return;}
-  if(d.gpResetKey!==undefined){try{localStorage.removeItem(KEY_STORE);}catch{}state.status="idle";authError="";api.notify("已清除此瀏覽器的金鑰；重新整理頁面後生效");api.renderList();return;}
+  if(d.gpSaveKey!==undefined){const box=t.closest(".gp-key"),v=box?.querySelector("input")?.value.trim();if(!/^AIza[\w-]{20,}$/.test(v||"")){const m=box?.querySelector(".gp-msg");if(m){m.hidden=false;m.textContent="金鑰格式不像 Google API key：應為 AIza 開頭，請確認有複製完整。";}return;}try{localStorage.setItem(KEY_STORE,v);}catch{}lib=null;loading=null;authError="";state.status="idle";api.notify("已儲存金鑰（只在此瀏覽器）");api.renderList();U.refresh();return;}
+  if(d.gpResetKey!==undefined){try{localStorage.removeItem(KEY_STORE);}catch{}state.status="idle";authError="";api.notify("已清除此瀏覽器的金鑰；重新整理頁面後生效");api.renderList();U.refresh();return;}
  });
  document.addEventListener("change",e=>{
   if(e.target.id==="gp-sort"){state.sort=e.target.value;api.renderList();return;}
@@ -218,11 +223,12 @@ function init(a){
 async function lookup(p){
  api.notify("Google 查詢中…");
  try{
-  const L=await load();
+  U.need("search");const L=await load();
   const {places}=await L.Place.searchByText({textQuery:p.title+" "+(p.address||p.pref),fields:LIST_FIELDS,maxResultCount:1,language:"zh-TW",region:"jp",locationBias:{center:{lat:p.coords[0],lng:p.coords[1]},radius:800}});
+  U.add("search");
   if(!places?.length){api.notify("Google 找不到這家店");return;}
   const x=plain(places[0],p.coords);weighted([x]);state.byId.set(x.id,x);open(x.id);
- }catch(e){api.notify(authError||"Google 查詢失敗："+(e.message||e));}
+ }catch(e){if(e.message!=="gu-limit")api.notify(authError||failText(e,"Google 查詢失敗："));}
 }
 window.ATLAS_GPLACES={init,block,isFood,search,open,keyForm,lookup,hasKey:()=>!!getKey()};
 })();

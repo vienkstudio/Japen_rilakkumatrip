@@ -1,19 +1,19 @@
 /* 篩選、排序、分析與並排比較。
  * 依據：facets.json（市區、文化財級別、年代、免費／購票、開放時間、無障礙）＋stations.json（N02 車站）。
- * 沒有評分資料，分數只用公開可查的四項：名氣（維基語言版本數）、文化財級別、離車站、資料齊全度。 */
+ * 評分依據 fame.json（維基百科瀏覽量、公認名單）與文化財級別，算法見「評分」一節。 */
 (() => {
 "use strict";
 const C=window.ATLAS_CATALOG,$=id=>document.getElementById(id),KINDS=()=>window.ATLAS_KINDS;
-const VER=2,url=n=>new URL("./assets/"+n+".json?v="+VER,document.baseURI);
-const TIER=["","世界遺產","國寶・特別史跡","重要文化財","史跡・名勝","登錄文化財","縣市指定"],TIER_PT=[0,15,13,9,7,4,2];
+const VER=8,url=n=>new URL("./assets/"+n+".json?v="+VER,document.baseURI);
+const TIER=["","世界遺產","國寶・特別史跡","重要文化財","史跡・名勝","登錄文化財","縣市指定"];
 const ERA=[["奈良・平安以前",1,1184],["鎌倉–戰國",1185,1602],["江戶",1603,1867],["明治–戰前",1868,1945],["戰後",1946,9999]];
 const INDOOR=new Set(["museum","shopping","onsen","experience"]),KIDS=new Set(["zoo","themepark","park"]);
 /* 一般旅客不能登岸或無法前往 */
-const NO_ENTRY=/^(南鳥島|沖之鳥礁|沖之鳥島|硫磺島|硫黃島|竹島|尖閣諸島|魚釣島)$/;
-const SORTS={relevance:"推薦順序",popular:"名氣高",culture:"文化價值高",station:"離車站近",distance:"離地圖中心近",hidden:"冷門但值得去",oldest:"年代久遠",price:"費用低",name:"名稱"};
-const WHY={relevance:"名氣 60＋文化財 15＋交通 10＋資料齊全 15",popular:"依維基百科收錄的語言版本數",culture:"依文化財級別，同級再比推薦分數",station:"依直線距離推估步行時間",distance:"依地圖目前的中心點",
- hidden:"有文化財或照片介紹、交通可達，但外國遊客較少注意",oldest:"依創建或開幕年，沒有年代的排後面",price:"免費在前，沒有票價資料的排後面",name:""};
-let api=null,facets=null,cells=null,synced=-1,open=false,more={};
+const NO_ENTRY=/^(南鳥島|沖之鳥礁|沖之鳥島|硫磺島|硫黃島|竹島|尖閣諸島|魚釣島|釣魚臺|釣魚島|釣魚臺列嶼|摺鉢山|兄島|聟島|弟島|渡島大島|沖大東島)$/;
+const SORTS={relevance:"推薦順序",mine:"我的評分高",popular:"名氣高",culture:"文化價值高",station:"離車站近",distance:"離地圖中心近",hidden:"冷門但值得去",oldest:"年代久遠",price:"費用低",name:"名稱"};
+const WHY={relevance:"名氣與公認名單，再加上你看重的項目",mine:"你評過星等的排前面",popular:"依維基百科每日瀏覽量",culture:"依文化財級別，同級再比推薦分數",station:"依直線距離推估步行時間",distance:"依地圖目前的中心點",
+ hidden:"日本人常查或有文化財，但外語查詢少",oldest:"依創建或開幕年，沒有年代的排後面",price:"免費在前，沒有票價資料的排後面",name:""};
+let api=null,facets=null,fame={lists:[],r:{}},cells=null,synced=-1,open=false,more={};
 const blank=()=>({kind:new Set(),city:new Set(),sta:new Set(),tier:new Set(),era:new Set(),walk:new Set(),fee:new Set(),fit:new Set(),has:new Set()});
 let f=blank();
 const esc=v=>api.esc(v),num=n=>Number(n).toLocaleString("zh-TW");
@@ -22,6 +22,7 @@ const km=(a,b)=>111.2*Math.hypot(a[0]-b[0],(a[1]-b[1])*Math.cos(a[0]*Math.PI/180
 /* ---------- 資料 ---------- */
 const ready=Promise.all([
  fetch(url("facets")).then(r=>r.json()).then(j=>{facets=j;synced=-1;}),
+ fetch(url("fame")).then(r=>r.ok?r.json():fame).then(j=>{fame=j;synced=-1;}),
  fetch(url("stations")).then(r=>r.json()).then(list=>{cells=new Map();for(const s of list){const k=Math.floor(s[1]*20)+","+Math.floor(s[2]*20);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(s);}})
 ]).then(()=>api?.renderList()).catch(e=>console.warn("篩選資料載入失敗：",e?.message||e));
 /* 最近車站：10 公里內找不到就回傳 null */
@@ -50,7 +51,12 @@ function sync(){
   const o=p._fx||[0,0,0,0];
   p._fx=[o[0]||r[0]||0,o[1]|(r[1]||0),o[2]||r[2]||0,o[3]|(r[3]||0)];p._fid=id;
  }
- synced=C.places.length;
+ for(const [id,r] of Object.entries(fame.r)){
+  const p=C.placesById.get(id);if(!p||p._fi===id)continue;
+  if(!p._fm||r[0]+r[1]>p._fm[0]+p._fm[1])p._fm=p._fm?[r[0],r[1],...new Set([...r.slice(2),...p._fm.slice(2)])]:r;p._fi=id;
+ }
+ for(const id of fame.gone||[]){const p=C.placesById.get(id);if(p)p._gone=true;}
+ synced=C.places.length;ranks=null;
 }
 const fx=p=>p._fx||[0,0,0,0];
 /* 一個地點可同時是世界遺產與國寶；排序與計分取最高級 */
@@ -72,35 +78,98 @@ function readPrice(p){
  return fx(p)[3]&1?0:null;
 }
 
-/* ---------- 推薦分數 ---------- */
-function score(p){
- const t=top(p),s=staOf(p),name=p.japanese||p.title;
- const k=NO_ENTRY.test(p.title)?.1:/(空港|機場|飛行場|駅|車站)$/.test(name)||p.kind==="transport"?.35:/(大廈|大樓|ビル|ビルディング)$/.test(p.title+name)?.6:/(列島|本島|群島)$/.test(p.title)?.5:p.kind==="hotel"?.6:1;
- const fame=60*k*Math.min(1,Math.pow(Math.log10((p.rank||(p.official||p.sources?.length>2?2:0))+1)/2,1.4));
- const info=(p.photo?7:0)+(p.summary||p.more?.i||p.note?3:0)+(p.hours||fx(p)[3]&4?3:0)+(p.price||fx(p)[3]&3?2:0);
- const access=!s?0:s.walk<=5?10:s.walk<=10?8:s.walk<=20?5:s.walk<=40?2:0;
- return {fame,culture:TIER_PT[t],access,info,total:fame+TIER_PT[t]+access+info};
+/* ---------- 評分 ----------
+ * 值得去 0–100：先看名氣（維基百科每日瀏覽量在全國與同類中的百分位），文化財級別與公認名單只加分、不因為沒有而扣分。
+ * 交通、票價、資料多寡不算進「值不值得去」；使用者想看重哪一項，用「推薦順序看重」另外加權。
+ * 頂端拉開差距（次方 0.6），否則熱門點全擠在 99–100。
+ * 查不到任何依據的地點不給分。沒有遊客評論資料，畫面不得寫成遊客評分；使用者自己的星等分開顯示。 */
+const TIER_R=[0,.92,.86,.6,.48,.22,.15];
+const GRADE=[[85,"必去",5],[72,"很推薦",4],[55,"值得順路",3],[35,"有興趣再去",2],[0,"冷門",1]];
+const CARE={sta:"離車站近",cheap:"便宜",culture:"文化價值",quiet:"外國人少",fame:"名氣"};
+const CARE_KEY="japan-atlas-care-v1";let care=new Set();
+try{care=new Set(JSON.parse(localStorage.getItem(CARE_KEY)||"[]").filter(k=>CARE[k]));}catch{}
+let ranks=null,places=new Map();
+const views=p=>p._fm?p._fm[0]+p._fm[1]:0;
+/* 算名氣時中英文查詢算三倍：日本人天天查的商場、球場，不等於值得專程去 */
+const pull=p=>p._fm?p._fm[0]+p._fm[1]*3:0;
+/* 主題不是景點本身的條目（車站、辦公大樓、整座列島）名氣打折；一般人去不了的不推薦 */
+function weight(p){
+ const name=p.japanese||p.title;
+ return NO_ENTRY.test(p.title)?.05:/(空港|機場|飛行場|駅|車站)$/.test(name)||p.kind==="transport"?.45:/(大廈|大樓|ビル|ビルディング|競技場|球場|スタジアム)$/.test(p.title+name)?.75:/(列島|本島|群島|諸島)$/.test(p.title)?.6:p.kind==="hotel"?.7:/永旺|イオン|AEON|ドーム|巨蛋|アリーナ/i.test(name+p.title)?.6:1;
 }
-const fameText=r=>!r?"":r>=30?"國際知名":r>=12?"知名度高":"";
+const below=(a,v)=>{let l=0,h=a.length;while(l<h){const m=l+h>>1;a[m]<v?l=m+1:h=m;}return a.length>1?l/(a.length-1):0;};
+function build(){
+ const all=[],kind=new Map(),fo=[],rk=[];
+ for(const p of C.places){if(p.temp)continue;const v=pull(p);if(p.rank)rk.push(p.rank);if(!v)continue;all.push(v);fo.push(p._fm[1]);if(!kind.has(p.kind))kind.set(p.kind,[]);kind.get(p.kind).push(v);}
+ const up=(a,b)=>a-b;all.sort(up);fo.sort(up);rk.sort(up);for(const a of kind.values())a.sort(up);
+ ranks={all,kind,fo,rk,n:synced};places=new Map();
+}
+const listsOf=p=>(p._fm?p._fm.slice(2):[]).map(i=>fame.lists[i]).filter(Boolean).sort((a,b)=>b[1]-a[1]);
+function score(p){
+ if(!ranks||ranks.n!==synced)build();
+ if(p._sc&&p._sc.r===ranks)return p._sc;
+ const v=pull(p),k=ranks.kind.get(p.kind)||[],t=top(p),ls=listsOf(p),stars=p.restaurant?.michelin?.stars||0;
+ const nat=v?below(ranks.all,v):p.rank>1?below(ranks.rk,p.rank)*.92:null,same=v&&k.length>=20?below(k,v):nat;
+ const F=nat==null?null:(nat*.6+same*.4)*weight(p);
+ const R=1-[TIER_R[t],...ls.slice(0,2).map(l=>l[1]/100),stars?.6+stars*.1:0].reduce((a,r)=>a*(1-r),1);
+ const base=p._gone||F==null&&!R?null:Math.max(5,Math.round(100*(1-Math.pow((1-(F??.15))*(1-R*.62),.6))));
+ return p._sc={r:ranks,F,R,nat,base,foreign:v?below(ranks.fo,p._fm[1]):null};
+}
+/* 使用者看重的項目：0–1，不知道的給中間偏低 */
+function care1(p,k){
+ const s=score(p);
+ if(k==="fame")return s.F??0;if(k==="culture")return s.R;
+ if(k==="quiet")return s.foreign==null?.6:1-s.foreign;
+ if(k==="sta"){const w=staOf(p)?.walk;return w==null?0:w<=5?1:w<=10?.85:w<=20?.55:w<=40?.2:0;}
+ const n=price(p);return n==null?.35:n===0?1:n<=500?.8:n<=1000?.6:n<=2000?.35:.1;
+}
+function total(p){
+ if(p._gone)return -50;
+ const b=score(p).base??18;if(!care.size)return b;
+ return b*.6+40*[...care].reduce((a,k)=>a+care1(p,k),0)/care.size;
+}
+const grade=n=>n==null?null:GRADE.find(g=>n>=g[0]);
+const pct=x=>{const v=Math.max(1,Math.round((1-x)*100));return v<=50?"前 "+v+"%":"";};
+const chip=p=>{if(p._gone)return '<i class="sc-chip gone">已關閉</i>';const s=facets&&!p.temp?score(p):null,g=grade(s?.base);return g?'<i class="sc-chip" data-g="'+g[2]+'">'+(g[2]>1?'<b>'+s.base+'</b>':"")+g[1]+'</i>':"";};
+function place(p){
+ const k=p.pref+"|"+p.kind;if(!places.has(k))places.set(k,C.places.filter(q=>!q.temp&&q.pref===p.pref&&q.kind===p.kind).map(q=>score(q).base??-1).sort((a,b)=>b-a));
+ const a=places.get(k),b=score(p).base;return b==null||a.length<3?"":p.pref+" "+a.length+" 個"+(C.labels[p.kind]||"地點")+"中第 "+(a.indexOf(b)+1);
+}
+const mine=p=>Number(window.ATLAS_TRIP?.rating?.(p))||0;
+const mineTag=p=>{const n=mine(p);return n?'<i class="my-tag">我 ★'+n+'</i>':"";};
 function reasons(p,mode){
- const out=[],s=staOf(p),t=top(p),y=fx(p)[2],n=price(p);
+ const out=[],s=staOf(p),t=top(p),y=fx(p)[2],n=price(p),q=score(p);
  const add=(k,v)=>{if(v&&!out.some(o=>o[0]===k))out.push([k,v]);};
- if(mode==="popular")add("fame",p.rank?"維基 "+p.rank+" 種語言收錄":"");
+ if(mode==="popular")add("fame",views(p)?"每天 "+num(Math.round(views(p)))+" 人查":"");
  if(mode==="oldest")add("year",y?(y<500&&!/古墳|遺跡/.test(p.title)?"傳 ":"")+y+" 年":"");
  if(mode==="price")add("price",n===0?(/^(temple|castle|heritage)$/.test(p.kind)?"免費入內":"免費"):n?"¥"+num(n)+" 起":"");
  if(mode==="distance"&&p._km<9e4)add("km","離地圖中心 "+(p._km<1?Math.round(p._km*1000)+" m":p._km.toFixed(1)+" km"));
  if(t&&!p.more?.b?.length)add("tier",TIER[t]);
- add("fame",fameText(p.rank));
+ add("list",listsOf(p)[0]?.[0]);
+ if(q.nat>=.9)add("fame","全國名氣"+pct(q.nat));
  if(s&&s.walk<=40)add("sta",s.name+"站 走 "+s.walk+" 分");
  if(n===0)add("price",/^(temple|castle|heritage)$/.test(p.kind)?"免費入內":"免費");
- return out.slice(0,3);
+ return out.slice(0,2);
 }
-const whyLine=(p,mode)=>{const r=reasons(p,mode);return r.length?'<span class="pcard-why">'+r.map(([k,v])=>'<i data-w="'+k+'">'+esc(v)+'</i>').join("")+'</span>':"";};
-const PARTS=[["fame","名氣",60],["culture","文化財",15],["access","交通",10],["info","資料",15]];
-const bars=s=>'<div class="sc-bars">'+PARTS.map(([k,l,m])=>'<span>'+l+'</span><i><b style="width:'+Math.round(s[k]/m*100)+'%"></b></i><em>'+Math.round(s[k])+'/'+m+'</em>').join("")+'</div>';
+const whyLine=(p,mode)=>{const r=reasons(p,mode),h=chip(p)+mineTag(p)+r.map(([k,v])=>'<i data-w="'+k+'">'+esc(v)+'</i>').join("");return h?'<span class="pcard-why">'+h+'</span>':"";};
+const bar=(l,x,t)=>'<li><span>'+l+'</span><i><b style="width:'+Math.round((x||0)*100)+'%"></b></i><em>'+t+'</em></li>';
+function bars(p){
+ const s=score(p),f=p._fm,ls=[...tiers(p).slice(0,1).map(n=>TIER[n]),...listsOf(p).slice(0,3).map(l=>l[0])];if(p.restaurant?.michelin?.stars)ls.unshift("米其林 "+p.restaurant.michelin.stars+" 星");
+ return '<ul class="sc-bars">'+
+  bar("名氣",s.F,f&&views(p)?"日文每天 "+num(Math.round(f[0]))+" 人查・中英文 "+num(Math.round(f[1]))+" 人"+(pct(s.nat)?"（全國"+pct(s.nat)+"）":""):p.rank>1?"維基 "+p.rank+" 種語言介紹":"查不到資料")+
+  bar("公認",s.R,ls.length?esc(ls.join("、")):"沒有指定或入選名單（不扣分）")+'</ul>';
+}
+/* 自己的星等：景點與店家都能評，存在這台裝置 */
+function rateRow(p){
+ const n=mine(p);
+ return '<div class="my-rate" data-rate-row="'+esc(p.id)+'"><span>我的評分</span><div role="group" aria-label="我的評分">'+[1,2,3,4,5].map(i=>'<button type="button" data-rate="'+esc(p.id)+'" data-n="'+i+'" aria-pressed="'+(i<=n)+'" aria-label="'+i+' 星">'+(i<=n?"★":"☆")+'</button>').join("")+'</div>'+api.external(api.google(p.shop?p.title+" "+(p.address||p.pref):p.query||p.title),"遊客評論")+'</div>';
+}
 function scoreBlock(p){
- if(!facets||["dish","event","custom","osm"].includes(p.kind)||p.shop)return "";
- const s=score(p);return '<details class="sc-block"><summary>推薦分數 <strong>'+Math.round(s.total)+'</strong><small>看怎麼算</small></summary>'+bars(s)+'<p class="credit">名氣用維基百科語言版本數，交通用離車站直線距離。這不是遊客評分。</p></details>';
+ if(!facets||["dish","event","osm"].includes(p.kind))return "";
+ const s=p.shop||p.kind==="custom"?null:score(p),g=grade(s?.base);
+ if(!g)return '<section class="sc-card">'+(p.shop||p.kind==="custom"?"":'<p class="muted">'+(p._gone?'這裡已關閉或拆除，不建議專程前往。':'依據不足，本站不給分。')+'</p>')+rateRow(p)+'</section>';
+ return '<section class="sc-card" data-g="'+g[2]+'"><div class="sc-top"><strong>'+s.base+'</strong><div><b>'+g[1]+'</b><small>'+esc(place(p))+'</small></div></div>'+bars(p)+rateRow(p)+
+  '<details class="sc-how"><summary>怎麼算</summary><p>名氣是維基百科近 60 天每日瀏覽量，和全國、同類地點比；有文化財或入選名單再往上加，沒有不扣分。交通與票價不影響分數。這是本站計算，不是遊客評分。</p></details></section>';
 }
 /* ---------- 排序 ---------- */
 function sort(items,{mode="relevance",text=null,center=null,mix=false,boost=null}={}){
@@ -108,14 +177,15 @@ function sort(items,{mode="relevance",text=null,center=null,mix=false,boost=null
  if(mode==="name"){const t=new Map(items.map(p=>[p,String(p.title).replace(/^[^\p{L}\p{N}]+/u,"")]));return items.sort((a,b)=>t.get(a).localeCompare(t.get(b),"zh-Hant"));}
  const key=new Map();
  for(const p of items){
-  const s=score(p).total;let k=[s];
+  const s=total(p)+(mine(p)?(mine(p)-3)*8:0);let k=[s];
   if(mode==="distance"){p._km=center&&p.coords?km(center,p.coords):9e4;k=[-p._km];}
-  else if(mode==="popular")k=[p.rank||0,s];
+  else if(mode==="popular")k=[views(p)||(p.rank||0)/1e3,s];
   else if(mode==="culture")k=[top(p)?7-top(p):0,s];
   else if(mode==="station"){const t=staOf(p);k=[t?-t.walk-(p.kind==="transport"||/(車站|站|駅)$/.test(p.title)?500:0):-9999,s];}
   else if(mode==="oldest")k=[fx(p)[2]?-fx(p)[2]:-9999,s];
   else if(mode==="price"){const n=price(p);k=[n==null?-1e9:-n,s];}
-  else if(mode==="hidden"){const o=score(p),known=(p.rank||0)>=10;k=[(known?-100:0)+o.culture*2+o.access+o.info+(p.rank?3:0)-(NO_ENTRY.test(p.title)?100:0)];}
+  else if(mode==="mine")k=[mine(p)||-1,s];
+  else if(mode==="hidden"){const o=score(p),jp=p._fm&&p._fm[0]?below(ranks.all,p._fm[0])*weight(p):0;k=[p._gone?-9:jp*.55+o.R*.5-(o.foreign??0)*.7+(p.photo?.08:0)-(/^(hotel|transport)$/.test(p.kind)?.4:0)];}
   else if(text)k=[text(p)*10+s/10];
   else if(boost)k=[s+boost(p)];
   key.set(p,k);
@@ -187,6 +257,7 @@ function panel(){
   sec("類型",barList("kind",T.kind,pickAttr("kind")),"可複選")+
   (s.pref?sec(esc(s.pref)+"的市區",T.city.size?barList("city",T.city,pickAttr("city"),8):'<p class="muted">沒有市區資料</p>',"可複選")+(T.sta.size?sec("車站周邊",barList("sta",T.sta,pickAttr("sta"),8),"走路 10 分內"):""):
    sec("地區",region+barList("pref",T.pref,v=>'data-fd-pref="'+esc(v)+'"',8),"點縣市看市區與車站"))+
+  sec("推薦順序看重",'<div class="fd-chips">'+Object.entries(CARE).map(([k,l])=>'<button type="button" class="pick" data-care="'+k+'" aria-pressed="'+care.has(k)+'">'+l+'</button>').join("")+'</div>',"可複選，只影響排序")+
   sec("離車站",chips("walk",["5","10","20"],T.walk))+
   sec("文化財",chips("tier",[1,2,3,4,5,6],T.tier),"可複選")+
   sec("費用",chips("fee",["free","1000","3000","paid"],T.fee),"只算有資料的；寺社、城多半只有境內免費")+
@@ -203,7 +274,7 @@ function tokens(){
  el.innerHTML=show?used().flatMap(g=>[...f[g]].map(v=>'<button type="button" '+pickAttr(g)(v)+' aria-label="移除條件 '+esc(name(g,v))+'">'+esc(name(g,v))+'<span aria-hidden="true">×</span></button>')).join("")+'<button type="button" class="fd-clear" data-fd-clear="1">全部清除</button>':"";
 }
 function render(){tokens();if(open&&!api.usable())open=false;panel();tray();}
-function toggle(v){const was=open;open=v??!open;if(was!==open&&api?.state.pref)api.filterNow();else if(api)panel();}
+function toggle(v,quiet){const was=open;open=v??!open;if(quiet)return;if(was!==open&&api?.state.pref)api.filterNow();else if(api)panel();}
 function reset(){f=blank();more={};}
 /* 換地區時，市區與車站條件失效 */
 function dropArea(){f.city.clear();f.sta.clear();}
@@ -227,10 +298,11 @@ async function compare(){
  const shops=ps.every(p=>p.shop),P=window.ATLAS_PHOTOS||{};
  const best=(vals,dir)=>{const a=vals.filter(v=>v!=null&&v!=="");if(a.length<2)return -1;const b=dir>0?Math.max(...a):Math.min(...a);return a.filter(v=>v===b).length===a.length?-1:b;};
  const row=(label,cell,val,dir)=>{const v=val?ps.map(val):[],b=val?best(v,dir):-1,h=ps.map(cell);return h.every(x=>!x)?"":'<tr><th scope="row">'+label+'</th>'+ps.map((p,i)=>'<td'+(val&&b!==-1&&v[i]===b?' class="best"':"")+'>'+(h[i]||'<span class="muted">未收錄</span>')+'</td>').join("")+'</tr>';};
- const S=ps.map(p=>p.shop?null:score(p)),st=p=>p._st===undefined&&p.coords?(p._st=station(p.coords)||null):p._st;
+ const st=p=>p._st===undefined&&p.coords?(p._st=station(p.coords)||null):p._st;
  const photo=p=>{const ph=P[p.photo];return ph?'<img src="'+esc(ph.remote?(ph.small||ph.src):"./assets/"+ph.src)+'"'+(ph.alt?' data-alt="'+esc(ph.alt)+'"':"")+' alt="" loading="lazy">':"";};
  const html='<div class="cmp-scroll"><table class="cmp-table"><thead><tr><td></td>'+ps.map(p=>'<th scope="col">'+photo(p)+'<button type="button" data-place="'+esc(p.id)+'" data-cmp-go="1">'+esc(p.title)+'</button><small>'+esc([p.osmLabel||C.labels[p.kind],p.pref,city(p)||p.ward].filter(Boolean).join("・"))+'</small></th>').join("")+'</tr></thead><tbody>'+
-  (shops?"":row("推薦分數",p=>p.shop?"":'<strong class="cmp-num">'+Math.round(S[ps.indexOf(p)].total)+'</strong>'+bars(S[ps.indexOf(p)]),p=>p.shop?null:Math.round(S[ps.indexOf(p)].total),1))+
+  (shops?"":row("值得去",p=>{const g=p.shop?null:grade(score(p).base);return g?'<strong class="cmp-num">'+score(p).base+'</strong> '+g[1]+bars(p):"";},p=>p.shop?null:score(p).base,1))+
+  row("我的評分",p=>mine(p)?"★".repeat(mine(p)):"",p=>mine(p)||null,1)+
   row("最近車站",p=>{const s=st(p);return s?esc(s.name)+"站<br>走路約 "+s.walk+" 分"+(p.approx?"（位置為估計）":""):p.coords?"10 公里內沒有車站":"";},p=>st(p)?.walk??null,-1)+
   (shops?row("店型",p=>p.chain?"連鎖":"獨立店")+row("300 m 內同類店",p=>p.dense!=null?p.dense+" 間":"")+row("店家頁",p=>p.web?api.external(p.href,/^tabelog/.test(p.web)?"食べログ":"官網"):"")+row("地址",p=>esc(p.address||""))+
    row("評論與價位",p=>api.external(api.google(p.title+" "+(p.address||p.pref)),"Google 評論")):
@@ -248,6 +320,8 @@ function init(a){
  $("filter-open").addEventListener("click",()=>toggle());
  document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+  if(d.care){care.has(d.care)?care.delete(d.care):care.add(d.care);try{localStorage.setItem(CARE_KEY,JSON.stringify([...care]));}catch{}api.state.sort="relevance";$("sort").value="relevance";api.filterNow();return;}
+  if(d.rate){const p=C.placesById.get(d.rate);if(!p)return;const n=+d.n===mine(p)?0:+d.n;window.ATLAS_TRIP?.rate?.(p,n);const row=t.closest("[data-rate-row]");if(row)row.outerHTML=rateRow(p);const y=$("results").scrollTop;api.renderList();$("results").scrollTop=y;api.notify(n?"已評 "+n+" 星":"已取消評分");return;}
   if(d.fd){const n=["tier","era"].includes(d.fd)?+d.v:d.v,s=f[d.fd],one=d.fd==="walk"||d.fd==="fee";if(s.has(n))s.delete(n);else{if(one)s.clear();s.add(n);}api.filterNow();if((d.fd==="city"||d.fd==="sta")&&s.size)api.fitFiltered();}
   else if(d.fdMore){more[d.fdMore]=!more[d.fdMore];panel();}
   else if(d.fdPref!==undefined){api.setPlace("",d.fdPref);}
@@ -261,5 +335,7 @@ function init(a){
  $("cmp-dialog").addEventListener("click",e=>{if(e.target===$("cmp-dialog"))$("cmp-dialog").close();});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&open&&!$("cmp-dialog").open){e.stopPropagation();toggle(false);}},true);
 }
-window.ATLAS_FINDER={init,ok,active,reset,dropArea,render,toggle,sort,score,scoreBlock,whyLine,cmpBtn,station,around,city,price,SORTS,WHY,ready,usable:()=>api.usable(),get open(){return open;}};
+const snap=()=>Object.fromEntries(Object.entries(f).filter(([,s])=>s.size).map(([g,s])=>[g,[...s]]));
+const load=o=>{f=blank();for(const g in o)if(f[g])f[g]=new Set(o[g]);};
+window.ATLAS_FINDER={rateRow,mine,mineTag,snap,load,init,ok,active,reset,dropArea,render,toggle,sort,score,scoreBlock,whyLine,cmpBtn,station,around,city,price,SORTS,WHY,ready,usable:()=>api.usable(),get open(){return open;}};
 })();

@@ -282,7 +282,7 @@ function init({icon,esc,option,external,google,onPref,onPlace,onFailure,onAreaMo
    const count=by.get(r.key);if(!count)continue;
    const at=REGION_AT[r.key]||[(r.bounds[2]+r.bounds[3])/2,(r.bounds[0]+r.bounds[1])/2],label=count.toLocaleString("zh-TW"),name=REGION_SHORT[r.key]||r.name,wd=textW(name)*1.16+textW(label)*1.16+34;
    L.marker(at,{title:r.name+"："+label+" 個地點，點一下放大",icon:L.divIcon({className:"pref-pill region",iconSize:[wd,32],iconAnchor:[wd/2,16],html:"<span>"+esc(name)+"<b>"+label+"</b></span>"})})
-    .on("click",()=>map.fitBounds([[r.bounds[2],r.bounds[0]],[r.bounds[3],r.bounds[1]]],{maxZoom:7.5,animate:false})).addTo(pins);
+    .on("click",()=>glideBounds([[r.bounds[2],r.bounds[0]],[r.bounds[3],r.bounds[1]]],{maxZoom:7.5})).addTo(pins);
   }
  }
  /* 標籤放在該地區旁的海面，免得互相蓋住 */
@@ -309,6 +309,24 @@ function init({icon,esc,option,external,google,onPref,onPlace,onFailure,onAreaMo
   const p=id&&(visiblePlaces.find(x=>x.id===id));if(!p?.coords||!map._loaded)return;
   hoverRing=L.circleMarker(p.coords,{radius:19,color:"#e0453a",weight:4,fill:false,interactive:false}).addTo(map);
  }
+ /* 平滑移動：圖釘先淡出，地圖飛過去，到了再淡入。分頁在背景或使用者要求減少動態時直接到位 */
+ const calm=matchMedia("(prefers-reduced-motion:reduce)");
+ let flight=0,auto=false;
+ function glide(center,zoom,{seconds=0}={}){
+  const el=map.getContainer(),to=L.latLng(center),n=++flight,byPref=auto;zoom=map._limitZoom(zoom);
+  if(!map._loaded||calm.matches||document.hidden){map.setView(to,zoom,{animate:false});return;}
+  const far=km([map.getCenter().lat,map.getCenter().lng],[to.lat,to.lng]);
+  if(far<.03&&Math.abs(zoom-map.getZoom())<.05){map.setView(to,zoom,{animate:false});return;}
+  const s=seconds||Math.min(1.25,.55+Math.log10(1+far)*.22);
+  el.classList.add("gliding");map.flyTo(to,zoom,{duration:s,easeLinearity:.28});
+  const done=()=>{if(n===flight)el.classList.remove("gliding");map.off("moveend",done);};map.on("moveend",done);
+  /* 動畫被瀏覽器節流時的保險 */
+  setTimeout(()=>{if(n===flight&&el.classList.contains("gliding")){auto=byPref;map.stop();auto=byPref;map.setView(to,zoom,{animate:false});el.classList.remove("gliding");}},s*1000+900);
+ }
+ const glideBounds=(b,o={})=>{
+  b=L.latLngBounds(b);if(!map._loaded){map.fitBounds(b,{...o,animate:false});return;}
+  const v=map._getBoundsCenterZoom(b,o);glide(v.center,Math.min(v.zoom,o.maxZoom??99),o);
+ };
  /* 選縣市：框住該縣最有名的一群地點，而不是縣的幾何中心（多半是山區） */
  /* 手機清單模式地圖藏著（尺寸 0）時，框選算不準：先記下，地圖顯示後（resize）再做 */
  let deferred=null;
@@ -316,19 +334,21 @@ function init({icon,esc,option,external,google,onPref,onPlace,onFailure,onAreaMo
  const hiddenNow=()=>{const el=map.getContainer(),off=!el.clientWidth||!el.clientHeight;if(!off&&!map._loaded)map._sizeChanged=true;return off;};
  function centerPref(center){
   if(hiddenNow()){deferred=()=>centerPref(center);return;}
-  deferred=null;
+  deferred=null;auto=true;
+  /* 第一次打開地圖：從全日本飛進去 */
+  if(!map._loaded)map.setView([36.82,137.83],6,{animate:false});auto=true;
   const pf=window.ATLAS.prefs.find(x=>x.center===center||(x.center[0]===center[0]&&x.center[1]===center[1]));
   const ps=pf?(window.ATLAS_CATALOG?.places||[]).filter(p=>p.pref===pf.name&&p.coords&&!p.approx&&!p.temp&&p.rank).sort((a,b)=>b.rank-a.rank).slice(0,30):[];
-  if(ps.length<6){map.setView(center,9,{animate:false});return;}
+  if(ps.length<6){glide(center,9);return;}
   const mid=i=>ps.map(p=>p.coords[i]).sort((a,b)=>a-b)[ps.length>>1],m=[mid(0),mid(1)];
   const near=ps.map(p=>[km(m,p.coords),p.coords]).sort((a,b)=>a[0]-b[0]).slice(0,Math.ceil(ps.length*.6)).map(x=>x[1]);
-  map.fitBounds(L.latLngBounds(near),{maxZoom:13.5,padding:[50,60],animate:false});
+  glideBounds(near,{maxZoom:13.5,padding:[50,60]});
  }
  const tripLayer=L.layerGroup().addTo(map);
  function showTrip(items){
   tripLayer.clearLayers();visible(items,null);
   items.forEach((p,i)=>{if(!p.coords)return;L.marker(p.coords,{title:(i+1)+". "+p.title,icon:L.divIcon({className:"trip-marker",iconSize:[38,38],iconAnchor:[19,19],html:'<span>'+(i+1)+'</span>'})}).on("click",()=>onPlace(p.id,"map")).addTo(tripLayer);if(i&&items[i-1].coords)L.polyline([items[i-1].coords,p.coords],{dashArray:"5 7",color:"#245343"}).bindTooltip("行程序列直線示意；實際交通請開導航").addTo(tripLayer);});
-  const positioned=items.filter(p=>p.coords);if(positioned.length)map.fitBounds(L.latLngBounds(positioned.map(p=>p.coords)),{maxZoom:15,padding:[60,100],animate:false});
+  const positioned=items.filter(p=>p.coords);if(positioned.length)glideBounds(positioned.map(p=>p.coords),{maxZoom:15,padding:[60,100]});
  }
 
  /* 地圖中心落在哪個都道府縣（用縣界判斷；海上回傳空字串） */
@@ -345,7 +365,7 @@ function init({icon,esc,option,external,google,onPref,onPlace,onFailure,onAreaMo
   nearbyFocus=p;
   /* 手機看清單時地圖是隱藏的（尺寸 0），此時移動會讓底圖出錯；等地圖打開再移 */
   if(hiddenNow()){deferred=()=>focus(p);return true;}
-  deferred=null;map.setView(p.coords,Math.max(map._loaded?map.getZoom():0,14),{animate:false});pinRender();
+  deferred=null;glide(p.coords,Math.max(map._loaded?map.getZoom():0,14),{seconds:.7});pinRender();
   return true;
  }
  function visit(v){
@@ -354,8 +374,8 @@ function init({icon,esc,option,external,google,onPref,onPlace,onFailure,onAreaMo
   deferred=null;
   if(v){
    const distance=v.width/185000;
-   map.fitBounds([[v.center[0]-distance*.67,v.center[1]-distance],[v.center[0]+distance*.67,v.center[1]+distance]],{maxZoom:15,padding:[16,25],animate:false});
-  }else map.setView([36.82,137.83],5,{animate:false});
+   glideBounds([[v.center[0]-distance*.67,v.center[1]-distance],[v.center[0]+distance*.67,v.center[1]+distance]],{maxZoom:15,padding:[16,25]});
+  }else glide([36.82,137.83],5);
  }
  function showStation(record){
   if(!record)return;
@@ -365,11 +385,11 @@ function init({icon,esc,option,external,google,onPref,onPlace,onFailure,onAreaMo
   map.setView(record.coords,Math.max(14,map.getZoom()),{animate:false});
   L.popup().setLatLng(record.coords).setContent("<strong>"+esc(name)+"</strong><p>"+esc(line)+"</p>"+external(google(query),"開啟 Google Maps ↗")).openOn(map);
  }
- map.on("moveend",()=>{updateRail();pinRender();onAreaMove?.();});
+ map.on("moveend",()=>{const byPref=auto;auto=false;updateRail();pinRender();onAreaMove?.(byPref);});
  byId("base").addEventListener("change",e=>base(e.target.value));
  byId("line-filter").addEventListener("change",e=>{lineQuery=e.target.value;renderLines();
   /* 選的線不在畫面內就移過去 */
-  const b=L.latLngBounds(local.l.filter(r=>lineQuery&&r[1]+"｜"+r[2]===lineQuery).flatMap(r=>r[3]));if(b.isValid()&&!map.getBounds().pad(-.15).intersects(b))map.fitBounds(b,{maxZoom:13,padding:[40,40],animate:false});});
+  const b=L.latLngBounds(local.l.filter(r=>lineQuery&&r[1]+"｜"+r[2]===lineQuery).flatMap(r=>r[3]));if(b.isValid()&&!map.getBounds().pad(-.15).intersects(b))glideBounds(b,{maxZoom:13,padding:[40,40]});});
  ["layer-rail","layer-station","layer-boundary"].forEach(k=>byId(k).addEventListener("change",()=>{syncLayers();renderLines();}));
  fetch("./assets/prefectures.json").then(r=>{if(!r.ok)throw Error(r.status);return r.json();})
  .then(d=>{prefShapes=d.features;prefectures.addData(d);syncLayers();})
@@ -378,7 +398,7 @@ function init({icon,esc,option,external,google,onPref,onPlace,onFailure,onAreaMo
  return {map,pins,get vector(){return vec;},visible,focus,visit,showStation,localStations,km,showTrip,clearFocus:()=>{selected=null;nearbyFocus=null;tripLayer.clearLayers();pinRender();},
   /* 手機清單模式時地圖藏著（尺寸 0）：顯示後補設視角，否則畫面會偏到角落 */
   resize:()=>{const run=()=>{const f=deferred;deferred=null;f();};if(!map._loaded){map.invalidateSize();if(hiddenNow())return;deferred?run():visit(null);return;}const prev=map.getSize(),c=map.getCenter(),z=map.getZoom();map.invalidateSize({pan:false,debounceMoveend:true});if(hiddenNow())return;if(!prev.x||!prev.y){if(deferred)run();else map.setView(c,z,{animate:false});}},
-  hover,prefAt,center:centerPref,bounds:()=>map.getBounds(),
+  hover,prefAt,glide,center:centerPref,bounds:()=>map.getBounds(),
   get zoom(){return map.getZoom();}
  };
 }

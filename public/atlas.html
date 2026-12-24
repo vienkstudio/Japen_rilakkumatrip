@@ -5,30 +5,30 @@
 <meta name="theme-color" content="#17583c">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="日本圖鑑"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="description" content="日本景點、美食、購物與每日行程規劃：找點、排順序、看交通時間與路線；可切換拉拉熊主題包。">
+<meta name="description" content="還沒決定去哪、什麼時候去日本？依月份、天數與喜好推薦地方，比較煙火、演唱會、動漫活動與跟團價格，再排成每日行程。">
 <title>日本旅遊圖鑑</title>
 <link rel="icon" href="./assets/app-icon-32.png?v=1" sizes="32x32" type="image/png"><link rel="icon" href="./assets/app-icon.svg?v=1" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="./assets/app-icon-180.png?v=1">
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin><link rel="stylesheet" href="./assets/leaflet.css"><link rel="stylesheet" href="./assets/style.css?v=10">
-<link rel="stylesheet" href="./assets/tasks.css?v=11"><link rel="stylesheet" href="./assets/layout.css?v=4"><link rel="stylesheet" href="./assets/trip.css?v=4"><link rel="stylesheet" href="./assets/ux.css?v=3"><link rel="stylesheet" href="./assets/ui.css?v=24">
+<link rel="stylesheet" href="./assets/tasks.css?v=11"><link rel="stylesheet" href="./assets/layout.css?v=4"><link rel="stylesheet" href="./assets/trip.css?v=4"><link rel="stylesheet" href="./assets/ux.css?v=3"><link rel="stylesheet" href="./assets/ui.css?v=33"><link rel="stylesheet" href="./assets/decide.css?v=1">
 <script defer src="./assets/leaflet.js"></script><script defer src="./assets/data.js"></script><script defer src="./assets/photos.js"></script>
 <script defer src="./assets/rail-grid.js"></script><script defer src="./assets/travel-details.js?v=3"></script><script defer src="./assets/culture-data.js?v=10"></script>
-<script defer src="./assets/catalog.js?v=4"></script><script defer src="./assets/place-geocode.js?v=3"></script><script defer src="./assets/name-fixes.js?v=2"></script><script defer src="./assets/general-places.js?v=1"></script><script defer src="./assets/general.js?v=34"></script><script defer src="./assets/culture.js?v=10"></script>
-<script defer src="./assets/task-data.js?v=10"></script><script defer src="./assets/planning-data.js?v=10"></script><script defer src="./assets/tasks.js?v=16"></script><script defer src="./assets/planner.js?v=10"></script><script defer src="./assets/trip.js?v=8"></script><script defer src="./assets/live.js?v=11"></script>
-<script defer src="./assets/config.js?v=1"></script><script defer src="./assets/fireworks-data.js?v=3"></script><script defer src="./assets/google-places.js?v=2"></script><script defer src="./assets/events.js?v=6"></script><script defer src="./assets/shops.js?v=12"></script>
-<script defer src="./assets/icons.js?v=4"></script><script defer src="./assets/map-style.js?v=3"></script><script defer src="./assets/map.js?v=41"></script><script defer src="./assets/finder.js?v=7"></script><script defer src="./assets/app.js?v=45"></script><script defer src="./assets/install.js?v=1"></script>
+<script defer src="./assets/catalog.js?v=4"></script><script defer src="./assets/place-geocode.js?v=3"></script><script defer src="./assets/name-fixes.js?v=2"></script><script defer src="./assets/general-places.js?v=1"></script><script defer src="./assets/general.js?v=35"></script><script defer src="./assets/culture.js?v=10"></script>
+<script defer src="./assets/task-data.js?v=10"></script><script defer src="./assets/planning-data.js?v=10"></script><script defer src="./assets/tasks.js?v=20"></script><script defer src="./assets/planner.js?v=10"></script><script defer src="./assets/trip.js?v=11"></script><script defer src="./assets/live.js?v=11"></script>
+<script defer src="./assets/config.js?v=1"></script><script defer src="./assets/fireworks-data.js?v=3"></script><script defer src="./assets/google-usage.js?v=3"></script><script defer src="./assets/google-places.js?v=3"></script><script defer src="./assets/events.js?v=8"></script><script defer src="./assets/shops.js?v=18"></script>
+<script defer src="./assets/icons.js?v=7"></script><script defer src="./assets/map-style.js?v=3"></script><script defer src="./assets/map.js?v=43"></script><script defer src="./assets/finder.js?v=14"></script><script defer src="./assets/season-data.js?v=1"></script><script defer src="./assets/decide.js?v=1"></script><script defer src="./assets/app.js?v=62"></script><script defer src="./assets/reel.js?v=5"></script><script defer src="./assets/back.js?v=6"></script><script defer src="./assets/install.js?v=1"></script>
 </head><body>
 <a class="skip" href="#search">跳到搜尋</a>
 <header class="app-header">
-<a class="brand" href="./atlas.html" aria-label="日本旅遊圖鑑首頁"><img id="brand-logo" src="./assets/app-icon.svg?v=1" alt="" width="48" height="48"><span><strong>日本旅遊圖鑑</strong><small id="brand-sub">景點・美食・行程</small></span></a>
+<a class="brand" href="./atlas.html" aria-label="日本旅遊圖鑑首頁"><img id="brand-logo" src="./assets/app-icon.svg?v=1" alt="" width="48" height="48"><span><strong>日本旅遊圖鑑</strong><small id="brand-sub">還沒決定去哪，從這裡開始</small></span></a>
 <nav id="nav" class="main-nav" aria-label="主要功能">
-<button type="button" data-nav="explore" aria-current="page"><span data-icon="navExplore"></span>探索</button>
-<button type="button" data-nav="shopping"><span data-icon="navShop"></span>買物</button>
-<button type="button" data-nav="calendar"><span data-icon="navEvent"></span>活動</button>
-<button type="button" data-nav="food"><span data-icon="navFood"></span>美食</button>
+<button type="button" data-nav="explore" aria-current="page"><span data-icon="navExplore"></span>靈感</button>
+<button type="button" data-nav="calendar"><span data-icon="navEvent"></span>當季</button>
+<button type="button" data-nav="tours"><span data-icon="navTour"></span>跟團</button>
+<button type="button" data-nav="saved"><span data-icon="navHeart"></span>收藏<span id="saved-count" class="count"></span></button>
 <button type="button" data-nav="routes"><span data-icon="navTrip"></span>行程</button>
 </nav>
-<div class="header-tools"><button type="button" id="install-app" data-install="1" class="install-app"><span data-icon="download"></span><span>安裝</span></button><button type="button" id="theme-toggle" class="theme-toggle" aria-pressed="false" title="切換拉拉熊主題包"><span class="theme-dot"></span><span class="tool-text">拉拉熊主題</span></button><button type="button" data-nav="saved" aria-label="收藏與去過紀錄"><span data-icon="heart"></span><span class="tool-text">收藏</span><span id="saved-count" class="count"></span></button><button id="about" type="button" aria-label="資料來源"><span data-icon="info"></span></button></div>
+<div class="header-tools"><button type="button" id="install-app" data-install="1" class="install-app"><span data-icon="download"></span><span>安裝</span></button><button type="button" id="theme-toggle" class="theme-toggle" aria-pressed="false" title="切換拉拉熊主題包"><span class="theme-dot"></span><span class="tool-text">拉拉熊主題</span></button><button id="about" type="button" aria-label="資料來源"><span data-icon="info"></span></button></div>
 </header>
 <section class="trip-scope" id="trip-scope" aria-label="整趟旅行與目前檢視條件"><details id="trip-scope-details" open><summary><span id="trip-summary">設定整趟旅行起訖</span><span>調整</span></summary><div class="scope-controls">
 <label class="scope-start"><span>旅行開始（日本）</span><input id="trip-start" type="date" aria-label="旅行開始日期"></label>
@@ -40,8 +40,12 @@
 <main class="workspace" id="workspace" data-mobile="list" data-map="on">
 <aside class="browse" aria-label="搜尋與旅行選擇">
 <section class="browse-head" id="browse-head">
-<div class="browse-title-row"><div><div class="app-kicker"><span data-icon="map"></span><span id="scope-label">日本全區</span></div><h1 id="workspace-title">今天想去哪裡？</h1></div><button id="toggle-map" type="button" class="view-toggle" aria-pressed="true"><span data-icon="map"></span><span>地圖</span></button></div>
+<button type="button" id="back-main" class="back-main" data-back="1" hidden><span data-icon="back"></span><span></span></button>
+<div id="hero-stage" class="hero-stage" aria-hidden="true"></div>
+<div class="browse-title-row"><div><div class="app-kicker"><span data-icon="map"></span><span id="scope-label">日本全區</span></div><h1 id="workspace-title">還沒決定去哪？我們幫你挑</h1></div><button id="toggle-map" type="button" class="view-toggle" aria-pressed="true"><span data-icon="map"></span><span>地圖</span></button></div>
+<div id="pick-box" class="pick-box"></div>
 <div class="search-row"><select id="pref" aria-label="目前搜尋城市或都道府縣"></select><div class="search-field"><span data-icon="search"></span><input type="search" id="search" placeholder="例：大阪 壽司、清水寺、煙火" aria-label="搜尋商品作品地點與活動" autocomplete="off"><button id="clear-search" type="button" aria-label="清空搜尋" hidden>×</button><kbd>/</kbd></div></div>
+<button type="button" id="hero-cap" class="hero-cap" data-reel="" hidden></button>
 <div id="explore-filters">
 <div class="kind-bar" id="kind-bar"><div id="chips" class="chips" aria-label="地點類型"></div><button type="button" id="chips-more" class="chips-more" aria-expanded="false" aria-controls="chips">更多</button></div>
 </div>
@@ -65,7 +69,8 @@
 </aside>
 <section class="map-pane" id="map-pane" aria-label="地點與行程地圖">
 <div id="map" role="region" aria-label="日本地點與鐵路互動地圖"></div>
-<div class="map-top"><label class="map-select"><select id="view" aria-label="地圖地區"></select></label><button type="button" id="this-area" aria-pressed="true">清單跟著地圖</button><button type="button" id="layers-button" aria-expanded="false" aria-controls="layer-box"><span data-icon="layers"></span><span>圖層</span></button></div>
+<div class="map-top"><button type="button" class="back-map" data-back="1" hidden><span data-icon="back"></span><span></span></button><label class="map-select"><select id="view" aria-label="地圖地區"></select></label><button type="button" id="this-area" aria-pressed="true">清單跟著地圖</button><button type="button" id="layers-button" aria-expanded="false" aria-controls="layer-box"><span data-icon="layers"></span><span>圖層</span></button></div>
+<div id="map-title" class="map-title" aria-hidden="true"></div>
 <div id="map-summary" class="map-summary" aria-live="polite"></div>
 <div class="map-legend" aria-label="地圖圖例"><span><i class="legend-shop"></i>店家</span><span><i class="legend-culture"></i>古蹟</span><span><i class="legend-craft"></i>體驗</span><span><i class="legend-event"></i>活動</span><span><i class="legend-food"></i>美食</span></div>
 <div class="layer-box" id="layer-box" hidden><div class="layer-heading"><strong>地圖顯示</strong><button id="close-layers" type="button" aria-label="收起圖層設定">完成</button></div>
@@ -74,12 +79,15 @@
 <label>指定鐵路線<select id="line-filter"><option value="">全部線路</option></select></label><p>鐵路圖層可辨認站線，班次與末班車請開交通來源。</p></div>
 <p id="map-status" class="map-status" aria-live="polite" hidden></p><div class="map-card" id="map-card"></div>
 </section>
-<aside class="detail" id="detail" aria-label="詳細資料" hidden><div class="detail-head"><span id="detail-label"></span><button id="close-detail" type="button" aria-label="關閉詳情"><span data-icon="close"></span></button></div><div id="detail-content" class="detail-content"></div></aside>
+<aside class="detail" id="detail" aria-label="詳細資料" hidden><div class="detail-head"><button type="button" class="back-detail" data-back="1" hidden><span data-icon="back"></span><span></span></button><span id="detail-label"></span><button id="close-detail" type="button" aria-label="關閉詳情"><span data-icon="close"></span></button></div><div id="detail-content" class="detail-content"></div></aside>
 </main>
 <div id="sheet-backdrop" class="sheet-backdrop" aria-hidden="true"></div>
+<section id="reel" class="reel" aria-label="滑著逛：圖片與短影片" hidden><div class="reel-top"><button type="button" class="reel-x" data-reel-close="1" aria-label="關閉"><span data-icon="close"></span></button><div id="reel-bar" class="reel-bar" role="group" aria-label="換縣市"></div></div><div id="reel-feed" class="reel-feed" tabindex="0"></div></section>
 <div id="switcher" class="switcher"><button type="button" data-mode="list" aria-pressed="true"><span data-icon="list"></span>看清單</button><button type="button" data-mode="map" aria-pressed="false"><span data-icon="map"></span>看地圖</button></div>
 <dialog id="photo-dialog" aria-labelledby="photo-title"><div class="light-head"><h2 id="photo-title">照片</h2><button id="close-photo" type="button" aria-label="關閉照片">×</button></div><div id="photo-content"></div></dialog>
 <dialog id="install-dialog" class="cmp-dialog install-dialog" aria-labelledby="install-title"><div class="light-head"><h2 id="install-title">安裝成 APP</h2><button type="button" data-install-close="1" aria-label="關閉">×</button></div><div id="install-content"></div></dialog>
+<dialog id="gp-dialog" class="cmp-dialog gu-dialog" aria-labelledby="gp-dialog-title"><div class="light-head"><h2 id="gp-dialog-title">Google 評論</h2><button type="button" data-gu-close="1" aria-label="關閉">×</button></div><div id="gp-dialog-content"></div></dialog>
+<dialog id="gp-alert" class="cmp-dialog gu-alert" aria-labelledby="gp-alert-title"><div class="light-head"><h2 id="gp-alert-title">Google 免費額度</h2><button type="button" data-gu-close="1" aria-label="關閉">×</button></div><div id="gp-alert-content"></div></dialog>
 <dialog id="cmp-dialog" class="cmp-dialog" aria-labelledby="cmp-title"><div class="light-head"><h2 id="cmp-title">並排比較</h2><button type="button" data-cmp-close="1" aria-label="關閉比較">×</button></div><div id="cmp-content"></div></dialog>
 <div id="toast" class="status-toast" role="status" hidden></div>
 <noscript><p class="noscript">請啟用 JavaScript 使用搜尋與行程。</p></noscript>

@@ -236,6 +236,12 @@ function dedupe() {
     const a = b.national && b.kind === "experience" ? exp.get(b.title + "|" + b.pref) : null;
     if (a) { gone.add(b.id); C.placesById.set(b.id, a); }
   }
+  /* 官方店與認證店名錄是同一家（電話相同）：留官方店，店名用名錄的完整名稱（審查 N16） */
+  const tel = p => String(p.tel || "").replace(/\D/g, ""), shop = new Map(C.places.filter(p => p.kind === "official" && tel(p)).map(p => [tel(p), p]));
+  for (const b of C.places) {
+    const a = b.kind === "rilanowa" ? shop.get(tel(b)) : null; if (!a) continue;
+    gone.add(b.id); C.placesById.set(b.id, a); a.aliases = [a.aliases, a.title, b.japanese].filter(Boolean).join(" "); a.title = b.title; a.japanese = b.japanese || a.japanese; a.address ||= b.address; a.coords ||= b.coords;
+  }
   for (const list of groups.values()) {
     if (list.length < 2) continue;
     list.sort((a, b) => prio(b) - prio(a));

@@ -327,7 +327,7 @@ function render() {
   const wd = d => "日一二三四五六"[new Date(d + "T00:00:00Z").getUTCDay()];
   let html = '<div class="tp">';
   /* 還沒有任何內容：只教三步驟，其餘控制項先不出現 */
-  if (!ds.length && !local.trip.length) return {count: 0, html: html + '<section class="tp-start"><h3>三步排好日本行程</h3><ol><li>設定旅行日期，自動分成每一天</li><li>在探索、美食按 ＋ 把地點加進來</li><li>拖曳調整順序，看交通時間與路線</li></ol><div class="btns">' + btn("tp-setrange", "1", "設定旅行日期", "btn primary", "calendar") + btn("nav", "explore", "先找景點", "btn", "compass") + btn("plan-mode", "templates", "套用路線範本", "btn", "route") + '</div><p>已有備份？' + btn("tp-import", "1", "匯入 JSON", "linkish") + "</p></section></div>"};
+  if (!ds.length && !local.trip.length) return {count: 0, html: html + '<section class="tp-start"><h3>三步排好日本行程</h3><ol><li>設定旅行日期，自動分成每一天</li><li>在靈感、美食按 ＋ 把地點加進來</li><li>拖曳調整順序，看交通時間與路線</li></ol><div class="btns">' + btn("tp-setrange", "1", "設定旅行日期", "btn primary", "calendar") + btn("nav", "explore", "先找景點", "btn", "compass") + btn("plan-mode", "templates", "套用路線範本", "btn", "route") + '</div><p>已有備份？' + btn("tp-import", "1", "匯入 JSON", "linkish") + "</p></section></div>"};
   if (!ds.length) html += '<div class="tp-setrange"><strong>先設定旅行日期</strong><p class="muted">日期與頁面頂部「整趟旅行起訖」同一組，設定後自動分成每日行程。</p>' + btn("tp-setrange", "1", "設定旅行日期", "btn primary", "calendar") + "</div>";
   html += '<nav class="tp-days" aria-label="選擇日期">' + '<button type="button" class="tp-daytab' + (day === "__all" ? " on" : "") + '" data-tp-day="__all" data-drop-day="">全程</button>' +
     tabs.map((d, i) => { const n = rowsOn(d).filter(active).length; return '<button type="button" class="tp-daytab' + (day === d ? " on" : "") + '" data-tp-day="' + d + '" data-drop-day="' + d + '"><b>' + (ds.length ? "第" + (i + 1) + "天" : d.slice(5)) + "</b><small>" + d.slice(5).replace("-", "/") + "（" + wd(d) + "）" + (n ? "・" + n : "") + "</small></button>"; }).join("") +
@@ -505,10 +505,14 @@ function visitLog(p) {
   const field = (k, label, type) => "<label>" + label + '<input type="' + type + '" data-vlog="' + esc(p.id) + '" data-vlog-field="' + k + '" value="' + esc(v[k] ?? "") + '"' + (type === "number" ? ' min="0" step="100"' : "") + "></label>";
   setTimeout(async () => { const box = document.querySelector('[data-vlog-photos="' + CSS.escape(p.id) + '"]'); if (!box) return; for (const key of v.photos || []) { const b = await getPhoto(key); if (b) { const img = new Image(); img.src = URL.createObjectURL(b); img.alt = "參訪照片"; box.appendChild(img); } } }, 0);
   return '<section class="visit-log"><h3>我的參訪紀錄</h3><div class="tp-grid">' + field("date", "去的日期", "date") +
-    '<label>評分<select data-vlog="' + esc(p.id) + '" data-vlog-field="rating"><option value="">未評</option>' + [5, 4, 3, 2, 1].map(n => '<option value="' + n + '"' + (String(v.rating) === String(n) ? " selected" : "") + ">" + "★".repeat(n) + "</option>").join("") + "</select></label>" +
     field("cost", "實際花費（日圓）", "number") + '</div><label class="tp-note-label">心得<textarea data-vlog="' + esc(p.id) + '" data-vlog-field="memo" rows="3" placeholder="排隊多久、推薦什麼、下次想再來…">' + esc(v.memo || "") + "</textarea></label>" +
     '<div class="vlog-photos" data-vlog-photos="' + esc(p.id) + '"></div><label class="btn vlog-upload">' + icon("image") + '加照片<input type="file" accept="image/*" multiple data-vlog-file="' + esc(p.id) + '" hidden></label><p class="muted">照片只存在這台裝置的瀏覽器，不會上傳。</p></section>';
 }
+
+/* 自己的星等：店家編號會隨資料更新變動，改用「縣市＋店名」當鍵 */
+const rateKey = p => p.shop ? "shop:" + p.pref + ":" + p.title : p.id;
+const rating = p => local?.visitLog?.[rateKey(p)]?.rating || 0;
+function rate(p, n) { const v = ((local.visitLog ||= {})[rateKey(p)] ||= {}); if (n) v.rating = String(n); else delete v.rating; if (!Object.keys(v).length) delete local.visitLog[rateKey(p)]; save(); }
 
 /* ---------- 匯入匯出、分享、同步 ---------- */
 const STORE_PREFIX = "japan-atlas-";
@@ -543,7 +547,7 @@ async function readShared() {
   if (!location.hash.startsWith("#trip=")) return;
   try {
     const data = await unpack(location.hash.slice(6));
-    history.replaceState(null, "", location.pathname + location.search);
+    history.replaceState(history.state, "", location.pathname + location.search);
     dialog('<div class="tp-form"><h2>收到分享的行程</h2><p>' + esc((data.start || "") + (data.end ? " 至 " + data.end : "")) + "・" + data.rows.length + " 站</p><ol class=\"tp-mini\">" + data.rows.slice(0, 8).map(r => "<li>" + esc((r.d ? r.d.slice(5) + " " : "") + (r.s ? r.s + " " : "") + r.t) + "</li>").join("") + "</ol>" +
       '<div class="tp-dialog-actions"><button type="button" class="btn" data-tp-close="1">不要</button>' + btn("tp-shared", "append", "加到我的行程", "btn") + btn("tp-shared", "replace", "取代我的行程", "btn primary") + "</div></div>");
     TV.shared = data;
@@ -673,5 +677,5 @@ if (window.ATLAS_TASKS) {
   T.tripItems = () => [];
   T.placeExtra = p => inTrip(p.id) + origExtra(p) + visitLog(p) + (p.kind === "custom" ? '<div class="detail-actions">' + btn("remove-custom", p.id, "刪除這個自訂地點", "btn danger") + "</div>" : "");
 }
-window.ATLAS_TRIP = {inTripIds,homeStrip, pickLocation, addDialog, wanted: id => local?.visits?.[id] === "want", render, drawMap};
+window.ATLAS_TRIP = {rating, rate, inTripIds,homeStrip, pickLocation, addDialog, wanted: id => local?.visits?.[id] === "want", render, drawMap};
 })();

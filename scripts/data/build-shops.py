@@ -76,7 +76,7 @@ for p,g,n,la,lo,cf,web,tel,ad,loc,br in out:
         elif loc not in ad: ad=re.sub(r"^"+re.escape(city),loc,ad)
     elif not ad: ad=loc
     web=re.sub(r"^https?://(www\.)?","",web.split("?")[0]).rstrip("/")
-    if re.search(r"facebook|instagram\.com$|google\.",web) or len(web)>70:web=""
+    if re.search(r"facebook|instagram\.com$|google\.|youtu\.?be|bit\.ly|goo\.gl|lin\.ee|linktr\.ee|wikipedia|mercari|amazon\.|foursquare|tripadvisor",web) or len(web)>70:web=""
     chain=1 if (cnt[stem(n)]>=8 and len(stem(n))>=2) or (br and brand[key(br)]>=8) else 0
     B[p,g].append([n,round(la,5),round(lo,5),ad[:48],web,chain])
 idx=collections.defaultdict(dict);tot=0

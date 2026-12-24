@@ -31,7 +31,7 @@ for(const p of C.places.filter(p=>p.experience?.id.startsWith('culture-taiko-lab
 }
 const photoAssignments={'heritage-todaiji':'todaiji-daibutsuden','heritage-himeji':'himeji-castle','jorinji-chichibu':'chichibu-jorinji','tenranzan':'hanno-tenranzan','ujibashi':'uji-bridge'};
 for(const [id,photo] of Object.entries(photoAssignments)){const p=C.placesById.get(id);if(p)p.photo=photo;}
-let api,mode='products',purpose='personal',shoppingDates='trip',food={cuisine:'',meal:'',budget:'',stars:''},planMode='mine';
+let api,mode='places',spot='',purpose='personal',shoppingDates='trip',food={cuisine:'',meal:'',budget:'',stars:''},planMode='mine';
 const storeKey='japan-atlas-tasks-v1';
 let local={visits:{},purchase:[],watch:[],trip:[],rate:''};
 try{local={...local,...JSON.parse(localStorage.getItem(storeKey)||'{}')};}catch{}
@@ -60,6 +60,19 @@ function productLocations(p){
  return notice('尚無指定款實體分店取扱證據；不會任取一般官方店當販售店。可核對上方線上通路，或追蹤官方後續公告。');
 }
 
+/* 一般購物：本站收錄的購物地點＋全日本都有的連鎖店（連鎖店開 Google 地圖找最近分店） */
+const SPOTS=[['street','商店街・市場',/商店街|市場|通り|通$|筋|横丁|橫丁|仲見世|地下街|アーケード|本通/],['outlet','暢貨中心',/アウトレット|outlet|暢貨|premium/i],['mall','百貨・商場',/百貨|デパート|高島屋|大丸|三越|伊勢丹|阪急|阪神|近鉄|そごう|西武|東急|小田急|京王|松坂屋|丸井|イオン|永旺|ららぽーと|LaLaport|パルコ|PARCO|モール|mall|プラザ|plaza|購物|広場|廣場|SIX|ルミネ|アトレ|マルイ|センター|倉庫|city/i]];
+const CHAINS=[['藥妝',['マツモトキヨシ','松本清'],['スギ薬局','杉藥局'],['ドン・キホーテ','唐吉訶德']],['電器',['ヨドバシカメラ','友都八喜'],['ビックカメラ','BicCamera']],['服飾',['ユニクロ','UNIQLO'],['GU','GU'],['しまむら','思夢樂']],['雜貨',['ダイソー','大創'],['3COINS','3COINS'],['LOFT','LOFT'],['ハンズ','Hands'],['無印良品','無印良品']],['角色',['キデイランド','KIDDY LAND'],['ポケモンセンター','寶可夢中心'],['アニメイト','animate']],['超市',['業務スーパー','業務超市'],['イオン','永旺'],['成城石井','成城石井']]];
+const shopSpot=p=>{const n=p.title+' '+(p.japanese||'');return SPOTS.find(s=>s[2].test(n))?.[0]||'gift';};
+function placesView(){
+ const F=window.ATLAS_FINDER,app=window.ATLAS_APP,all=C.places.filter(p=>!p.temp&&p.kind==='shopping'&&scoped(p.pref)),n=k=>all.filter(p=>shopSpot(p)===k).length;
+ const items=F.sort(all.filter(p=>!spot||shopSpot(p)===spot),{mode:api.state.sort,mix:false}),where=api.state.pref||'日本';
+ const pick=[['','全部',all.length],...SPOTS.map(s=>[s[0],s[1],n(s[0])]),['gift','伴手禮・專門店',n('gift')]].filter(x=>x[2]);
+ return {count:items.length,items,html:'<details class="chain-box"'+(api.state.pref?'':' open')+'><summary><strong>找最近的連鎖店</strong><small>開 Google 地圖</small></summary>'+CHAINS.map(([k,...xs])=>'<div><span>'+k+'</span>'+xs.map(([ja,zh])=>link('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(ja+' '+where),zh)).join('')+'</div>').join('')+'</details>'+
+  '<details class="chain-box"><summary><strong>免稅改制</strong><small>2026/11/1 起先付稅、離境退稅</small></summary><p>結帳先付含稅價，90 天內在機場或港口通過海關確認後退回消費稅。退款方式與最低金額依店家公告。'+link('https://www.mof.go.jp/tax_policy/publication/brochure/zeisei2025/03.html','財務省說明')+'</p></details>'+
+  '<div class="fd-chips spot-chips" role="group" aria-label="購物類型">'+pick.map(([k,l,c])=>'<button type="button" class="pick" data-shop-spot="'+k+'" aria-pressed="'+(spot===k)+'">'+l+'<small>'+c+'</small></button>').join('')+'</div>'+
+  (items.length?items.slice(0,api.state.limit).map(app.placeCard).join(''):'<div class="empty"><strong>'+txt(where)+'還沒有收錄這一類</strong>先用上面的連鎖店連結，或換一個縣市。</div>')};
+}
 /* 卡片直接回答：在哪買、何時買得到、限購 */
 const todayJST=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo'}).format(new Date());
 function buyInfo(p){
@@ -107,12 +120,17 @@ function promotionCards(){
 }
 const pill=(k,label,list)=>'<label class="pill-select'+(shopFilter[k]?' on':'')+'"><span>'+label+'</span><select data-shop-filter="'+k+'">'+list.map(([v,l])=>'<option value="'+v+'"'+((shopFilter[k]||'')===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label>';
 function filters(nav){
- if(nav==='shopping')return '<div class="task-tabs" role="group" aria-label="買物任務">'+[['products','商品與比價'],['latest','官方更新'],['purchase','採購清單'],['watch','追蹤來源']].map(([v,l])=>btn('shop-mode',v,l,mode===v?'btn primary':'btn')).join('')+'</div><div class="pill-row">'+pill('channel','哪裡買',[['','不限'],['store','有實體店'],['online','線上有報價']])+pill('limited','期限',[['','不限'],['now','限時・現在買得到'],['limited','所有限時'],['regular','常態商品']])+pill('sort','排序',[['','預設'],['price','價格低'],['priceHigh','價格高'],['end','快截止']])+'<label class="pill-select"><span>用途</span><select id="purchase-purpose"><option value="personal"'+(purpose==='personal'?' selected':'')+'>個人收藏</option><option value="commercial"'+(purpose==='commercial'?' selected':'')+'>商業採購</option></select></label></div>';
- if(nav==='food'&&window.ATLAS_SHOPS?.finding)return window.ATLAS_SHOPS.filters();
+ if(nav==='shopping')return '<div class="task-tabs" role="group" aria-label="買物任務">'+[['places','逛街'],['products','拉拉熊'],['latest','官方更新'],['purchase','採購清單'],['watch','追蹤']].map(([v,l])=>btn('shop-mode',v,l,mode===v?'btn primary':'btn')).join('')+'</div>'+(mode!=='products'?'':'<div class="pill-row">'+pill('channel','哪裡買',[['','不限'],['store','有實體店'],['online','線上有報價']])+pill('limited','期限',[['','不限'],['now','限時・現在買得到'],['limited','所有限時'],['regular','常態商品']])+pill('sort','排序',[['','預設'],['price','價格低'],['priceHigh','價格高'],['end','快截止']])+'<label class="pill-select"><span>用途</span><select id="purchase-purpose"><option value="personal"'+(purpose==='personal'?' selected':'')+'>個人收藏</option><option value="commercial"'+(purpose==='commercial'?' selected':'')+'>商業採購</option></select></label></div>');
+ if(nav==='food'&&window.ATLAS_SHOPS&&window.ATLAS_SHOPS.tab!=='curated')return window.ATLAS_SHOPS.filters();
  if(nav==='food')return (window.ATLAS_SHOPS?.filters()||'')+'<div class="task-filter-grid">'+[['cuisine','菜系',cuisineOptions()],['meal','用餐時段',[['','全部'],['午餐','午餐'],['晚餐','晚餐']]],['budget','每人套餐／主餐上限',[['','不限'],['2000','¥2,000 以下'],['5000','¥5,000 以下'],['10000','¥10,000 以下'],['20000','¥20,000 以下'],['50000','¥50,000 以下']]],['stars','米其林',[['','全部'],['1','2026 一星'],['2','2026 二星'],['3','2026 三星']]]].map(([k,l,options])=>'<label>'+l+'<select data-food-filter="'+k+'">'+options.map(([v,n])=>'<option value="'+v+'"'+(food[k]===v?' selected':'')+'>'+n+'</option>').join('')+'</select></label>').join('')+'</div>';
  if(nav==='calendar')return window.ATLAS_EVENTS?.filters()||'';
  if(nav==='routes')return '<div class="task-tabs">'+btn('plan-mode','mine','我的每日行程',planMode==='mine'?'btn primary':'btn')+btn('plan-mode','templates','主題路線範本',planMode==='templates'?'btn primary':'btn')+btn('plan-mode','styles','旅行玩法',planMode==='styles'?'btn primary':'btn')+'</div>';
  return '';
+}
+/* 詳情先回答三件事：哪裡買、多少錢、什麼時候（審查 N14） */
+function buyFirst(p){
+ const b=buyInfo(p);
+ return '<dl class="buy-facts buy-first"><dt>哪裡買</dt><dd>'+(b.hasStore?txt(b.store):'沒有查到實體店')+(b.hasOnline?'<br>線上：'+txt(b.online):'')+'</dd><dt>多少錢</dt><dd><strong>'+money(p.official_msrp.amount)+'</strong> 含稅</dd><dt>期間</dt><dd>'+txt(b.period)+'</dd><dt>限購</dt><dd>'+txt(b.limit)+'</dd></dl>';
 }
 function product(id){
  const p=S.products.find(p=>p.id===id);if(!p)return;
@@ -123,7 +141,7 @@ function product(id){
  const best=comparable.length>1?notice('同款已查單價最低：'+low.retailer+' '+money(low.price.amount)+'；'+(delivered?'日本境內單件已列含運最低：'+delivered.retailer+' '+money(delivered.price.amount+delivered.shipping.domestic_japan_advertised):'此組為現場公開價，沒有可比較的日本宅配總額')+'。'+(comparison?.conditions||'條件、入場、附加費、庫存及可下單狀態均須在來源核對。')+' 所選旅客收貨方式不會自動變成可行，限制如下。'):notice('不足獨立、同款可比報價；官方售價或單一標價不能當全網最低。');
 
  const actions=btn('purchase-add',id,blocked&&purpose==='commercial'?'禁止商業採購':'加入'+(purpose==='commercial'?'商業':'個人')+'清單')+btn('watch',id,local.watch.includes(id)?'取消本機追蹤':'追蹤這個商品');
- api.openPanel('product',id,'商品・來源比價','<h2>'+txt(p.name_zh)+'</h2><p lang="ja">'+txt(p.name_ja)+'</p>'+notice(p.commercial_purchase.note)+(blocked?notice(p.limit_note):'')+api.facts([['系列',p.series],['款式',p.variant],['商品編號',p.manufacturer_sku||'未公開'],['JAN',p.jan||'未公開'],['規格單位',p.unit],['發售',release(p)],['限購',p.limit_note||'待核通路規則'],['核價日',p.checked_at]])+section('同款價格與成本條件',best+'<div class="table-scroll"><table><caption>'+txt(p.manufacturer_sku?'同 SKU、同款、新品報價；點數另列':'同名稱、角色與制服款式；官方未公開品番，不與相似款混比')+'</caption><thead><tr><th>通路</th><th>商品單價</th><th>日本境內運費</th><th>庫存</th><th>來源</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+offers.map(o=>para(o.retailer+'：'+(o.advertised_status||'可購狀態待確認')+'；'+(o.points?.note||'會員、付款手續費與優惠條件請查原頁')+'；限購：'+(o.purchase_limit||'未知')+'；'+((o.shipping?.notes||o.shipping?.note||'境外轉寄費用另計')+'；'+deliveryText(o)+'；核價 '+o.checked_at+(o.latestObservation?'；本次來源判讀：'+o.latestObservation.sourceNote:'')))).join(''))+'<div class="detail-actions">'+actions+'</div>'+section('官方商品圖片',imagesEntry(p.images))+section('已核取扱與購買地點',productLocations(p))+section('核對來源',sources([...new Set([...p.source_ids,...S.offers.filter(o=>o.product_id===p.id).flatMap(o=>o.source_ids||[o.source_id])])])));
+ api.openPanel('product',id,'商品・來源比價','<h2>'+txt(p.name_zh)+'</h2><p lang="ja">'+txt(p.name_ja)+'</p>'+buyFirst(p)+api.facts([['系列',p.series],['款式',p.variant],['商品編號',p.manufacturer_sku||'未公開'],['JAN',p.jan||'未公開'],['規格單位',p.unit],['發售',release(p)],['限購',p.limit_note||'待核通路規則'],['核價日',p.checked_at]])+section('同款價格與成本條件',best+'<div class="table-scroll"><table><caption>'+txt(p.manufacturer_sku?'同 SKU、同款、新品報價；點數另列':'同名稱、角色與制服款式；官方未公開品番，不與相似款混比')+'</caption><thead><tr><th>通路</th><th>商品單價</th><th>日本境內運費</th><th>庫存</th><th>來源</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+offers.map(o=>para(o.retailer+'：'+(o.advertised_status||'可購狀態待確認')+'；'+(o.points?.note||'會員、付款手續費與優惠條件請查原頁')+'；限購：'+(o.purchase_limit||'未知')+'；'+((o.shipping?.notes||o.shipping?.note||'境外轉寄費用另計')+'；'+deliveryText(o)+'；核價 '+o.checked_at+(o.latestObservation?'；本次來源判讀：'+o.latestObservation.sourceNote:'')))).join(''))+'<div class="detail-actions">'+actions+'</div>'+section('官方商品圖片',imagesEntry(p.images))+section('代購與轉售',para(p.commercial_purchase.note)+(blocked?notice(p.limit_note):''))+section('已核取扱與購買地點',productLocations(p))+section('核對來源',sources([...new Set([...p.source_ids,...S.offers.filter(o=>o.product_id===p.id).flatMap(o=>o.source_ids||[o.source_id])])])));
 }
 function anime(id){
  const a=H.anime.find(x=>x.id===id);if(!a)return;
@@ -218,7 +236,7 @@ function trip(){return window.ATLAS_PLANNER.render();}
 
 function render(nav){
  if(nav==='shopping'){
-  if(mode==='latest')return window.ATLAS_LIVE.render();if(mode==='purchase')return purchase();if(mode==='watch')return tracking();
+  if(mode==='places')return placesView();if(mode==='latest')return window.ATLAS_LIVE.render();if(mode==='purchase')return purchase();if(mode==='watch')return tracking();
   const shopOk=p=>{const b=buyInfo(p),today=todayJST();if(shopFilter.channel==='store'&&!b.hasStore||shopFilter.channel==='online'&&!b.hasOnline)return false;if(shopFilter.limited==='limited'&&!b.limited||shopFilter.limited==='regular'&&b.limited)return false;if(shopFilter.limited==='now'&&(!b.limited||b.ended||!b.period.startsWith('期間限定')))return false;return true;};
   const products=S.products.filter(p=>shopOk(p)&&(purpose!=='commercial'||p.commercial_purchase.allowed!==false)&&(shoppingDates==='all'||shoppingDates==='trip'&&productDateFit(p)||shoppingDates==='other'&&!productDateFit(p)));
   const amt=p=>p.official_msrp.amount||0;if(shopFilter.sort==='price')products.sort((a,b)=>amt(a)-amt(b));if(shopFilter.sort==='priceHigh')products.sort((a,b)=>amt(b)-amt(a));if(shopFilter.sort==='end'){const end=p=>{const b=buyInfo(p);return b.limited&&!b.ended?(b.period.match(/–(\d{4}-\d\d-\d\d)/)||[])[1]||'9998':'9999';};products.sort((a,b)=>end(a).localeCompare(end(b)));}
@@ -249,6 +267,7 @@ function init(v){
   if(d.animePlan){const a=H.anime.find(a=>a.id===d.animePlan);if(a){for(const id of a.placeIds||[]){const p=C.placesById.get(id);if(p)window.ATLAS_PLANNER.addRoutePoint(p,a);}}api.notify('已加入實際點位，時間與交通仍待逐站編排');return;}
   if(d.task){api.switchNav(d.task);return;}
   if(d.shopPick){shopFilter[d.shopPick]=d.v;api.refresh();return;}
+  if(d.shopSpot!==undefined){spot=d.shopSpot;api.state.limit=26;api.refresh();return;}
   if(d.shopMode){mode=d.shopMode;api.clearSearch();api.refresh();return;}
   if(d.planMode){planMode=d.planMode;api.clearSearch();api.refresh();return;}
   if(d.purchaseAdd){const p=S.products.find(p=>p.id===d.purchaseAdd);if(purpose==='commercial'&&p.commercial_purchase.allowed===false){api.notify('官方禁止轉售／營利購買，未加入商業採購');return;}const o=S.offers.filter(o=>o.product_id===p.id&&o.comparison_eligible).sort((a,b)=>(a.price.amount+(a.shipping?.domestic_japan_advertised||0))-(b.price.amount+(b.shipping?.domestic_japan_advertised||0)))[0];local.purchase.push({id:crypto.randomUUID(),product:p.id,qty:1,price:o?.price.amount??p.official_msrp.amount,shipping:o?.shipping.domestic_japan_advertised??0,fee:0,status:'待核價',purpose,offer:o?.id||'',buyers:1,purchaseDate:api.state.day||api.state.tripStart||'',quoteSnapshot:snapshot(o)});save();api.notify('已加入採購清單，請核對費用與限購');return;}
@@ -277,5 +296,7 @@ function eventExtra(e){
  return '';
 }
 const reset=()=>{food={cuisine:'',meal:'',budget:'',stars:''};};
-window.ATLAS_TASKS={eventExtra,reset,init,filters,render,global,placeExtra,foodMatches,foodCaption,menuCost,product,anime,normalizePref,tripItems:()=>window.ATLAS_PLANNER.mapItems()};
+const snap=()=>({k:{mode,planMode},x:{spot,purpose,shoppingDates,food:{...food},shop:{...shopFilter}}});
+const load=s=>{({mode,planMode}=s.k);spot=s.x.spot||'';purpose=s.x.purpose;shoppingDates=s.x.shoppingDates;food={...s.x.food};Object.assign(shopFilter,s.x.shop);};
+window.ATLAS_TASKS={snap,load,eventExtra,reset,init,filters,render,global,placeExtra,foodMatches,foodCaption,menuCost,product,anime,normalizePref,tripItems:()=>window.ATLAS_PLANNER.mapItems()};
 })();
